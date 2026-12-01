@@ -212,6 +212,10 @@ html[data-lang='zh'] .i18n-en {
 }
 
 @media (max-width: 768px) {
+  :root {
+    --nav-height: 60px;
+  }
+
   .section {
     padding: 48px 0;
   }
