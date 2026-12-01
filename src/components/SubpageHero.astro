@@ -1,0 +1,488 @@
+---
+import type { ImpactPhotoSlot } from '../lib/content';
+import OverviewPhoto from './OverviewPhoto.astro';
+
+interface Props {
+  heroSlides: ImpactPhotoSlot[];
+  hasCarousel: boolean;
+  heroTitle: string;
+  subtitle: string;
+  heroNote?: string;
+  statValue: number;
+  statSuffix?: string;
+  statLabel: string;
+  scrollTarget: string;
+  scrollAriaLabel?: string;
+}
+
+const {
+  heroSlides,
+  hasCarousel,
+  heroTitle,
+  subtitle,
+  heroNote = '',
+  statValue,
+  statSuffix = '+',
+  statLabel,
+  scrollTarget,
+  scrollAriaLabel = '向下捲動閱讀介紹',
+} = Astro.props;
+---
+
+<section class="subpage-hero" data-hero-full>
+  <div class="subpage-hero-media">
+    {heroSlides.map((slide, idx) => (
+      <div class:list={['hero-slide', { 'is-active': idx === 0 }]} data-hero-slide={idx}>
+        <OverviewPhoto
+          photo={slide}
+          alt={heroTitle}
+          widths={[640, 1024, 1440, 1920]}
+          sizes="100vw"
+          eager={idx === 0}
+        />
+      </div>
+    ))}
+  </div>
+
+  <div class="hero-dim" aria-hidden="true"></div>
+  <div class="hero-top-gradient" aria-hidden="true"></div>
+  <div class="hero-bottom-gradient" aria-hidden="true"></div>
+  <div class="hero-left-vignette" aria-hidden="true"></div>
+  <div class="hero-right-vignette" aria-hidden="true"></div>
+
+  <!-- Left Title + Right Stat aligned along the same bottom baseline -->
+  <div class="subpage-hero-bar">
+    <div class="subpage-hero-titles">
+      <h1 class="subpage-hero-title">{heroTitle}</h1>
+      <p class="subpage-hero-subtitle">{subtitle}</p>
+      {heroNote && <p class="subpage-hero-note">{heroNote}</p>}
+    </div>
+
+    <div class="subpage-hero-stat" aria-label={`${statLabel} ${statValue}${statSuffix}`}>
+      <span class="stat-label-text">{statLabel}</span>
+      <span class="stat-slash" aria-hidden="true"></span>
+      <span
+        class="stat-num"
+        data-count-target={statValue}
+        data-count-suffix={statSuffix}
+      >
+        {statValue.toLocaleString('en-US')}{statSuffix}
+      </span>
+    </div>
+  </div>
+
+  {hasCarousel && (
+    <div class="hero-dots" role="group" aria-label="主視覺輪播切換">
+      {heroSlides.map((_, idx) => (
+        <button
+          type="button"
+          class:list={['hero-dot', { 'is-active': idx === 0 }]}
+          data-hero-dot={idx}
+          aria-label={`切換至第 ${idx + 1} 張主視覺圖片`}
+          aria-current={idx === 0 ? 'true' : 'false'}
+        >
+          <span class="hero-dot-visual" aria-hidden="true"></span>
+        </button>
+      ))}
+    </div>
+  )}
+
+  <a href={scrollTarget} class="scroll-cue" aria-label={scrollAriaLabel}>
+    <span class="scroll-cue-text">scroll down</span>
+    <span class="scroll-cue-line" aria-hidden="true"></span>
+  </a>
+</section>
+
+<script>
+  const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  // Stat count-up animation
+  const statCounters = document.querySelectorAll<HTMLElement>('.subpage-hero [data-count-target]');
+  function formatStat(val: number, suffix: string) {
+    return `${val.toLocaleString('en-US')}${suffix}`;
+  }
+  function animateStat(el: HTMLElement) {
+    if (el.dataset.counted === 'true') return;
+    el.dataset.counted = 'true';
+    const target = Number(el.dataset.countTarget || 0);
+    const suffix = el.dataset.countSuffix || '';
+    if (prefersReducedMotion || target <= 0) {
+      el.textContent = formatStat(target, suffix);
+      return;
+    }
+    const duration = 1000;
+    const start = performance.now();
+    function tick(now: number) {
+      const p = Math.min((now - start) / duration, 1);
+      const eased = 1 - Math.pow(1 - p, 3);
+      el.textContent = formatStat(Math.round(eased * target), suffix);
+      if (p < 1) requestAnimationFrame(tick);
+      else el.textContent = formatStat(target, suffix);
+    }
+    el.textContent = formatStat(0, suffix);
+    requestAnimationFrame(tick);
+  }
+  if (!prefersReducedMotion && 'IntersectionObserver' in window) {
+    const obs = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((e) => {
+          if (e.isIntersecting) {
+            animateStat(e.target as HTMLElement);
+            obs.unobserve(e.target);
+          }
+        });
+      },
+      { threshold: 0.2 }
+    );
+    statCounters.forEach((c) => obs.observe(c));
+  }
+
+  // Hero crossfade carousel
+  const heroRoot = document.querySelector<HTMLElement>('.subpage-hero');
+  const slides = Array.from(document.querySelectorAll<HTMLElement>('.subpage-hero [data-hero-slide]'));
+  const dots = Array.from(document.querySelectorAll<HTMLButtonElement>('.subpage-hero [data-hero-dot]'));
+  if (heroRoot && slides.length > 1) {
+    let currentIdx = 0;
+    let timerId: number | null = null;
+    let isHovered = false;
+    const showSlide = (nextIdx: number) => {
+      const target = (nextIdx + slides.length) % slides.length;
+      if (target === currentIdx) return;
+      slides[currentIdx]?.classList.remove('is-active');
+      dots[currentIdx]?.classList.remove('is-active');
+      dots[currentIdx]?.setAttribute('aria-current', 'false');
+      currentIdx = target;
+      slides[currentIdx]?.classList.add('is-active');
+      dots[currentIdx]?.classList.add('is-active');
+      dots[currentIdx]?.setAttribute('aria-current', 'true');
+    };
+    const stopAuto = () => {
+      if (timerId !== null) {
+        clearInterval(timerId);
+        timerId = null;
+      }
+    };
+    const startAuto = () => {
+      if (prefersReducedMotion || isHovered || document.visibilityState === 'hidden') return;
+      stopAuto();
+      timerId = window.setInterval(() => showSlide(currentIdx + 1), 5500);
+    };
+    dots.forEach((d) => {
+      d.addEventListener('click', () => {
+        showSlide(Number(d.dataset.heroDot || 0));
+        startAuto();
+      });
+    });
+    heroRoot.addEventListener('mouseenter', () => {
+      isHovered = true;
+      stopAuto();
+    });
+    heroRoot.addEventListener('mouseleave', () => {
+      isHovered = false;
+      startAuto();
+    });
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'hidden') stopAuto();
+      else startAuto();
+    });
+    startAuto();
+  }
+</script>
+
+<style>
+  .subpage-hero {
+    position: relative;
+    width: 100vw;
+    margin-left: calc(50% - 50vw);
+    height: 100vh;
+    height: 100svh;
+    min-height: 540px;
+    overflow: hidden;
+    background-color: #121212;
+  }
+
+  .subpage-hero-media {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+
+  .hero-slide {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    opacity: 0;
+    transform: scale(1);
+    transition: opacity 1.2s ease-in-out, transform 7s ease-out;
+    will-change: opacity, transform;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .hero-slide.is-active {
+    opacity: 1;
+    transform: scale(1.05);
+    z-index: 1;
+  }
+
+  .hero-dim {
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    background-color: rgba(0, 0, 0, 0.08);
+    pointer-events: none;
+  }
+
+  .hero-top-gradient {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 0;
+    height: 22%;
+    z-index: 2;
+    background: linear-gradient(to bottom, rgba(0, 0, 0, 0.25) 0%, rgba(0, 0, 0, 0) 100%);
+    pointer-events: none;
+  }
+
+  .hero-bottom-gradient {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 64%;
+    z-index: 2;
+    background: linear-gradient(
+      to top,
+      rgba(0, 0, 0, 0.84) 0%,
+      rgba(0, 0, 0, 0.66) 28%,
+      rgba(0, 0, 0, 0.32) 58%,
+      rgba(0, 0, 0, 0) 100%
+    );
+    pointer-events: none;
+  }
+
+  .hero-left-vignette {
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    background: radial-gradient(
+      ellipse 60% 55% at 0% 100%,
+      rgba(0, 0, 0, 0.78) 0%,
+      rgba(0, 0, 0, 0.45) 40%,
+      rgba(0, 0, 0, 0) 75%
+    );
+    pointer-events: none;
+  }
+
+  .hero-right-vignette {
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    background: radial-gradient(
+      ellipse 60% 55% at 100% 100%,
+      rgba(0, 0, 0, 0.78) 0%,
+      rgba(0, 0, 0, 0.45) 40%,
+      rgba(0, 0, 0, 0) 75%
+    );
+    pointer-events: none;
+  }
+
+  /* Bottom-left title + bottom-right stat container */
+  .subpage-hero-bar {
+    position: absolute;
+    left: 5vw;
+    right: 5vw;
+    bottom: 6vh;
+    z-index: 4;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 32px;
+  }
+
+  .subpage-hero-titles {
+    max-width: 50vw;
+    text-align: left;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .subpage-hero-title {
+    font-family: var(--font-display);
+    font-size: clamp(2.25rem, 5.4vw, 4.3rem);
+    font-weight: 800;
+    font-style: italic;
+    line-height: 1.04;
+    letter-spacing: -0.025em;
+    margin-bottom: 10px;
+    text-shadow: 0 2px 18px rgba(0, 0, 0, 0.55), 0 1px 3px rgba(0, 0, 0, 0.85);
+  }
+
+  .subpage-hero-subtitle {
+    font-size: clamp(1rem, 1.9vw, 1.3rem);
+    font-weight: 700;
+    color: var(--color-text);
+    margin-bottom: 8px;
+    text-shadow: 0 1px 12px rgba(0, 0, 0, 0.7), 0 1px 2px rgba(0, 0, 0, 0.85);
+  }
+
+  .subpage-hero-note {
+    font-size: 0.92rem;
+    font-weight: 500;
+    color: rgba(255, 255, 255, 0.9);
+    text-shadow: 0 1px 12px rgba(0, 0, 0, 0.7), 0 1px 2px rgba(0, 0, 0, 0.85);
+  }
+
+  .subpage-hero-stat {
+    display: flex;
+    align-items: flex-end;
+    justify-content: flex-end;
+    gap: 14px;
+    text-align: right;
+    flex-shrink: 0;
+  }
+
+  .stat-label-text {
+    font-size: clamp(16px, 1.6vw, 22px);
+    font-weight: 700;
+    color: #FFFFFF;
+    line-height: 1.2;
+    padding-bottom: 6px;
+    text-shadow: 0 2px 12px rgba(0, 0, 0, 0.75), 0 1px 2px rgba(0, 0, 0, 0.9);
+  }
+
+  .stat-slash {
+    width: 2px;
+    height: clamp(22px, 2.4vw, 32px);
+    background-color: var(--color-accent);
+    transform: skewX(-16deg);
+    margin-bottom: 6px;
+    flex-shrink: 0;
+  }
+
+  .stat-num {
+    font-family: var(--font-display);
+    font-size: clamp(48px, 7vw, 96px);
+    font-weight: 800;
+    font-style: italic;
+    color: var(--color-accent);
+    line-height: 0.88;
+    text-shadow: 0 2px 16px rgba(0, 0, 0, 0.6);
+  }
+
+  .hero-dots {
+    position: absolute;
+    bottom: 72px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 4;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .hero-dot {
+    padding: 8px 4px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+  }
+
+  .hero-dot-visual {
+    display: block;
+    width: 8px;
+    height: 8px;
+    border-radius: 999px;
+    background-color: rgba(255, 255, 255, 0.45);
+    transition: width 0.25s ease, background-color 0.25s ease;
+  }
+
+  .hero-dot.is-active .hero-dot-visual {
+    width: 24px;
+    background-color: var(--color-accent);
+  }
+
+  .scroll-cue {
+    position: absolute;
+    bottom: 14px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 5;
+    display: inline-flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    color: rgba(255, 255, 255, 0.85);
+    animation: subpageScrollFloat 2.2s ease-in-out infinite;
+  }
+
+  .scroll-cue-text {
+    font-family: var(--font-display);
+    font-size: 0.72rem;
+    font-weight: 600;
+    letter-spacing: 0.18em;
+    text-transform: lowercase;
+    text-shadow: 0 1px 12px rgba(0, 0, 0, 0.7), 0 1px 2px rgba(0, 0, 0, 0.85);
+  }
+
+  .scroll-cue-line {
+    width: 1px;
+    height: 24px;
+    background-color: rgba(255, 255, 255, 0.75);
+  }
+
+  @keyframes subpageScrollFloat {
+    0%, 100% { transform: translate(-50%, 0); }
+    50% { transform: translate(-50%, 6px); }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .hero-slide {
+      transition: none;
+      transform: none;
+    }
+
+    .hero-slide.is-active {
+      transform: none;
+    }
+
+    .scroll-cue {
+      animation: none;
+    }
+  }
+
+  @media (max-width: 768px) {
+    .subpage-hero-bar {
+      left: 5vw;
+      right: 5vw;
+      bottom: 84px;
+      flex-direction: column;
+      align-items: stretch;
+      gap: 18px;
+    }
+
+    .subpage-hero-titles {
+      max-width: 100%;
+      align-self: flex-start;
+    }
+
+    .subpage-hero-stat {
+      align-self: flex-end;
+      flex-direction: column-reverse;
+      align-items: flex-end;
+      gap: 4px;
+    }
+
+    .stat-slash {
+      display: none;
+    }
+
+    .stat-label-text {
+      padding-bottom: 0;
+    }
+  }
+</style>

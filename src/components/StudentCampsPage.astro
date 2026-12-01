@@ -1,7 +1,7 @@
 ---
 import { Image, getImage } from 'astro:assets';
 import { getStudentCampsZhData } from '../lib/content';
-import OverviewPhoto from './OverviewPhoto.astro';
+import SubpageHero from './SubpageHero.astro';
 
 const data = getStudentCampsZhData();
 const heroSlides = data.heroPhotos.length > 0 ? data.heroPhotos : [data.heroPhoto];
@@ -35,66 +35,19 @@ const serializedActivities = await Promise.all(
 );
 ---
 
-<!-- 1. Full-Bleed Hero with Carousel + Bottom-Right Sessions Badge -->
-<section class="camps-hero" data-hero-full>
-  <div class="camps-hero-media">
-    {heroSlides.map((slide, idx) => (
-      <div class:list={['hero-slide', { 'is-active': idx === 0 }]} data-hero-slide={idx}>
-        <OverviewPhoto
-          photo={slide}
-          alt={data.heroTitle}
-          widths={[640, 1024, 1440, 1920]}
-          sizes="100vw"
-          eager={idx === 0}
-        />
-      </div>
-    ))}
-  </div>
-  <div class="hero-dim" aria-hidden="true"></div>
-  <div class="hero-top-gradient" aria-hidden="true"></div>
-  <div class="hero-bottom-gradient" aria-hidden="true"></div>
-  <div class="hero-corner-vignette" aria-hidden="true"></div>
-
-  <div class="container camps-hero-inner">
-    <h1 class="camps-hero-title">{data.heroTitle}</h1>
-    <p class="camps-hero-subtitle">{data.subtitle}</p>
-    {data.heroNote && <p class="camps-hero-note">{data.heroNote}</p>}
-  </div>
-
-  <!-- Bottom-Right Sessions Stat (direct over photo, no card) -->
-  <div class="sessions-stat" aria-label={`${data.sessionsLabel} ${data.sessions}${data.sessionsSuffix}`}>
-    <span class="sessions-label">{data.sessionsLabel}</span>
-    <span class="sessions-slash" aria-hidden="true"></span>
-    <span
-      class="sessions-num"
-      data-count-target={data.sessions}
-      data-count-suffix={data.sessionsSuffix}
-    >
-      {data.sessions.toLocaleString('en-US')}{data.sessionsSuffix}
-    </span>
-  </div>
-
-  {hasCarousel && (
-    <div class="hero-dots" role="group" aria-label="主視覺輪播切換">
-      {heroSlides.map((_, idx) => (
-        <button
-          type="button"
-          class:list={['hero-dot', { 'is-active': idx === 0 }]}
-          data-hero-dot={idx}
-          aria-label={`切換至第 ${idx + 1} 張主視覺圖片`}
-          aria-current={idx === 0 ? 'true' : 'false'}
-        >
-          <span class="hero-dot-visual" aria-hidden="true"></span>
-        </button>
-      ))}
-    </div>
-  )}
-
-  <a href="#about-camps" class="scroll-cue" aria-label="向下捲動閱讀學生營隊介紹">
-    <span class="scroll-cue-text">scroll down</span>
-    <span class="scroll-cue-line" aria-hidden="true"></span>
-  </a>
-</section>
+<!-- 1. Shared Full-Bleed Subpage Hero (Title Bottom-Left + Stat Bottom-Right) -->
+<SubpageHero
+  heroSlides={heroSlides}
+  hasCarousel={hasCarousel}
+  heroTitle={data.heroTitle}
+  subtitle={data.subtitle}
+  heroNote={data.heroNote}
+  statValue={data.sessions}
+  statSuffix={data.sessionsSuffix}
+  statLabel={data.sessionsLabel}
+  scrollTarget="#about-camps"
+  scrollAriaLabel="向下捲動閱讀學生營隊介紹"
+/>
 
 <!-- 2. About This Program -->
 <section id="about-camps" class="section geo-section intro-section" aria-labelledby="intro-heading">
@@ -298,99 +251,7 @@ const serializedActivities = await Promise.all(
 <script>
   const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-  // 1. Sessions badge count-up animation
-  const counters = document.querySelectorAll<HTMLElement>('[data-count-target]');
-  function formatCount(val: number, suffix: string) {
-    return `${val.toLocaleString('en-US')}${suffix}`;
-  }
-  function animateCounter(el: HTMLElement) {
-    if (el.dataset.counted === 'true') return;
-    el.dataset.counted = 'true';
-    const target = Number(el.dataset.countTarget || 0);
-    const suffix = el.dataset.countSuffix || '';
-    if (prefersReducedMotion || target <= 0) {
-      el.textContent = formatCount(target, suffix);
-      return;
-    }
-    const duration = 1000;
-    const start = performance.now();
-    function tick(now: number) {
-      const p = Math.min((now - start) / duration, 1);
-      const eased = 1 - Math.pow(1 - p, 3);
-      el.textContent = formatCount(Math.round(eased * target), suffix);
-      if (p < 1) requestAnimationFrame(tick);
-      else el.textContent = formatCount(target, suffix);
-    }
-    el.textContent = formatCount(0, suffix);
-    requestAnimationFrame(tick);
-  }
-  if (!prefersReducedMotion && 'IntersectionObserver' in window) {
-    const obs = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((e) => {
-          if (e.isIntersecting) {
-            animateCounter(e.target as HTMLElement);
-            obs.unobserve(e.target);
-          }
-        });
-      },
-      { threshold: 0.2 }
-    );
-    counters.forEach((c) => obs.observe(c));
-  }
-
-  // 2. Hero crossfade carousel
-  const heroRoot = document.querySelector<HTMLElement>('.camps-hero');
-  const slides = Array.from(document.querySelectorAll<HTMLElement>('[data-hero-slide]'));
-  const dots = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-hero-dot]'));
-  if (heroRoot && slides.length > 1) {
-    let currentIdx = 0;
-    let timerId: number | null = null;
-    let isHovered = false;
-    const showSlide = (nextIdx: number) => {
-      const target = (nextIdx + slides.length) % slides.length;
-      if (target === currentIdx) return;
-      slides[currentIdx]?.classList.remove('is-active');
-      dots[currentIdx]?.classList.remove('is-active');
-      dots[currentIdx]?.setAttribute('aria-current', 'false');
-      currentIdx = target;
-      slides[currentIdx]?.classList.add('is-active');
-      dots[currentIdx]?.classList.add('is-active');
-      dots[currentIdx]?.setAttribute('aria-current', 'true');
-    };
-    const stopAuto = () => {
-      if (timerId !== null) {
-        clearInterval(timerId);
-        timerId = null;
-      }
-    };
-    const startAuto = () => {
-      if (prefersReducedMotion || isHovered || document.visibilityState === 'hidden') return;
-      stopAuto();
-      timerId = window.setInterval(() => showSlide(currentIdx + 1), 5500);
-    };
-    dots.forEach((d) => {
-      d.addEventListener('click', () => {
-        showSlide(Number(d.dataset.heroDot || 0));
-        startAuto();
-      });
-    });
-    heroRoot.addEventListener('mouseenter', () => {
-      isHovered = true;
-      stopAuto();
-    });
-    heroRoot.addEventListener('mouseleave', () => {
-      isHovered = false;
-      startAuto();
-    });
-    document.addEventListener('visibilitychange', () => {
-      if (document.visibilityState === 'hidden') stopAuto();
-      else startAuto();
-    });
-    startAuto();
-  }
-
-  // 3. Subtle geometric parallax
+  // Subtle geometric parallax
   const geoLayers = Array.from(document.querySelectorAll<HTMLElement>('[data-geo-parallax]'));
   if (geoLayers.length > 0 && !prefersReducedMotion) {
     let ticking = false;
@@ -724,256 +585,6 @@ const serializedActivities = await Promise.all(
   .athletic-heading {
     font-style: italic;
     font-weight: 800;
-  }
-
-  /* 1. Full-Bleed Hero */
-  .camps-hero {
-    position: relative;
-    width: 100vw;
-    margin-left: calc(50% - 50vw);
-    height: 100vh;
-    height: 100svh;
-    min-height: 540px;
-    display: flex;
-    align-items: flex-end;
-    justify-content: center;
-    padding-bottom: 16svh;
-    overflow: hidden;
-    background-color: #121212;
-  }
-
-  .camps-hero-media {
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-  }
-
-  .hero-slide {
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    opacity: 0;
-    transform: scale(1);
-    transition: opacity 1.2s ease-in-out, transform 7s ease-out;
-    will-change: opacity, transform;
-    pointer-events: none;
-    z-index: 0;
-  }
-
-  .hero-slide.is-active {
-    opacity: 1;
-    transform: scale(1.05);
-    z-index: 1;
-  }
-
-  .hero-dim {
-    position: absolute;
-    inset: 0;
-    z-index: 2;
-    background-color: rgba(0, 0, 0, 0.08);
-    pointer-events: none;
-  }
-
-  .hero-top-gradient {
-    position: absolute;
-    left: 0;
-    right: 0;
-    top: 0;
-    height: 22%;
-    z-index: 2;
-    background: linear-gradient(to bottom, rgba(0, 0, 0, 0.25) 0%, rgba(0, 0, 0, 0) 100%);
-    pointer-events: none;
-  }
-
-  .hero-bottom-gradient {
-    position: absolute;
-    left: 0;
-    right: 0;
-    bottom: 0;
-    height: 64%;
-    z-index: 2;
-    background: linear-gradient(
-      to top,
-      rgba(0, 0, 0, 0.84) 0%,
-      rgba(0, 0, 0, 0.66) 28%,
-      rgba(0, 0, 0, 0.32) 58%,
-      rgba(0, 0, 0, 0) 100%
-    );
-    pointer-events: none;
-  }
-
-  .hero-corner-vignette {
-    position: absolute;
-    inset: 0;
-    z-index: 2;
-    background: radial-gradient(
-      ellipse 60% 55% at 100% 100%,
-      rgba(0, 0, 0, 0.78) 0%,
-      rgba(0, 0, 0, 0.45) 40%,
-      rgba(0, 0, 0, 0) 75%
-    );
-    pointer-events: none;
-  }
-
-  .camps-hero-inner {
-    position: relative;
-    z-index: 3;
-    text-align: center;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    padding-top: 32px;
-    padding-bottom: 16px;
-  }
-
-  .camps-hero-inner::before {
-    content: '';
-    position: absolute;
-    inset: -32px -48px;
-    z-index: -1;
-    background: radial-gradient(
-      ellipse 85% 95% at 50% 70%,
-      rgba(0, 0, 0, 0.4) 0%,
-      rgba(0, 0, 0, 0.16) 48%,
-      rgba(0, 0, 0, 0) 74%
-    );
-    pointer-events: none;
-  }
-
-  .camps-hero-title {
-    font-family: var(--font-display);
-    font-size: clamp(2.4rem, 6.2vw, 4.5rem);
-    font-weight: 800;
-    font-style: italic;
-    line-height: 1.04;
-    letter-spacing: -0.025em;
-    margin-bottom: 12px;
-    text-shadow: 0 2px 18px rgba(0, 0, 0, 0.55), 0 1px 3px rgba(0, 0, 0, 0.85);
-  }
-
-  .camps-hero-subtitle {
-    font-size: clamp(1.05rem, 2.2vw, 1.35rem);
-    font-weight: 700;
-    color: var(--color-text);
-    max-width: 660px;
-    margin-bottom: 10px;
-    text-shadow: 0 1px 12px rgba(0, 0, 0, 0.7), 0 1px 2px rgba(0, 0, 0, 0.85);
-  }
-
-  .camps-hero-note {
-    font-size: 0.95rem;
-    font-weight: 500;
-    color: rgba(255, 255, 255, 0.9);
-    text-shadow: 0 1px 12px rgba(0, 0, 0, 0.7), 0 1px 2px rgba(0, 0, 0, 0.85);
-  }
-
-  /* Bottom-Right Sessions Stat (direct over photo) */
-  .sessions-stat {
-    position: absolute;
-    right: 5vw;
-    bottom: 6vh;
-    z-index: 4;
-    display: flex;
-    align-items: flex-end;
-    justify-content: flex-end;
-    gap: 14px;
-    text-align: right;
-  }
-
-  .sessions-label {
-    font-size: clamp(16px, 1.6vw, 22px);
-    font-weight: 700;
-    color: #FFFFFF;
-    line-height: 1.2;
-    padding-bottom: 6px;
-    text-shadow: 0 2px 12px rgba(0, 0, 0, 0.75), 0 1px 2px rgba(0, 0, 0, 0.9);
-  }
-
-  .sessions-slash {
-    width: 2px;
-    height: clamp(22px, 2.4vw, 32px);
-    background-color: var(--color-accent);
-    transform: skewX(-16deg);
-    margin-bottom: 6px;
-    flex-shrink: 0;
-  }
-
-  .sessions-num {
-    font-family: var(--font-display);
-    font-size: clamp(48px, 7vw, 96px);
-    font-weight: 800;
-    font-style: italic;
-    color: var(--color-accent);
-    line-height: 0.88;
-    text-shadow: 0 2px 16px rgba(0, 0, 0, 0.6);
-  }
-
-  .hero-dots {
-    position: absolute;
-    bottom: 74px;
-    left: 50%;
-    transform: translateX(-50%);
-    z-index: 3;
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-  }
-
-  .hero-dot {
-    padding: 8px 4px;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-  }
-
-  .hero-dot-visual {
-    display: block;
-    width: 8px;
-    height: 8px;
-    border-radius: 999px;
-    background-color: rgba(255, 255, 255, 0.45);
-    transition: width 0.25s ease, background-color 0.25s ease;
-  }
-
-  .hero-dot.is-active .hero-dot-visual {
-    width: 24px;
-    background-color: var(--color-accent);
-  }
-
-  .scroll-cue {
-    position: absolute;
-    bottom: 18px;
-    left: 50%;
-    transform: translateX(-50%);
-    z-index: 3;
-    display: inline-flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 8px;
-    color: rgba(255, 255, 255, 0.85);
-    animation: campsScrollFloat 2.2s ease-in-out infinite;
-  }
-
-  .scroll-cue-text {
-    font-family: var(--font-display);
-    font-size: 0.72rem;
-    font-weight: 600;
-    letter-spacing: 0.18em;
-    text-transform: lowercase;
-    text-shadow: 0 1px 12px rgba(0, 0, 0, 0.7), 0 1px 2px rgba(0, 0, 0, 0.85);
-  }
-
-  .scroll-cue-line {
-    width: 1px;
-    height: 28px;
-    background-color: rgba(255, 255, 255, 0.75);
-  }
-
-  @keyframes campsScrollFloat {
-    0%, 100% { transform: translate(-50%, 0); }
-    50% { transform: translate(-50%, 6px); }
   }
 
   /* Geometric background layers */
@@ -1409,7 +1020,6 @@ const serializedActivities = await Promise.all(
 
   /* Reduced motion */
   @media (prefers-reduced-motion: reduce) {
-    .hero-slide,
     .activity-btn-card,
     .activity-thumb-img,
     .activity-arrow,
@@ -1418,17 +1028,11 @@ const serializedActivities = await Promise.all(
       transition: none;
     }
 
-    .hero-slide,
-    .hero-slide.is-active,
     .activity-btn-card:hover,
     .activity-btn-card:focus-visible,
     .activity-btn-card:hover .activity-thumb-img,
     .activity-btn-card:hover .activity-arrow {
       transform: none;
-    }
-
-    .scroll-cue {
-      animation: none;
     }
 
     .geo-bg {
@@ -1444,26 +1048,6 @@ const serializedActivities = await Promise.all(
   }
 
   @media (max-width: 768px) {
-    .camps-hero {
-      padding-bottom: 24svh;
-    }
-
-    .sessions-stat {
-      right: 4vw;
-      bottom: 4vh;
-      flex-direction: column-reverse;
-      align-items: flex-end;
-      gap: 4px;
-    }
-
-    .sessions-slash {
-      display: none;
-    }
-
-    .sessions-label {
-      padding-bottom: 0;
-    }
-
     .geo-bg {
       opacity: 0.55;
     }
