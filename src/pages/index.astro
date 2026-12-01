@@ -8,7 +8,7 @@ const home = getHomeContent();
 const topics = getAllTopics();
 ---
 
-<BaseLayout title={home.title.en} description={home.subtitle.en} currentPath="/">
+<BaseLayout title={home.title.en} description={home.subtitle.en} currentPath="/" isHome={true}>
   <!-- Fullscreen Hero -->
   <section class="home-hero">
     {home.heroImage ? (
@@ -18,7 +18,8 @@ const topics = getAllTopics();
         widths={[768, 1280, 1920]}
         sizes="100vw"
         format="webp"
-        loading="lazy"
+        loading="eager"
+        fetchpriority="high"
         class="home-hero-bg"
       />
     ) : (
@@ -100,10 +101,10 @@ const topics = getAllTopics();
 <style>
   .home-hero {
     position: relative;
-    min-height: calc(100vh - var(--nav-height));
+    min-height: 100vh;
     display: flex;
     align-items: center;
-    padding: 80px 0 110px;
+    padding: calc(var(--nav-height) + 48px) 0 110px;
     overflow: hidden;
     background-color: #0e0e0e;
   }
@@ -287,7 +288,7 @@ const topics = getAllTopics();
     }
 
     .home-hero {
-      padding: 56px 0 96px;
+      padding: calc(var(--nav-height) + 32px) 0 96px;
     }
   }
 </style>

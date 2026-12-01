@@ -6,4 +6,4 @@ slug: "sponsor"
 order: 7
 ---
 
-Content coming soon. Edit `內容/07_Sponsor/en.md` to list sponsorship tiers, partner logos, and sponsorship prospectus links.
+Content coming soon.

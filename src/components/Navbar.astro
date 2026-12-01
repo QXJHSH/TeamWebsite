@@ -44,7 +44,7 @@ const { topics, subTabs = [], currentPath } = Astro.props;
         type="button"
         id="lang-toggle"
         class="lang-btn"
-        aria-label="Switch language between English and Chinese"
+        aria-label="EN / 中 — Switch language"
       >
         <span class="lang-opt" data-lang-label="en">EN</span>
         <span class="lang-sep">/</span>
@@ -77,7 +77,7 @@ const { topics, subTabs = [], currentPath } = Astro.props;
   )}
 </header>
 
-<div id="fullscreen-menu" class="menu-overlay" aria-hidden="true" role="dialog" aria-label="Main Menu">
+<div id="fullscreen-menu" class="menu-overlay" aria-hidden="true" inert role="dialog" aria-modal="true" aria-label="Main Menu">
   <div class="menu-overlay-header">
     <a href="/" class="brand">
       <span class="crest-placeholder" aria-hidden="true">
@@ -128,41 +128,86 @@ const { topics, subTabs = [], currentPath } = Astro.props;
       <a href="#github" aria-label="GitHub (Placeholder)">GitHub</a>
       <a href="/contact-us">Email</a>
     </div>
-    <p class="menu-esc-hint">Press ESC to close</p>
+    <p class="menu-esc-hint menu-hint-desktop">
+      <span class="i18n-en">Press ESC to close</span>
+      <span class="i18n-zh">按 ESC 關閉</span>
+    </p>
+    <p class="menu-esc-hint menu-hint-mobile">
+      <span class="i18n-en">Tap X to close</span>
+      <span class="i18n-zh">點 X 關閉</span>
+    </p>
   </div>
 </div>
 
 <script>
-  const openBtn = document.getElementById('menu-open-btn');
-  const closeBtn = document.getElementById('menu-close-btn');
-  const overlay = document.getElementById('fullscreen-menu');
+  const openBtn = document.getElementById('menu-open-btn') as HTMLButtonElement | null;
+  const closeBtn = document.getElementById('menu-close-btn') as HTMLButtonElement | null;
+  const overlay = document.getElementById('fullscreen-menu') as HTMLElement | null;
+
+  function getFocusableElements(): HTMLElement[] {
+    if (!overlay) return [];
+    return Array.from(
+      overlay.querySelectorAll<HTMLElement>(
+        'a[href], button:not([disabled]), [tabindex]:not([tabindex="-1"])'
+      )
+    );
+  }
 
   function openMenu() {
     if (!overlay) return;
+    overlay.removeAttribute('inert');
     overlay.classList.add('is-open');
     overlay.setAttribute('aria-hidden', 'false');
     openBtn?.setAttribute('aria-expanded', 'true');
     document.body.style.overflow = 'hidden';
+    requestAnimationFrame(() => closeBtn?.focus());
   }
 
-  function closeMenu() {
+  function closeMenu(restoreFocus = true) {
     if (!overlay) return;
     overlay.classList.remove('is-open');
     overlay.setAttribute('aria-hidden', 'true');
+    overlay.setAttribute('inert', '');
     openBtn?.setAttribute('aria-expanded', 'false');
     document.body.style.overflow = '';
+    if (restoreFocus) {
+      openBtn?.focus();
+    }
   }
 
   openBtn?.addEventListener('click', openMenu);
-  closeBtn?.addEventListener('click', closeMenu);
+  closeBtn?.addEventListener('click', () => closeMenu(true));
 
   overlay?.querySelectorAll('a').forEach((link) => {
-    link.addEventListener('click', closeMenu);
+    link.addEventListener('click', () => closeMenu(false));
   });
 
   document.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape' && overlay?.classList.contains('is-open')) {
-      closeMenu();
+    if (!overlay?.classList.contains('is-open')) return;
+
+    if (e.key === 'Escape') {
+      e.preventDefault();
+      closeMenu(true);
+      return;
+    }
+
+    if (e.key === 'Tab') {
+      const focusable = getFocusableElements();
+      if (focusable.length === 0) return;
+      const first = focusable[0];
+      const last = focusable[focusable.length - 1];
+
+      if (e.shiftKey) {
+        if (document.activeElement === first || !overlay.contains(document.activeElement)) {
+          e.preventDefault();
+          last.focus();
+        }
+      } else {
+        if (document.activeElement === last || !overlay.contains(document.activeElement)) {
+          e.preventDefault();
+          first.focus();
+        }
+      }
     }
   });
 
@@ -170,6 +215,7 @@ const { topics, subTabs = [], currentPath } = Astro.props;
   const langBtn = document.getElementById('lang-toggle');
   function applyLang(lang: string) {
     document.documentElement.setAttribute('data-lang', lang);
+    document.documentElement.setAttribute('lang', lang === 'zh' ? 'zh-Hant' : 'en');
     try {
       localStorage.setItem('pt10114-lang', lang);
     } catch {}
@@ -197,8 +243,8 @@ const { topics, subTabs = [], currentPath } = Astro.props;
     left: 0;
     right: 0;
     z-index: 100;
-    background-color: rgba(10, 10, 10, 0.94);
-    backdrop-filter: blur(10px);
+    background-color: rgba(10, 10, 10, 0.78);
+    backdrop-filter: blur(12px);
     border-bottom: 1px solid rgba(255, 255, 255, 0.08);
   }
 
@@ -463,6 +509,10 @@ const { topics, subTabs = [], currentPath } = Astro.props;
     font-size: 0.85rem;
   }
 
+  .menu-hint-mobile {
+    display: none;
+  }
+
   @media (max-width: 960px) {
     .subtabs-desktop {
       display: none;
@@ -491,6 +541,14 @@ const { topics, subTabs = [], currentPath } = Astro.props;
 
     .menu-overlay {
       padding: 0 20px 28px;
+    }
+
+    .menu-hint-desktop {
+      display: none;
+    }
+
+    .menu-hint-mobile {
+      display: block;
     }
   }
 

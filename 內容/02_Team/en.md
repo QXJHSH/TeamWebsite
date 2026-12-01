@@ -6,4 +6,4 @@ slug: "team"
 order: 2
 ---
 
-Content coming soon. Edit `內容/02_Team/en.md` to add team story, leadership, and sub-team overview.
+Content coming soon.

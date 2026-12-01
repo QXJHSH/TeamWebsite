@@ -22,7 +22,8 @@ const { title, subtitle, heroImage, eyebrow } = Astro.props;
       widths={[768, 1280, 1920]}
       sizes="100vw"
       format="webp"
-      loading="lazy"
+      loading="eager"
+      fetchpriority="high"
       class="topic-hero-bg"
     />
   ) : (

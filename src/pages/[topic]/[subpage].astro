@@ -15,11 +15,6 @@ export function getStaticPaths() {
   for (const topic of topics) {
     if (!topic.isMultiPage) continue;
 
-    paths.push({
-      params: { topic: topic.slug, subpage: topic.overview.slug },
-      props: { topic, page: topic.overview, isOverview: true },
-    });
-
     for (const sub of topic.subpages) {
       paths.push({
         params: { topic: topic.slug, subpage: sub.slug },

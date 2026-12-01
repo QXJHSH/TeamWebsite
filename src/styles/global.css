@@ -8,6 +8,7 @@
   --color-text-muted: #B3B3B3;
   --color-accent: #FF6B00;
   --color-accent-hover: #FF8533;
+  --color-on-accent: #0A0A0A;
 
   --font-sans: 'Inter', 'Noto Sans TC', system-ui, -apple-system, sans-serif;
   --font-display: 'Montserrat', 'Inter', 'Noto Sans TC', system-ui, sans-serif;
@@ -29,6 +30,7 @@
 
 html {
   scroll-behavior: smooth;
+  scroll-padding-top: calc(var(--nav-height) + 16px);
   background-color: var(--color-bg);
   color: var(--color-text);
   font-family: var(--font-sans);
@@ -102,7 +104,8 @@ html[data-lang='zh'] .i18n-en {
 
 .btn-primary {
   background-color: var(--color-accent);
-  color: #FFFFFF;
+  color: var(--color-on-accent);
+  font-weight: 700;
 }
 
 .btn-primary:hover {
