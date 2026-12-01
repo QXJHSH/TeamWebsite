@@ -452,6 +452,29 @@ const serializedActivities = await Promise.all(
   let activeActivityIdx = 0;
   let activePhotoIdx = 0;
   let lastTriggerBtn: HTMLButtonElement | null = null;
+  let renderToken = 0;
+  const preloadedFullCache = new Map<string, HTMLImageElement>();
+
+  function preloadFullSrc(src: string) {
+    if (!src || preloadedFullCache.has(src)) return;
+    const preImg = new Image();
+    preImg.decoding = 'async';
+    preImg.src = src;
+    preloadedFullCache.set(src, preImg);
+    if (typeof preImg.decode === 'function') {
+      preImg.decode().catch(() => {});
+    }
+  }
+
+  function preloadAdjacent(act: LightboxActivity, idx: number) {
+    const total = act.photos.length;
+    if (total === 0) return;
+    preloadFullSrc(act.photos[idx].fullSrc);
+    if (total > 1) {
+      preloadFullSrc(act.photos[(idx - 1 + total) % total].fullSrc);
+      preloadFullSrc(act.photos[(idx + 1) % total].fullSrc);
+    }
+  }
 
   function renderLightboxPhoto() {
     const act = activitiesData[activeActivityIdx];
@@ -470,14 +493,53 @@ const serializedActivities = await Promise.all(
     if (prevBtn) prevBtn.style.display = total > 1 ? 'inline-flex' : 'none';
     if (nextBtn) nextBtn.style.display = total > 1 ? 'inline-flex' : 'none';
 
+    const token = ++renderToken;
     const photo = act.photos[activePhotoIdx];
-    mainFrame.innerHTML = '';
-    const img = document.createElement('img');
-    img.src = photo.fullSrc;
-    img.alt = photo.alt;
-    img.loading = 'lazy';
-    img.className = 'lb-main-img';
-    mainFrame.appendChild(img);
+
+    // Preload current and adjacent full-resolution images
+    preloadAdjacent(act, activePhotoIdx);
+
+    // Show already-loaded thumbnail (slightly blurred) immediately to avoid black flash
+    const thumbImg = document.createElement('img');
+    thumbImg.src = photo.thumbSrc;
+    thumbImg.alt = '';
+    thumbImg.setAttribute('aria-hidden', 'true');
+    thumbImg.className = 'lb-main-img lb-main-thumb-blur';
+
+    const fullImg = document.createElement('img');
+    fullImg.src = photo.fullSrc;
+    fullImg.alt = photo.alt;
+    fullImg.loading = 'eager';
+    fullImg.decoding = 'async';
+    fullImg.className = 'lb-main-img lb-main-full';
+
+    mainFrame.replaceChildren(thumbImg, fullImg);
+
+    const revealFull = () => {
+      if (token !== renderToken) return;
+      fullImg.classList.add('is-ready');
+    };
+
+    if (fullImg.complete && fullImg.naturalWidth > 0) {
+      if (typeof fullImg.decode === 'function') {
+        fullImg.decode().then(revealFull, revealFull);
+      } else {
+        revealFull();
+      }
+    } else {
+      fullImg.addEventListener(
+        'load',
+        () => {
+          if (typeof fullImg.decode === 'function') {
+            fullImg.decode().then(revealFull, revealFull);
+          } else {
+            revealFull();
+          }
+        },
+        { once: true }
+      );
+      fullImg.addEventListener('error', revealFull, { once: true });
+    }
 
     counterEl.textContent = `${activePhotoIdx + 1} / ${total}`;
 
@@ -548,8 +610,15 @@ const serializedActivities = await Promise.all(
   }
 
   document.querySelectorAll<HTMLButtonElement>('.activity-btn-card').forEach((btn) => {
+    const idx = Number(btn.dataset.activityIndex || 0);
+    const warmUp = () => {
+      const act = activitiesData[idx];
+      if (act) preloadAdjacent(act, 0);
+    };
+    btn.addEventListener('mouseenter', warmUp, { passive: true });
+    btn.addEventListener('focus', warmUp, { passive: true });
     btn.addEventListener('click', () => {
-      const idx = Number(btn.dataset.activityIndex || 0);
+      warmUp();
       openLightbox(idx, btn);
     });
   });
@@ -1187,19 +1256,34 @@ const serializedActivities = await Promise.all(
   }
 
   .lb-main-frame {
+    position: relative;
     width: 100%;
     height: 100%;
-    display: flex;
-    align-items: center;
-    justify-content: center;
+    overflow: hidden;
   }
 
   :global(.lb-main-img) {
-    max-width: 100%;
-    max-height: 100%;
-    width: auto;
-    height: auto;
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
     object-fit: contain;
+  }
+
+  :global(.lb-main-thumb-blur) {
+    filter: blur(10px);
+    transform: scale(1.02);
+    z-index: 1;
+  }
+
+  :global(.lb-main-full) {
+    opacity: 0;
+    z-index: 2;
+    transition: opacity 0.2s ease;
+  }
+
+  :global(.lb-main-full.is-ready) {
+    opacity: 1;
   }
 
   :global(.lb-empty-placeholder) {
@@ -1329,7 +1413,8 @@ const serializedActivities = await Promise.all(
     .activity-btn-card,
     .activity-thumb-img,
     .activity-arrow,
-    .lightbox-backdrop {
+    .lightbox-backdrop,
+    :global(.lb-main-full) {
       transition: none;
     }
 
