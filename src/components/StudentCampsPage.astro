@@ -45,38 +45,12 @@ const serializedActivities = await Promise.all(
   statValue={data.sessions}
   statSuffix={data.sessionsSuffix}
   statLabel={data.sessionsLabel}
-  scrollTarget="#about-camps"
-  scrollAriaLabel="向下捲動閱讀學生營隊介紹"
+  scrollTarget="#gallery-camps"
+  scrollAriaLabel="向下捲動瀏覽活動相簿"
 />
 
-<!-- 2. About This Program -->
-<section id="about-camps" class="section geo-section intro-section" aria-labelledby="intro-heading">
-  <div class="geo-bg" data-geo-parallax="0.05" aria-hidden="true">
-    <svg class="geo-svg" viewBox="0 0 1440 380" preserveAspectRatio="xMidYMid slice">
-      <defs>
-        <pattern id="camps-grid" width="72" height="72" patternUnits="userSpaceOnUse">
-          <path d="M 72 0 L 0 0 0 72" fill="none" stroke="rgba(255,255,255,0.035)" stroke-width="1" />
-        </pattern>
-      </defs>
-      <rect width="1440" height="380" fill="url(#camps-grid)" />
-      <polygon points="1160,0 1440,0 1320,380 1040,380" fill="rgba(242,153,68,0.07)" />
-      <polyline points="-40,300 180,120 360,120 480,0" fill="none" stroke="rgba(242,153,68,0.09)" stroke-width="2" />
-    </svg>
-  </div>
-  <div class="container geo-content">
-    <div class="section-header">
-      <div class="eyebrow-wrap">
-        <span class="skew-bar" aria-hidden="true"></span>
-        <span class="section-eyebrow">STUDENT CAMPS</span>
-      </div>
-      <h2 id="intro-heading" class="section-title athletic-heading">{data.introTitle}</h2>
-    </div>
-    <div class="prose" set:html={data.introHtml} />
-  </div>
-</section>
-
-<!-- 3. Photo Gallery: Activity Button Cards -->
-<section class="section geo-section gallery-section" aria-labelledby="gallery-heading">
+<!-- 2. Photo Gallery: Activity Button Cards (directly below hero) -->
+<section id="gallery-camps" class="section geo-section gallery-section" aria-labelledby="gallery-heading">
   <div class="geo-bg" data-geo-parallax="-0.04" aria-hidden="true">
     <svg class="geo-svg" viewBox="0 0 1440 620" preserveAspectRatio="xMidYMid slice">
       <defs>
@@ -162,6 +136,32 @@ const serializedActivities = await Promise.all(
   </div>
 </section>
 
+<!-- 3. About This Program -->
+<section id="about-camps" class="section geo-section intro-section" aria-labelledby="intro-heading">
+  <div class="geo-bg" data-geo-parallax="0.05" aria-hidden="true">
+    <svg class="geo-svg" viewBox="0 0 1440 380" preserveAspectRatio="xMidYMid slice">
+      <defs>
+        <pattern id="camps-grid" width="72" height="72" patternUnits="userSpaceOnUse">
+          <path d="M 72 0 L 0 0 0 72" fill="none" stroke="rgba(255,255,255,0.035)" stroke-width="1" />
+        </pattern>
+      </defs>
+      <rect width="1440" height="380" fill="url(#camps-grid)" />
+      <polygon points="1160,0 1440,0 1320,380 1040,380" fill="rgba(242,153,68,0.07)" />
+      <polyline points="-40,300 180,120 360,120 480,0" fill="none" stroke="rgba(242,153,68,0.09)" stroke-width="2" />
+    </svg>
+  </div>
+  <div class="container geo-content">
+    <div class="section-header">
+      <div class="eyebrow-wrap">
+        <span class="skew-bar" aria-hidden="true"></span>
+        <span class="section-eyebrow">STUDENT CAMPS</span>
+      </div>
+      <h2 id="intro-heading" class="section-title athletic-heading">{data.introTitle}</h2>
+    </div>
+    <div class="prose" set:html={data.introHtml} />
+  </div>
+</section>
+
 <!-- 4. CTA -->
 {data.ctaText && (
   <section class="section cta-section">
@@ -177,7 +177,7 @@ const serializedActivities = await Promise.all(
   </section>
 )}
 
-<!-- Lightbox Modal -->
+<!-- Fullscreen Lightbox Modal (100vw x 100svh) -->
 <div
   id="camps-lightbox"
   class="lightbox-backdrop"
@@ -188,6 +188,7 @@ const serializedActivities = await Promise.all(
   aria-labelledby="lb-title"
 >
   <div class="lightbox-dialog" role="document">
+    <!-- Close X overlaid top-right -->
     <button
       type="button"
       id="lb-close-btn"
@@ -200,6 +201,7 @@ const serializedActivities = await Promise.all(
       </svg>
     </button>
 
+    <!-- Fullscreen Photo Stage -->
     <div class="lb-photo-stage" id="lb-swipe-area">
       <button
         type="button"
@@ -226,18 +228,46 @@ const serializedActivities = await Promise.all(
       </button>
     </div>
 
-    <div class="lb-controls-bar">
-      <div class="lb-counter" id="lb-counter">0 / 0</div>
-      <div class="lb-thumbs" id="lb-thumbs" role="list"></div>
-    </div>
-
-    <div class="lb-info">
-      <div class="lb-meta-row">
-        <span class="lb-date" id="lb-date"></span>
-        <span class="lb-school" id="lb-school"></span>
+    <!-- Bottom-Left Collapsible Activity Info Panel (default expanded) -->
+    <aside class="lb-info-panel" id="lb-info-panel" aria-label="活動說明">
+      <button
+        type="button"
+        id="lb-info-toggle"
+        class="lb-info-toggle"
+        aria-expanded="true"
+        aria-controls="lb-info-body"
+      >
+        <span class="lb-meta-row">
+          <span class="lb-date" id="lb-date"></span>
+          <span class="lb-school" id="lb-school"></span>
+        </span>
+        <span class="lb-info-chevron" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="6 9 12 15 18 9" />
+          </svg>
+        </span>
+      </button>
+      <div class="lb-info-body" id="lb-info-body">
+        <h2 class="lb-title" id="lb-title"></h2>
+        <div class="lb-desc prose" id="lb-desc"></div>
       </div>
-      <h2 class="lb-title" id="lb-title"></h2>
-      <div class="lb-desc prose" id="lb-desc"></div>
+    </aside>
+
+    <!-- Bottom Gradient Overlay: Counter + Collapsible Thumbnails -->
+    <div class="lb-bottom-overlay" id="lb-bottom-overlay">
+      <div class="lb-bottom-header">
+        <div class="lb-counter" id="lb-counter">0 / 0</div>
+        <button
+          type="button"
+          id="lb-thumbs-toggle"
+          class="lb-thumbs-toggle"
+          aria-expanded="true"
+          aria-controls="lb-thumbs"
+        >
+          <span>收合縮圖</span>
+        </button>
+      </div>
+      <div class="lb-thumbs" id="lb-thumbs" role="list"></div>
     </div>
   </div>
 </div>
@@ -309,12 +339,39 @@ const serializedActivities = await Promise.all(
   const titleEl = document.getElementById('lb-title') as HTMLElement | null;
   const descEl = document.getElementById('lb-desc') as HTMLElement | null;
   const swipeArea = document.getElementById('lb-swipe-area') as HTMLElement | null;
+  const infoPanel = document.getElementById('lb-info-panel') as HTMLElement | null;
+  const infoToggle = document.getElementById('lb-info-toggle') as HTMLButtonElement | null;
+  const thumbsToggle = document.getElementById('lb-thumbs-toggle') as HTMLButtonElement | null;
 
   let activeActivityIdx = 0;
   let activePhotoIdx = 0;
   let lastTriggerBtn: HTMLButtonElement | null = null;
   let renderToken = 0;
+  let idleTimer: number | null = null;
   const preloadedFullCache = new Map<string, HTMLImageElement>();
+
+  function resetIdleTimer() {
+    if (!backdrop) return;
+    backdrop.classList.remove('is-ui-idle');
+    if (idleTimer !== null) window.clearTimeout(idleTimer);
+    if (backdrop.classList.contains('is-open')) {
+      idleTimer = window.setTimeout(() => {
+        backdrop.classList.add('is-ui-idle');
+      }, 2000);
+    }
+  }
+
+  infoToggle?.addEventListener('click', () => {
+    const collapsed = infoPanel?.classList.toggle('is-collapsed') ?? false;
+    infoToggle.setAttribute('aria-expanded', collapsed ? 'false' : 'true');
+  });
+
+  thumbsToggle?.addEventListener('click', () => {
+    const collapsed = thumbsEl?.classList.toggle('is-collapsed') ?? false;
+    thumbsToggle.setAttribute('aria-expanded', collapsed ? 'false' : 'true');
+    const span = thumbsToggle.querySelector('span');
+    if (span) span.textContent = collapsed ? '展開縮圖' : '收合縮圖';
+  });
 
   function preloadFullSrc(src: string) {
     if (!src || preloadedFullCache.has(src)) return;
@@ -450,12 +507,17 @@ const serializedActivities = await Promise.all(
     backdrop.setAttribute('aria-hidden', 'false');
     backdrop.classList.add('is-open');
     document.body.style.overflow = 'hidden';
+    resetIdleTimer();
     requestAnimationFrame(() => closeBtn?.focus());
   }
 
   function closeLightbox() {
     if (!backdrop) return;
-    backdrop.classList.remove('is-open');
+    if (idleTimer !== null) {
+      window.clearTimeout(idleTimer);
+      idleTimer = null;
+    }
+    backdrop.classList.remove('is-open', 'is-ui-idle');
     backdrop.setAttribute('aria-hidden', 'true');
     backdrop.setAttribute('inert', '');
     document.body.style.overflow = '';
@@ -488,8 +550,18 @@ const serializedActivities = await Promise.all(
   prevBtn?.addEventListener('click', () => stepPhoto(-1));
   nextBtn?.addEventListener('click', () => stepPhoto(1));
 
+  backdrop?.addEventListener('mousemove', resetIdleTimer, { passive: true });
+  backdrop?.addEventListener('focusin', resetIdleTimer);
+
   backdrop?.addEventListener('click', (e) => {
-    if (e.target === backdrop) closeLightbox();
+    const target = e.target as HTMLElement | null;
+    if (
+      target === backdrop ||
+      target === swipeArea ||
+      target === mainFrame
+    ) {
+      closeLightbox();
+    }
   });
 
   document.addEventListener('keydown', (e) => {
@@ -785,22 +857,19 @@ const serializedActivities = await Promise.all(
     flex-wrap: wrap;
   }
 
-  /* Lightbox Modal */
+  /* Fullscreen Lightbox Modal (100vw x 100svh) */
   .lightbox-backdrop {
     position: fixed;
     inset: 0;
+    width: 100vw;
+    height: 100vh;
+    height: 100svh;
     z-index: 300;
-    background-color: rgba(0, 0, 0, 0.8);
-    -webkit-backdrop-filter: blur(8px);
-    backdrop-filter: blur(8px);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    padding: 20px;
+    background-color: rgba(0, 0, 0, 0.95);
     opacity: 0;
     pointer-events: none;
     transition: opacity 0.25s ease;
-    overflow-y: auto;
+    overflow: hidden;
   }
 
   .lightbox-backdrop.is-open {
@@ -811,34 +880,26 @@ const serializedActivities = await Promise.all(
   .lightbox-dialog {
     position: relative;
     width: 100%;
-    max-width: 1100px;
-    max-height: 92vh;
-    overflow-y: auto;
-    border-radius: 16px;
-    background-color: rgba(32, 32, 36, 0.95);
-    border: 1px solid rgba(242, 153, 68, 0.28);
-    box-shadow: 0 24px 64px rgba(0, 0, 0, 0.65);
-    padding: 24px;
-    display: flex;
-    flex-direction: column;
-    gap: 16px;
+    height: 100%;
+    overflow: hidden;
   }
 
   .lb-close-btn {
     position: absolute;
-    top: 14px;
-    right: 14px;
-    z-index: 5;
+    top: 16px;
+    right: 16px;
+    z-index: 12;
     width: 44px;
     height: 44px;
     border-radius: 50%;
     background-color: rgba(10, 10, 10, 0.72);
-    border: 1px solid rgba(255, 255, 255, 0.18);
+    border: 1px solid rgba(255, 255, 255, 0.22);
     color: var(--color-text);
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    transition: color var(--transition), border-color var(--transition);
+    cursor: pointer;
+    transition: color var(--transition), border-color var(--transition), background-color var(--transition);
   }
 
   .lb-close-btn:hover,
@@ -849,21 +910,20 @@ const serializedActivities = await Promise.all(
 
   .lb-close-btn:focus-visible,
   .lb-nav-btn:focus-visible,
+  .lb-info-toggle:focus-visible,
+  .lb-thumbs-toggle:focus-visible,
   :global(.lb-thumb-btn:focus-visible) {
     outline: 2px solid var(--color-accent);
     outline-offset: 2px;
   }
 
   .lb-photo-stage {
-    position: relative;
+    position: absolute;
+    inset: 0;
     width: 100%;
-    height: clamp(260px, 52vh, 540px);
-    background-color: #111113;
-    border-radius: 12px;
+    height: 100%;
     overflow: hidden;
-    display: flex;
-    align-items: center;
-    justify-content: center;
+    touch-action: pinch-zoom;
   }
 
   .lb-main-frame {
@@ -879,6 +939,7 @@ const serializedActivities = await Promise.all(
     width: 100%;
     height: 100%;
     object-fit: contain;
+    touch-action: pinch-zoom;
   }
 
   :global(.lb-main-thumb-blur) {
@@ -903,7 +964,7 @@ const serializedActivities = await Promise.all(
     display: flex;
     align-items: center;
     justify-content: center;
-    background: linear-gradient(155deg, #161618 0%, #222227 100%);
+    background: linear-gradient(155deg, #101012 0%, #1c1c20 100%);
     color: var(--color-text-muted);
     font-family: ui-monospace, monospace;
     font-size: 0.85rem;
@@ -915,32 +976,148 @@ const serializedActivities = await Promise.all(
     position: absolute;
     top: 50%;
     transform: translateY(-50%);
-    z-index: 4;
+    z-index: 10;
     width: 44px;
     height: 44px;
     border-radius: 50%;
-    background-color: rgba(10, 10, 10, 0.68);
-    border: 1px solid rgba(255, 255, 255, 0.22);
+    background-color: rgba(10, 10, 10, 0.65);
+    border: 1px solid rgba(255, 255, 255, 0.24);
     color: var(--color-text);
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    transition: border-color var(--transition), color var(--transition);
+    cursor: pointer;
+    opacity: 1;
+    transition: opacity 0.3s ease, border-color var(--transition), color var(--transition);
   }
 
-  .lb-prev { left: 12px; }
-  .lb-next { right: 12px; }
+  .lb-prev { left: 16px; }
+  .lb-next { right: 16px; }
 
   .lb-nav-btn:hover {
     border-color: var(--color-accent);
     color: var(--color-accent);
   }
 
-  .lb-controls-bar {
+  @media (hover: hover) {
+    .lightbox-backdrop.is-ui-idle .lb-nav-btn {
+      opacity: 0;
+    }
+
+    .lb-nav-btn:hover,
+    .lb-nav-btn:focus-visible {
+      opacity: 1 !important;
+    }
+  }
+
+  /* Bottom-left collapsible activity info panel */
+  .lb-info-panel {
+    position: absolute;
+    left: 20px;
+    bottom: 92px;
+    z-index: 11;
+    width: min(380px, calc(100vw - 40px));
+    max-height: 45vh;
+    display: flex;
+    flex-direction: column;
+    border-radius: 12px;
+    background-color: rgba(18, 18, 22, 0.82);
+    -webkit-backdrop-filter: blur(12px);
+    backdrop-filter: blur(12px);
+    border: 1px solid rgba(242, 153, 68, 0.26);
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+    overflow: hidden;
+  }
+
+  .lb-info-toggle {
+    width: 100%;
+    padding: 12px 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    text-align: left;
+    cursor: pointer;
+  }
+
+  .lb-meta-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+
+  .lb-date {
+    font-family: var(--font-display);
+    font-size: 0.85rem;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    color: var(--color-accent);
+  }
+
+  .lb-school {
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: var(--color-text-muted);
+  }
+
+  .lb-info-chevron {
+    color: var(--color-text-muted);
+    display: inline-flex;
+    transition: transform 0.2s ease;
+  }
+
+  .lb-info-panel.is-collapsed .lb-info-chevron {
+    transform: rotate(180deg);
+  }
+
+  .lb-info-body {
+    padding: 0 16px 14px;
+    overflow-y: auto;
+    border-top: 1px solid rgba(255, 255, 255, 0.08);
+  }
+
+  .lb-info-panel.is-collapsed .lb-info-body {
+    display: none;
+  }
+
+  .lb-title {
+    font-size: 1.15rem;
+    font-weight: 800;
+    margin: 10px 0 6px;
+    color: var(--color-text);
+  }
+
+  .lb-desc {
+    font-size: 0.9rem;
+    line-height: 1.55;
+  }
+
+  /* Bottom counter + collapsible thumbnails with dark gradient */
+  .lb-bottom-overlay {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 10;
+    padding: 28px 20px 14px;
+    background: linear-gradient(to top, rgba(0, 0, 0, 0.86) 0%, rgba(0, 0, 0, 0.48) 60%, rgba(0, 0, 0, 0) 100%);
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: 10px;
+    gap: 8px;
+    pointer-events: none;
+  }
+
+  .lb-bottom-header,
+  .lb-thumbs {
+    pointer-events: auto;
+  }
+
+  .lb-bottom-header {
+    display: inline-flex;
+    align-items: center;
+    gap: 14px;
   }
 
   .lb-counter {
@@ -951,22 +1128,44 @@ const serializedActivities = await Promise.all(
     color: var(--color-accent);
   }
 
+  .lb-thumbs-toggle {
+    padding: 4px 10px;
+    border-radius: 999px;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    background-color: rgba(10, 10, 10, 0.6);
+    font-size: 0.76rem;
+    font-weight: 600;
+    color: var(--color-text-muted);
+    cursor: pointer;
+    transition: border-color var(--transition), color var(--transition);
+  }
+
+  .lb-thumbs-toggle:hover {
+    border-color: var(--color-accent);
+    color: var(--color-accent);
+  }
+
   .lb-thumbs {
     display: flex;
     gap: 8px;
     overflow-x: auto;
     max-width: 100%;
-    padding: 4px 2px;
+    padding: 2px;
+  }
+
+  .lb-thumbs.is-collapsed {
+    display: none;
   }
 
   :global(.lb-thumb-btn) {
-    width: 68px;
-    height: 46px;
+    width: 64px;
+    height: 44px;
     flex-shrink: 0;
     border-radius: 6px;
     overflow: hidden;
     border: 2px solid transparent;
     opacity: 0.58;
+    cursor: pointer;
     transition: opacity 0.2s ease, border-color 0.2s ease;
   }
 
@@ -981,41 +1180,23 @@ const serializedActivities = await Promise.all(
     border-color: var(--color-accent);
   }
 
-  .lb-info {
-    border-top: 1px solid rgba(255, 255, 255, 0.1);
-    padding-top: 16px;
-  }
+  @media (max-width: 768px) {
+    .lb-info-panel {
+      left: 0;
+      right: 0;
+      bottom: 0;
+      width: 100%;
+      max-height: 42vh;
+      border-radius: 16px 16px 0 0;
+      border-left: none;
+      border-right: none;
+      border-bottom: none;
+    }
 
-  .lb-meta-row {
-    display: flex;
-    align-items: center;
-    gap: 14px;
-    flex-wrap: wrap;
-    margin-bottom: 6px;
-  }
-
-  .lb-date {
-    font-family: var(--font-display);
-    font-size: 0.9rem;
-    font-weight: 700;
-    font-variant-numeric: tabular-nums;
-    color: var(--color-accent);
-  }
-
-  .lb-school {
-    font-size: 0.9rem;
-    font-weight: 600;
-    color: var(--color-text-muted);
-  }
-
-  .lb-title {
-    font-size: clamp(1.3rem, 2.5vw, 1.75rem);
-    font-weight: 800;
-    margin-bottom: 10px;
-  }
-
-  .lb-desc {
-    font-size: 0.98rem;
+    .lb-bottom-overlay {
+      bottom: 52px;
+      padding-bottom: 12px;
+    }
   }
 
   /* Reduced motion */
