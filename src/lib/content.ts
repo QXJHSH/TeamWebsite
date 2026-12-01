@@ -253,7 +253,13 @@ function getSortedSubdirs(dirPath: string): string[] {
   if (!fs.existsSync(dirPath)) return [];
   return fs
     .readdirSync(dirPath, { withFileTypes: true })
-    .filter((entry) => entry.isDirectory() && entry.name !== '照片' && !entry.name.startsWith('.'))
+    .filter(
+      (entry) =>
+        entry.isDirectory() &&
+        entry.name !== '照片' &&
+        !entry.name.startsWith('.') &&
+        !entry.name.startsWith('_')
+    )
     .map((entry) => entry.name)
     .sort((a, b) => {
       const diff = parseOrderPrefix(a) - parseOrderPrefix(b);
@@ -261,12 +267,36 @@ function getSortedSubdirs(dirPath: string): string[] {
     });
 }
 
+export interface BrandAssets {
+  logoColor: ImageMetadata | null;
+  logoLine: ImageMetadata | null;
+  markCircle: ImageMetadata | null;
+}
+
+function resolveBrandImage(filename: string): ImageMetadata | null {
+  const targetKey = `/內容/_品牌素材/${filename}`.toLowerCase();
+  const found = Object.entries(imageModules).find(
+    ([key]) => key.toLowerCase() === targetKey
+  );
+  return found ? found[1].default : null;
+}
+
+export function getBrandAssets(): BrandAssets {
+  return {
+    logoColor: resolveBrandImage('logo-color.png'),
+    logoLine: resolveBrandImage('logo-line.png'),
+    markCircle: resolveBrandImage('mark-circle.png'),
+  };
+}
+
 export function getHomeContent(): PageContent {
   return loadPageFolder('00_首頁', '00_首頁');
 }
 
 export function getAllTopics(): TopicData[] {
-  const rootDirs = getSortedSubdirs(CONTENT_ROOT).filter((name) => !name.startsWith('00_'));
+  const rootDirs = getSortedSubdirs(CONTENT_ROOT).filter(
+    (name) => /^\d+_/.test(name) && !name.startsWith('00_')
+  );
 
   return rootDirs.map((topicFolder) => {
     const topicPath = path.join(CONTENT_ROOT, topicFolder);

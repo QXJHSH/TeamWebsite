@@ -1,13 +1,14 @@
 :root {
-  /* Team Brand Palette — update --color-accent later to match team crest */
+  /* Team Brand Palette — sampled from 內容/_品牌素材/logo-color.png */
   --color-nav: #0A0A0A;
   --color-bg: #1C1C1C;
   --color-card: #2A2A2A;
   --color-card-border: rgba(255, 255, 255, 0.08);
   --color-text: #FFFFFF;
   --color-text-muted: #B3B3B3;
-  --color-accent: #FF6B00;
-  --color-accent-hover: #FF8533;
+  --color-accent: #F29944;
+  --color-accent-dark: #E36519;
+  --color-navy: #021A29;
   --color-on-accent: #0A0A0A;
 
   --font-sans: 'Inter', 'Noto Sans TC', system-ui, -apple-system, sans-serif;
@@ -109,7 +110,7 @@ html[data-lang='zh'] .i18n-en {
 }
 
 .btn-primary:hover {
-  background-color: var(--color-accent-hover);
+  background-color: var(--color-accent-dark);
   transform: translateY(-1px);
 }
 
