@@ -1,0 +1,1411 @@
+---
+import { Image, getImage } from 'astro:assets';
+import { getStudentCampsZhData } from '../lib/content';
+import OverviewPhoto from './OverviewPhoto.astro';
+
+const data = getStudentCampsZhData();
+const heroSlides = data.heroPhotos.length > 0 ? data.heroPhotos : [data.heroPhoto];
+const hasCarousel = data.heroPhotos.length > 1;
+
+// Pre-optimize all activity photos via Astro for Lightbox full view & thumbnails
+const serializedActivities = await Promise.all(
+  data.activities.map(async (act) => {
+    const optimizedPhotos = await Promise.all(
+      act.photos.map(async (p) => {
+        if (!p.image) return null;
+        const full = await getImage({ src: p.image, width: 1440, format: 'webp' });
+        const thumb = await getImage({ src: p.image, width: 220, format: 'webp' });
+        return {
+          fullSrc: full.src,
+          thumbSrc: thumb.src,
+          alt: `${act.title} - ${p.filename}`,
+          filename: p.filename,
+        };
+      })
+    );
+    return {
+      displayDate: act.displayDate,
+      school: act.school,
+      title: act.title,
+      descriptionHtml: act.descriptionHtml,
+      placeholderLabel: act.placeholderLabel,
+      photos: optimizedPhotos.filter((item): item is NonNullable<typeof item> => item !== null),
+    };
+  })
+);
+---
+
+<!-- 1. Full-Bleed Hero with Carousel + Bottom-Right Sessions Badge -->
+<section class="camps-hero" data-hero-full>
+  <div class="camps-hero-media">
+    {heroSlides.map((slide, idx) => (
+      <div class:list={['hero-slide', { 'is-active': idx === 0 }]} data-hero-slide={idx}>
+        <OverviewPhoto
+          photo={slide}
+          alt={data.heroTitle}
+          widths={[640, 1024, 1440, 1920]}
+          sizes="100vw"
+          eager={idx === 0}
+        />
+      </div>
+    ))}
+  </div>
+  <div class="hero-dim" aria-hidden="true"></div>
+  <div class="hero-top-gradient" aria-hidden="true"></div>
+  <div class="hero-bottom-gradient" aria-hidden="true"></div>
+
+  <div class="container camps-hero-inner">
+    <h1 class="camps-hero-title">{data.heroTitle}</h1>
+    <p class="camps-hero-subtitle">{data.subtitle}</p>
+    {data.heroNote && <p class="camps-hero-note">{data.heroNote}</p>}
+  </div>
+
+  <!-- Bottom-Right Sessions Glassmorphic Badge -->
+  <div class="sessions-badge" aria-label={`${data.sessions}${data.sessionsSuffix} ${data.sessionsLabel}`}>
+    <div
+      class="sessions-num"
+      data-count-target={data.sessions}
+      data-count-suffix={data.sessionsSuffix}
+    >
+      {data.sessions.toLocaleString('en-US')}{data.sessionsSuffix}
+    </div>
+    <div class="sessions-label">{data.sessionsLabel}</div>
+  </div>
+
+  {hasCarousel && (
+    <div class="hero-dots" role="group" aria-label="主視覺輪播切換">
+      {heroSlides.map((_, idx) => (
+        <button
+          type="button"
+          class:list={['hero-dot', { 'is-active': idx === 0 }]}
+          data-hero-dot={idx}
+          aria-label={`切換至第 ${idx + 1} 張主視覺圖片`}
+          aria-current={idx === 0 ? 'true' : 'false'}
+        >
+          <span class="hero-dot-visual" aria-hidden="true"></span>
+        </button>
+      ))}
+    </div>
+  )}
+
+  <a href="#about-camps" class="scroll-cue" aria-label="向下捲動閱讀學生營隊介紹">
+    <span class="scroll-cue-text">scroll down</span>
+    <span class="scroll-cue-line" aria-hidden="true"></span>
+  </a>
+</section>
+
+<!-- 2. About This Program -->
+<section id="about-camps" class="section geo-section intro-section" aria-labelledby="intro-heading">
+  <div class="geo-bg" data-geo-parallax="0.05" aria-hidden="true">
+    <svg class="geo-svg" viewBox="0 0 1440 380" preserveAspectRatio="xMidYMid slice">
+      <defs>
+        <pattern id="camps-grid" width="72" height="72" patternUnits="userSpaceOnUse">
+          <path d="M 72 0 L 0 0 0 72" fill="none" stroke="rgba(255,255,255,0.035)" stroke-width="1" />
+        </pattern>
+      </defs>
+      <rect width="1440" height="380" fill="url(#camps-grid)" />
+      <polygon points="1160,0 1440,0 1320,380 1040,380" fill="rgba(242,153,68,0.07)" />
+      <polyline points="-40,300 180,120 360,120 480,0" fill="none" stroke="rgba(242,153,68,0.09)" stroke-width="2" />
+    </svg>
+  </div>
+  <div class="container geo-content">
+    <div class="section-header">
+      <div class="eyebrow-wrap">
+        <span class="skew-bar" aria-hidden="true"></span>
+        <span class="section-eyebrow">STUDENT CAMPS</span>
+      </div>
+      <h2 id="intro-heading" class="section-title athletic-heading">{data.introTitle}</h2>
+    </div>
+    <div class="prose" set:html={data.introHtml} />
+  </div>
+</section>
+
+<!-- 3. Photo Gallery: Activity Button Cards -->
+<section class="section geo-section gallery-section" aria-labelledby="gallery-heading">
+  <div class="geo-bg" data-geo-parallax="-0.04" aria-hidden="true">
+    <svg class="geo-svg" viewBox="0 0 1440 620" preserveAspectRatio="xMidYMid slice">
+      <defs>
+        <pattern id="camps-hex" width="120" height="104" patternUnits="userSpaceOnUse">
+          <polygon points="60,2 114,32 114,72 60,102 6,72 6,32" fill="none" stroke="rgba(255,255,255,0.035)" stroke-width="1" />
+        </pattern>
+      </defs>
+      <rect width="1440" height="620" fill="url(#camps-hex)" />
+      <polygon points="0,120 340,0 460,0 0,190" fill="rgba(242,153,68,0.065)" />
+      <polyline class="geo-desktop-only" points="820,620 1040,420 1280,420 1440,260" fill="none" stroke="rgba(242,153,68,0.09)" stroke-width="2" />
+    </svg>
+  </div>
+
+  <div class="container geo-content">
+    <div class="section-header">
+      <div class="eyebrow-wrap">
+        <span class="skew-bar" aria-hidden="true"></span>
+        <span class="section-eyebrow">ARCHIVE</span>
+      </div>
+      <h2 id="gallery-heading" class="section-title athletic-heading">{data.galleryTitle}</h2>
+      <p class="section-subtitle">{data.gallerySubtitle}</p>
+    </div>
+
+    {data.activities.length === 0 ? (
+      <div class="glass-card empty-box">{data.emptyGalleryText}</div>
+    ) : (
+      <div class="activities-grid">
+        {data.activities.map((act, idx) => {
+          const coverPhoto = act.photos[0];
+          const photoCount = act.photos.length;
+          return (
+            <button
+              type="button"
+              class="activity-btn-card"
+              data-activity-index={idx}
+              aria-label={`開啟 ${act.displayDate} ${act.title} 相簿（共 ${photoCount} 張照片）`}
+            >
+              <div class="activity-thumb-wrap">
+                {coverPhoto?.image ? (
+                  <Image
+                    src={coverPhoto.image}
+                    alt={`${act.title} 封面照片`}
+                    widths={[480, 800]}
+                    sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
+                    format="webp"
+                    loading="lazy"
+                    class="activity-thumb-img"
+                  />
+                ) : (
+                  <div class="activity-thumb-placeholder" aria-hidden="true">
+                    <span>{act.placeholderLabel}</span>
+                  </div>
+                )}
+
+                <span class="photo-count-badge" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z" />
+                    <circle cx="12" cy="13" r="4" />
+                  </svg>
+                  <span>{photoCount} 張</span>
+                </span>
+              </div>
+
+              <div class="activity-card-body">
+                <div class="activity-card-meta">
+                  <span class="activity-date">{act.displayDate}</span>
+                </div>
+                <div class="activity-card-bottom">
+                  <span class="activity-title">{act.title}</span>
+                  <span class="activity-arrow" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                      <line x1="7" y1="17" x2="17" y2="7" />
+                      <polyline points="7 7 17 7 17 17" />
+                    </svg>
+                  </span>
+                </div>
+              </div>
+            </button>
+          );
+        })}
+      </div>
+    )}
+  </div>
+</section>
+
+<!-- 4. CTA -->
+{data.ctaText && (
+  <section class="section cta-section">
+    <div class="container">
+      <div class="glass-card cta-box">
+        <div>
+          <h2 class="section-title athletic-heading">{data.ctaText}</h2>
+          <p class="section-subtitle">歡迎各級學校與教育單位與 Phantom Talons 10114 聯繫合作。</p>
+        </div>
+        <a href={data.ctaLink} class="btn btn-primary">{data.ctaText}</a>
+      </div>
+    </div>
+  </section>
+)}
+
+<!-- Lightbox Modal -->
+<div
+  id="camps-lightbox"
+  class="lightbox-backdrop"
+  inert
+  aria-hidden="true"
+  role="dialog"
+  aria-modal="true"
+  aria-labelledby="lb-title"
+>
+  <div class="lightbox-dialog" role="document">
+    <button
+      type="button"
+      id="lb-close-btn"
+      class="lb-close-btn"
+      aria-label="關閉活動相簿視窗"
+    >
+      <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+        <line x1="18" y1="6" x2="6" y2="18" />
+        <line x1="6" y1="6" x2="18" y2="18" />
+      </svg>
+    </button>
+
+    <div class="lb-photo-stage" id="lb-swipe-area">
+      <button
+        type="button"
+        id="lb-prev-btn"
+        class="lb-nav-btn lb-prev"
+        aria-label="上一張照片"
+      >
+        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="15 18 9 12 15 6" />
+        </svg>
+      </button>
+
+      <div class="lb-main-frame" id="lb-main-frame"></div>
+
+      <button
+        type="button"
+        id="lb-next-btn"
+        class="lb-nav-btn lb-next"
+        aria-label="下一張照片"
+      >
+        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="9 18 15 12 9 6" />
+        </svg>
+      </button>
+    </div>
+
+    <div class="lb-controls-bar">
+      <div class="lb-counter" id="lb-counter">0 / 0</div>
+      <div class="lb-thumbs" id="lb-thumbs" role="list"></div>
+    </div>
+
+    <div class="lb-info">
+      <div class="lb-meta-row">
+        <span class="lb-date" id="lb-date"></span>
+        <span class="lb-school" id="lb-school"></span>
+      </div>
+      <h2 class="lb-title" id="lb-title"></h2>
+      <div class="lb-desc prose" id="lb-desc"></div>
+    </div>
+  </div>
+</div>
+
+<script
+  type="application/json"
+  id="camps-lightbox-data"
+  set:html={JSON.stringify(serializedActivities)}
+/>
+
+<script>
+  const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  // 1. Sessions badge count-up animation
+  const counters = document.querySelectorAll<HTMLElement>('[data-count-target]');
+  function formatCount(val: number, suffix: string) {
+    return `${val.toLocaleString('en-US')}${suffix}`;
+  }
+  function animateCounter(el: HTMLElement) {
+    if (el.dataset.counted === 'true') return;
+    el.dataset.counted = 'true';
+    const target = Number(el.dataset.countTarget || 0);
+    const suffix = el.dataset.countSuffix || '';
+    if (prefersReducedMotion || target <= 0) {
+      el.textContent = formatCount(target, suffix);
+      return;
+    }
+    const duration = 1000;
+    const start = performance.now();
+    function tick(now: number) {
+      const p = Math.min((now - start) / duration, 1);
+      const eased = 1 - Math.pow(1 - p, 3);
+      el.textContent = formatCount(Math.round(eased * target), suffix);
+      if (p < 1) requestAnimationFrame(tick);
+      else el.textContent = formatCount(target, suffix);
+    }
+    el.textContent = formatCount(0, suffix);
+    requestAnimationFrame(tick);
+  }
+  if (!prefersReducedMotion && 'IntersectionObserver' in window) {
+    const obs = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((e) => {
+          if (e.isIntersecting) {
+            animateCounter(e.target as HTMLElement);
+            obs.unobserve(e.target);
+          }
+        });
+      },
+      { threshold: 0.2 }
+    );
+    counters.forEach((c) => obs.observe(c));
+  }
+
+  // 2. Hero crossfade carousel
+  const heroRoot = document.querySelector<HTMLElement>('.camps-hero');
+  const slides = Array.from(document.querySelectorAll<HTMLElement>('[data-hero-slide]'));
+  const dots = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-hero-dot]'));
+  if (heroRoot && slides.length > 1) {
+    let currentIdx = 0;
+    let timerId: number | null = null;
+    let isHovered = false;
+    const showSlide = (nextIdx: number) => {
+      const target = (nextIdx + slides.length) % slides.length;
+      if (target === currentIdx) return;
+      slides[currentIdx]?.classList.remove('is-active');
+      dots[currentIdx]?.classList.remove('is-active');
+      dots[currentIdx]?.setAttribute('aria-current', 'false');
+      currentIdx = target;
+      slides[currentIdx]?.classList.add('is-active');
+      dots[currentIdx]?.classList.add('is-active');
+      dots[currentIdx]?.setAttribute('aria-current', 'true');
+    };
+    const stopAuto = () => {
+      if (timerId !== null) {
+        clearInterval(timerId);
+        timerId = null;
+      }
+    };
+    const startAuto = () => {
+      if (prefersReducedMotion || isHovered || document.visibilityState === 'hidden') return;
+      stopAuto();
+      timerId = window.setInterval(() => showSlide(currentIdx + 1), 5500);
+    };
+    dots.forEach((d) => {
+      d.addEventListener('click', () => {
+        showSlide(Number(d.dataset.heroDot || 0));
+        startAuto();
+      });
+    });
+    heroRoot.addEventListener('mouseenter', () => {
+      isHovered = true;
+      stopAuto();
+    });
+    heroRoot.addEventListener('mouseleave', () => {
+      isHovered = false;
+      startAuto();
+    });
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'hidden') stopAuto();
+      else startAuto();
+    });
+    startAuto();
+  }
+
+  // 3. Subtle geometric parallax
+  const geoLayers = Array.from(document.querySelectorAll<HTMLElement>('[data-geo-parallax]'));
+  if (geoLayers.length > 0 && !prefersReducedMotion) {
+    let ticking = false;
+    const updateParallax = () => {
+      ticking = false;
+      const vh = window.innerHeight || 800;
+      geoLayers.forEach((layer) => {
+        const parent = layer.parentElement;
+        if (!parent) return;
+        const rect = parent.getBoundingClientRect();
+        const factor = Number(layer.dataset.geoParallax || 0);
+        const offset = Math.max(-28, Math.min(28, (rect.top + rect.height / 2 - vh / 2) * factor));
+        layer.style.transform = `translate3d(0, ${offset.toFixed(1)}px, 0)`;
+      });
+    };
+    const onScroll = () => {
+      if (!ticking) {
+        ticking = true;
+        requestAnimationFrame(updateParallax);
+      }
+    };
+    updateParallax();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', onScroll, { passive: true });
+  }
+
+  // 4. Activity Gallery Lightbox
+  interface LightboxPhoto {
+    fullSrc: string;
+    thumbSrc: string;
+    alt: string;
+    filename: string;
+  }
+  interface LightboxActivity {
+    displayDate: string;
+    school: string;
+    title: string;
+    descriptionHtml: string;
+    placeholderLabel: string;
+    photos: LightboxPhoto[];
+  }
+
+  const dataScript = document.getElementById('camps-lightbox-data');
+  const activitiesData: LightboxActivity[] = dataScript ? JSON.parse(dataScript.textContent || '[]') : [];
+
+  const backdrop = document.getElementById('camps-lightbox') as HTMLElement | null;
+  const closeBtn = document.getElementById('lb-close-btn') as HTMLButtonElement | null;
+  const prevBtn = document.getElementById('lb-prev-btn') as HTMLButtonElement | null;
+  const nextBtn = document.getElementById('lb-next-btn') as HTMLButtonElement | null;
+  const mainFrame = document.getElementById('lb-main-frame') as HTMLElement | null;
+  const counterEl = document.getElementById('lb-counter') as HTMLElement | null;
+  const thumbsEl = document.getElementById('lb-thumbs') as HTMLElement | null;
+  const dateEl = document.getElementById('lb-date') as HTMLElement | null;
+  const schoolEl = document.getElementById('lb-school') as HTMLElement | null;
+  const titleEl = document.getElementById('lb-title') as HTMLElement | null;
+  const descEl = document.getElementById('lb-desc') as HTMLElement | null;
+  const swipeArea = document.getElementById('lb-swipe-area') as HTMLElement | null;
+
+  let activeActivityIdx = 0;
+  let activePhotoIdx = 0;
+  let lastTriggerBtn: HTMLButtonElement | null = null;
+
+  function renderLightboxPhoto() {
+    const act = activitiesData[activeActivityIdx];
+    if (!act || !mainFrame || !counterEl || !thumbsEl) return;
+
+    const total = act.photos.length;
+    if (total === 0) {
+      mainFrame.innerHTML = `<div class="lb-empty-placeholder"><span>${act.placeholderLabel}</span></div>`;
+      counterEl.textContent = '0 / 0';
+      thumbsEl.innerHTML = '';
+      if (prevBtn) prevBtn.style.display = 'none';
+      if (nextBtn) nextBtn.style.display = 'none';
+      return;
+    }
+
+    if (prevBtn) prevBtn.style.display = total > 1 ? 'inline-flex' : 'none';
+    if (nextBtn) nextBtn.style.display = total > 1 ? 'inline-flex' : 'none';
+
+    const photo = act.photos[activePhotoIdx];
+    mainFrame.innerHTML = '';
+    const img = document.createElement('img');
+    img.src = photo.fullSrc;
+    img.alt = photo.alt;
+    img.loading = 'lazy';
+    img.className = 'lb-main-img';
+    mainFrame.appendChild(img);
+
+    counterEl.textContent = `${activePhotoIdx + 1} / ${total}`;
+
+    Array.from(thumbsEl.querySelectorAll<HTMLButtonElement>('.lb-thumb-btn')).forEach((btn, idx) => {
+      const isCurr = idx === activePhotoIdx;
+      btn.classList.toggle('is-active', isCurr);
+      btn.setAttribute('aria-current', isCurr ? 'true' : 'false');
+    });
+  }
+
+  function openLightbox(actIdx: number, trigger: HTMLButtonElement) {
+    const act = activitiesData[actIdx];
+    if (!act || !backdrop) return;
+
+    activeActivityIdx = actIdx;
+    activePhotoIdx = 0;
+    lastTriggerBtn = trigger;
+
+    if (dateEl) dateEl.textContent = act.displayDate;
+    if (schoolEl) schoolEl.textContent = act.school;
+    if (titleEl) titleEl.textContent = act.title;
+    if (descEl) descEl.innerHTML = act.descriptionHtml;
+
+    if (thumbsEl) {
+      thumbsEl.innerHTML = '';
+      act.photos.forEach((p, idx) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'lb-thumb-btn';
+        btn.setAttribute('aria-label', `檢視第 ${idx + 1} 張照片`);
+        const tImg = document.createElement('img');
+        tImg.src = p.thumbSrc;
+        tImg.alt = '';
+        tImg.loading = 'lazy';
+        btn.appendChild(tImg);
+        btn.addEventListener('click', () => {
+          activePhotoIdx = idx;
+          renderLightboxPhoto();
+        });
+        thumbsEl.appendChild(btn);
+      });
+    }
+
+    renderLightboxPhoto();
+
+    backdrop.removeAttribute('inert');
+    backdrop.setAttribute('aria-hidden', 'false');
+    backdrop.classList.add('is-open');
+    document.body.style.overflow = 'hidden';
+    requestAnimationFrame(() => closeBtn?.focus());
+  }
+
+  function closeLightbox() {
+    if (!backdrop) return;
+    backdrop.classList.remove('is-open');
+    backdrop.setAttribute('aria-hidden', 'true');
+    backdrop.setAttribute('inert', '');
+    document.body.style.overflow = '';
+    lastTriggerBtn?.focus();
+    lastTriggerBtn = null;
+  }
+
+  function stepPhoto(delta: number) {
+    const act = activitiesData[activeActivityIdx];
+    if (!act || act.photos.length <= 1) return;
+    activePhotoIdx = (activePhotoIdx + delta + act.photos.length) % act.photos.length;
+    renderLightboxPhoto();
+  }
+
+  document.querySelectorAll<HTMLButtonElement>('.activity-btn-card').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const idx = Number(btn.dataset.activityIndex || 0);
+      openLightbox(idx, btn);
+    });
+  });
+
+  closeBtn?.addEventListener('click', closeLightbox);
+  prevBtn?.addEventListener('click', () => stepPhoto(-1));
+  nextBtn?.addEventListener('click', () => stepPhoto(1));
+
+  backdrop?.addEventListener('click', (e) => {
+    if (e.target === backdrop) closeLightbox();
+  });
+
+  document.addEventListener('keydown', (e) => {
+    if (!backdrop?.classList.contains('is-open')) return;
+
+    if (e.key === 'Escape') {
+      e.preventDefault();
+      closeLightbox();
+      return;
+    }
+    if (e.key === 'ArrowLeft') {
+      e.preventDefault();
+      stepPhoto(-1);
+      return;
+    }
+    if (e.key === 'ArrowRight') {
+      e.preventDefault();
+      stepPhoto(1);
+      return;
+    }
+    if (e.key === 'Tab') {
+      const focusable = Array.from(
+        backdrop.querySelectorAll<HTMLElement>(
+          'button:not([disabled]):not([style*="display: none"]), a[href], [tabindex]:not([tabindex="-1"])'
+        )
+      ).filter((el) => el.offsetParent !== null);
+      if (focusable.length === 0) return;
+      const first = focusable[0];
+      const last = focusable[focusable.length - 1];
+      if (e.shiftKey) {
+        if (document.activeElement === first || !backdrop.contains(document.activeElement)) {
+          e.preventDefault();
+          last.focus();
+        }
+      } else {
+        if (document.activeElement === last || !backdrop.contains(document.activeElement)) {
+          e.preventDefault();
+          first.focus();
+        }
+      }
+    }
+  });
+
+  // Mobile swipe support inside Lightbox
+  let touchStartX = 0;
+  swipeArea?.addEventListener(
+    'touchstart',
+    (e) => {
+      touchStartX = e.changedTouches[0]?.clientX ?? 0;
+    },
+    { passive: true }
+  );
+  swipeArea?.addEventListener(
+    'touchend',
+    (e) => {
+      const endX = e.changedTouches[0]?.clientX ?? 0;
+      const diff = endX - touchStartX;
+      if (Math.abs(diff) >= 40) {
+        stepPhoto(diff < 0 ? 1 : -1);
+      }
+    },
+    { passive: true }
+  );
+</script>
+
+<style>
+  /* Shared Helpers */
+  .skew-bar {
+    display: inline-block;
+    width: 18px;
+    height: 10px;
+    background-color: var(--color-accent);
+    transform: skewX(-16deg);
+    flex-shrink: 0;
+  }
+
+  .eyebrow-wrap {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 10px;
+  }
+
+  .section-eyebrow {
+    font-family: var(--font-display);
+    font-size: 0.82rem;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    color: var(--color-accent);
+    text-transform: uppercase;
+  }
+
+  .athletic-heading {
+    font-style: italic;
+    font-weight: 800;
+  }
+
+  /* 1. Full-Bleed Hero */
+  .camps-hero {
+    position: relative;
+    width: 100vw;
+    margin-left: calc(50% - 50vw);
+    height: 100vh;
+    height: 100svh;
+    min-height: 540px;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    padding-bottom: 16svh;
+    overflow: hidden;
+    background-color: #121212;
+  }
+
+  .camps-hero-media {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+
+  .hero-slide {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    opacity: 0;
+    transform: scale(1);
+    transition: opacity 1.2s ease-in-out, transform 7s ease-out;
+    will-change: opacity, transform;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .hero-slide.is-active {
+    opacity: 1;
+    transform: scale(1.05);
+    z-index: 1;
+  }
+
+  .hero-dim {
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    background-color: rgba(0, 0, 0, 0.08);
+    pointer-events: none;
+  }
+
+  .hero-top-gradient {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 0;
+    height: 22%;
+    z-index: 2;
+    background: linear-gradient(to bottom, rgba(0, 0, 0, 0.25) 0%, rgba(0, 0, 0, 0) 100%);
+    pointer-events: none;
+  }
+
+  .hero-bottom-gradient {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 64%;
+    z-index: 2;
+    background: linear-gradient(
+      to top,
+      rgba(0, 0, 0, 0.84) 0%,
+      rgba(0, 0, 0, 0.66) 28%,
+      rgba(0, 0, 0, 0.32) 58%,
+      rgba(0, 0, 0, 0) 100%
+    );
+    pointer-events: none;
+  }
+
+  .camps-hero-inner {
+    position: relative;
+    z-index: 3;
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding-top: 32px;
+    padding-bottom: 16px;
+  }
+
+  .camps-hero-inner::before {
+    content: '';
+    position: absolute;
+    inset: -32px -48px;
+    z-index: -1;
+    background: radial-gradient(
+      ellipse 85% 95% at 50% 70%,
+      rgba(0, 0, 0, 0.4) 0%,
+      rgba(0, 0, 0, 0.16) 48%,
+      rgba(0, 0, 0, 0) 74%
+    );
+    pointer-events: none;
+  }
+
+  .camps-hero-title {
+    font-family: var(--font-display);
+    font-size: clamp(2.4rem, 6.2vw, 4.5rem);
+    font-weight: 800;
+    font-style: italic;
+    line-height: 1.04;
+    letter-spacing: -0.025em;
+    margin-bottom: 12px;
+    text-shadow: 0 2px 18px rgba(0, 0, 0, 0.55), 0 1px 3px rgba(0, 0, 0, 0.85);
+  }
+
+  .camps-hero-subtitle {
+    font-size: clamp(1.05rem, 2.2vw, 1.35rem);
+    font-weight: 700;
+    color: var(--color-text);
+    max-width: 660px;
+    margin-bottom: 10px;
+    text-shadow: 0 1px 12px rgba(0, 0, 0, 0.7), 0 1px 2px rgba(0, 0, 0, 0.85);
+  }
+
+  .camps-hero-note {
+    font-size: 0.95rem;
+    font-weight: 500;
+    color: rgba(255, 255, 255, 0.9);
+    text-shadow: 0 1px 12px rgba(0, 0, 0, 0.7), 0 1px 2px rgba(0, 0, 0, 0.85);
+  }
+
+  /* Bottom-Right Sessions Glassmorphic Badge */
+  .sessions-badge {
+    position: absolute;
+    right: 5vw;
+    bottom: 5vw;
+    z-index: 4;
+    min-width: 148px;
+    padding: 18px 24px;
+    border-radius: 16px;
+    background-color: rgba(42, 42, 42, 0.9);
+    border: 1px solid rgba(242, 153, 68, 0.22);
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+    text-align: center;
+    overflow: hidden;
+  }
+
+  @supports (backdrop-filter: blur(12px)) or (-webkit-backdrop-filter: blur(12px)) {
+    .sessions-badge {
+      background-color: rgba(42, 42, 42, 0.55);
+      -webkit-backdrop-filter: blur(12px) saturate(140%);
+      backdrop-filter: blur(12px) saturate(140%);
+    }
+  }
+
+  .sessions-badge::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.18), transparent);
+  }
+
+  .sessions-badge::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(circle at 0% 0%, rgba(242, 153, 68, 0.2), transparent 55%);
+    pointer-events: none;
+  }
+
+  .sessions-num {
+    position: relative;
+    z-index: 1;
+    font-family: var(--font-display);
+    font-size: clamp(2.1rem, 4vw, 3rem);
+    font-weight: 800;
+    font-style: italic;
+    color: var(--color-accent);
+    line-height: 1;
+  }
+
+  .sessions-label {
+    position: relative;
+    z-index: 1;
+    margin-top: 6px;
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: #E2E2E2;
+    letter-spacing: 0.06em;
+  }
+
+  .hero-dots {
+    position: absolute;
+    bottom: 74px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 3;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .hero-dot {
+    padding: 8px 4px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .hero-dot-visual {
+    display: block;
+    width: 8px;
+    height: 8px;
+    border-radius: 999px;
+    background-color: rgba(255, 255, 255, 0.45);
+    transition: width 0.25s ease, background-color 0.25s ease;
+  }
+
+  .hero-dot.is-active .hero-dot-visual {
+    width: 24px;
+    background-color: var(--color-accent);
+  }
+
+  .scroll-cue {
+    position: absolute;
+    bottom: 18px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 3;
+    display: inline-flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    color: rgba(255, 255, 255, 0.85);
+    animation: campsScrollFloat 2.2s ease-in-out infinite;
+  }
+
+  .scroll-cue-text {
+    font-family: var(--font-display);
+    font-size: 0.72rem;
+    font-weight: 600;
+    letter-spacing: 0.18em;
+    text-transform: lowercase;
+    text-shadow: 0 1px 12px rgba(0, 0, 0, 0.7), 0 1px 2px rgba(0, 0, 0, 0.85);
+  }
+
+  .scroll-cue-line {
+    width: 1px;
+    height: 28px;
+    background-color: rgba(255, 255, 255, 0.75);
+  }
+
+  @keyframes campsScrollFloat {
+    0%, 100% { transform: translate(-50%, 0); }
+    50% { transform: translate(-50%, 6px); }
+  }
+
+  /* Geometric background layers */
+  .geo-section {
+    position: relative;
+    overflow: hidden;
+  }
+
+  .geo-bg {
+    position: absolute;
+    inset: -32px 0;
+    z-index: 0;
+    pointer-events: none;
+    will-change: transform;
+  }
+
+  .geo-svg {
+    width: 100%;
+    height: 100%;
+    display: block;
+  }
+
+  .geo-content {
+    position: relative;
+    z-index: 1;
+  }
+
+  /* Glass card shared */
+  .glass-card {
+    position: relative;
+    overflow: hidden;
+    border-radius: 16px;
+    background-color: rgba(42, 42, 42, 0.9);
+    border: 1px solid rgba(242, 153, 68, 0.22);
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+  }
+
+  @supports (backdrop-filter: blur(12px)) or (-webkit-backdrop-filter: blur(12px)) {
+    .glass-card {
+      background-color: rgba(42, 42, 42, 0.55);
+      -webkit-backdrop-filter: blur(12px) saturate(140%);
+      backdrop-filter: blur(12px) saturate(140%);
+    }
+  }
+
+  .empty-box {
+    padding: 36px;
+    text-align: center;
+    color: var(--color-text-muted);
+  }
+
+  /* 3. Photo Gallery Activity Button Cards */
+  .activities-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 24px;
+  }
+
+  .activity-btn-card {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    text-align: left;
+    width: 100%;
+    border-radius: 16px;
+    overflow: hidden;
+    background-color: rgba(42, 42, 42, 0.9);
+    border: 1px solid rgba(242, 153, 68, 0.22);
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+    cursor: pointer;
+    transition: transform 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease;
+  }
+
+  @supports (backdrop-filter: blur(12px)) or (-webkit-backdrop-filter: blur(12px)) {
+    .activity-btn-card {
+      background-color: rgba(42, 42, 42, 0.55);
+      -webkit-backdrop-filter: blur(12px) saturate(140%);
+      backdrop-filter: blur(12px) saturate(140%);
+    }
+  }
+
+  .activity-btn-card:hover,
+  .activity-btn-card:focus-visible {
+    transform: translateY(-4px);
+    border-color: rgba(242, 153, 68, 0.55);
+  }
+
+  .activity-btn-card:focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 2px;
+  }
+
+  .activity-thumb-wrap {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    overflow: hidden;
+    background-color: #1f1f23;
+  }
+
+  .activity-thumb-img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.35s ease;
+  }
+
+  .activity-btn-card:hover .activity-thumb-img,
+  .activity-btn-card:focus-visible .activity-thumb-img {
+    transform: scale(1.05);
+  }
+
+  .activity-thumb-placeholder {
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(155deg, #17171a 0%, #242429 100%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    text-align: center;
+  }
+
+  .activity-thumb-placeholder span {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 0.78rem;
+    color: var(--color-text-muted);
+    word-break: break-all;
+  }
+
+  .photo-count-badge {
+    position: absolute;
+    right: 12px;
+    bottom: 12px;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 10px;
+    border-radius: 999px;
+    background-color: rgba(10, 10, 10, 0.78);
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    font-size: 0.78rem;
+    font-weight: 600;
+    color: #FFFFFF;
+  }
+
+  .activity-card-body {
+    position: relative;
+    padding: 18px 20px 20px;
+    border-left: 3px solid var(--color-accent);
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    flex: 1;
+    background: radial-gradient(circle at 0% 0%, rgba(242, 153, 68, 0.14), transparent 60%);
+  }
+
+  .activity-date {
+    font-family: var(--font-display);
+    font-size: 0.88rem;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    color: var(--color-accent);
+    letter-spacing: 0.04em;
+  }
+
+  .activity-card-bottom {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  .activity-title {
+    font-size: 1.12rem;
+    font-weight: 700;
+    color: var(--color-text);
+    line-height: 1.35;
+  }
+
+  .activity-arrow {
+    color: var(--color-accent);
+    flex-shrink: 0;
+    transition: transform 0.25s ease;
+  }
+
+  .activity-btn-card:hover .activity-arrow,
+  .activity-btn-card:focus-visible .activity-arrow {
+    transform: translateX(4px);
+  }
+
+  .cta-box {
+    padding: 36px 40px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 24px;
+    flex-wrap: wrap;
+  }
+
+  /* Lightbox Modal */
+  .lightbox-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 300;
+    background-color: rgba(0, 0, 0, 0.8);
+    -webkit-backdrop-filter: blur(8px);
+    backdrop-filter: blur(8px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.25s ease;
+    overflow-y: auto;
+  }
+
+  .lightbox-backdrop.is-open {
+    opacity: 1;
+    pointer-events: auto;
+  }
+
+  .lightbox-dialog {
+    position: relative;
+    width: 100%;
+    max-width: 1100px;
+    max-height: 92vh;
+    overflow-y: auto;
+    border-radius: 16px;
+    background-color: rgba(32, 32, 36, 0.95);
+    border: 1px solid rgba(242, 153, 68, 0.28);
+    box-shadow: 0 24px 64px rgba(0, 0, 0, 0.65);
+    padding: 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  .lb-close-btn {
+    position: absolute;
+    top: 14px;
+    right: 14px;
+    z-index: 5;
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    background-color: rgba(10, 10, 10, 0.72);
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    color: var(--color-text);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    transition: color var(--transition), border-color var(--transition);
+  }
+
+  .lb-close-btn:hover,
+  .lb-close-btn:focus-visible {
+    color: var(--color-accent);
+    border-color: var(--color-accent);
+  }
+
+  .lb-close-btn:focus-visible,
+  .lb-nav-btn:focus-visible,
+  :global(.lb-thumb-btn:focus-visible) {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 2px;
+  }
+
+  .lb-photo-stage {
+    position: relative;
+    width: 100%;
+    height: clamp(260px, 52vh, 540px);
+    background-color: #111113;
+    border-radius: 12px;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .lb-main-frame {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  :global(.lb-main-img) {
+    max-width: 100%;
+    max-height: 100%;
+    width: auto;
+    height: auto;
+    object-fit: contain;
+  }
+
+  :global(.lb-empty-placeholder) {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: linear-gradient(155deg, #161618 0%, #222227 100%);
+    color: var(--color-text-muted);
+    font-family: ui-monospace, monospace;
+    font-size: 0.85rem;
+    padding: 20px;
+    text-align: center;
+  }
+
+  .lb-nav-btn {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    z-index: 4;
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    background-color: rgba(10, 10, 10, 0.68);
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    color: var(--color-text);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    transition: border-color var(--transition), color var(--transition);
+  }
+
+  .lb-prev { left: 12px; }
+  .lb-next { right: 12px; }
+
+  .lb-nav-btn:hover {
+    border-color: var(--color-accent);
+    color: var(--color-accent);
+  }
+
+  .lb-controls-bar {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .lb-counter {
+    font-family: var(--font-display);
+    font-size: 0.88rem;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    color: var(--color-accent);
+  }
+
+  .lb-thumbs {
+    display: flex;
+    gap: 8px;
+    overflow-x: auto;
+    max-width: 100%;
+    padding: 4px 2px;
+  }
+
+  :global(.lb-thumb-btn) {
+    width: 68px;
+    height: 46px;
+    flex-shrink: 0;
+    border-radius: 6px;
+    overflow: hidden;
+    border: 2px solid transparent;
+    opacity: 0.58;
+    transition: opacity 0.2s ease, border-color 0.2s ease;
+  }
+
+  :global(.lb-thumb-btn img) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  :global(.lb-thumb-btn.is-active) {
+    opacity: 1;
+    border-color: var(--color-accent);
+  }
+
+  .lb-info {
+    border-top: 1px solid rgba(255, 255, 255, 0.1);
+    padding-top: 16px;
+  }
+
+  .lb-meta-row {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    flex-wrap: wrap;
+    margin-bottom: 6px;
+  }
+
+  .lb-date {
+    font-family: var(--font-display);
+    font-size: 0.9rem;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    color: var(--color-accent);
+  }
+
+  .lb-school {
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: var(--color-text-muted);
+  }
+
+  .lb-title {
+    font-size: clamp(1.3rem, 2.5vw, 1.75rem);
+    font-weight: 800;
+    margin-bottom: 10px;
+  }
+
+  .lb-desc {
+    font-size: 0.98rem;
+  }
+
+  /* Reduced motion */
+  @media (prefers-reduced-motion: reduce) {
+    .hero-slide,
+    .activity-btn-card,
+    .activity-thumb-img,
+    .activity-arrow,
+    .lightbox-backdrop {
+      transition: none;
+    }
+
+    .hero-slide,
+    .hero-slide.is-active,
+    .activity-btn-card:hover,
+    .activity-btn-card:focus-visible,
+    .activity-btn-card:hover .activity-thumb-img,
+    .activity-btn-card:hover .activity-arrow {
+      transform: none;
+    }
+
+    .scroll-cue {
+      animation: none;
+    }
+
+    .geo-bg {
+      transform: none !important;
+    }
+  }
+
+  /* Responsive */
+  @media (max-width: 1024px) {
+    .activities-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (max-width: 768px) {
+    .camps-hero {
+      padding-bottom: 24svh;
+    }
+
+    .sessions-badge {
+      right: 4vw;
+      bottom: 4vw;
+      min-width: 104px;
+      padding: 10px 14px;
+      border-radius: 12px;
+    }
+
+    .sessions-num {
+      font-size: 1.55rem;
+    }
+
+    .sessions-label {
+      font-size: 0.72rem;
+    }
+
+    .geo-bg {
+      opacity: 0.55;
+    }
+
+    .geo-desktop-only {
+      display: none;
+    }
+
+    .lightbox-dialog {
+      padding: 16px;
+    }
+  }
+
+  @media (max-width: 640px) {
+    .activities-grid {
+      grid-template-columns: 1fr;
+    }
+
+    .cta-box {
+      padding: 28px 22px;
+    }
+  }
+</style>

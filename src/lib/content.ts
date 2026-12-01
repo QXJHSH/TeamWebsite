@@ -498,3 +498,130 @@ export function getImpactOverviewZhData(): ImpactOverviewZhData {
     programs,
   };
 }
+
+export interface StudentCampActivity {
+  folderName: string;
+  date: string;
+  displayDate: string;
+  school: string;
+  title: string;
+  descriptionHtml: string;
+  photos: ImpactPhotoSlot[];
+  placeholderLabel: string;
+}
+
+export interface StudentCampsZhData {
+  title: string;
+  heroTitle: string;
+  subtitle: string;
+  heroNote: string;
+  heroPhoto: ImpactPhotoSlot;
+  heroPhotos: ImpactPhotoSlot[];
+  sessions: number;
+  sessionsSuffix: string;
+  sessionsLabel: string;
+  introTitle: string;
+  introHtml: string;
+  galleryTitle: string;
+  gallerySubtitle: string;
+  emptyGalleryText: string;
+  ctaText: string;
+  ctaLink: string;
+  activities: StudentCampActivity[];
+}
+
+function formatDotDate(raw: string): string {
+  return raw.trim().replace(/-/g, '.');
+}
+
+export function getStudentCampsZhData(): StudentCampsZhData {
+  const relFolder = '01_Impact/01_學生營隊';
+  const fullFolder = path.join(CONTENT_ROOT, relFolder);
+  const zhDoc = readMarkdownFile(path.join(fullFolder, 'zh.md')) ?? { data: {}, content: '' };
+  const d = zhDoc.data;
+
+  const resolveSlot = (subRelFolder: string, filename: string): ImpactPhotoSlot => ({
+    filename,
+    image: filename ? resolveImage(subRelFolder, filename) : null,
+  });
+
+  const heroPhotosDir = path.join(fullFolder, '照片');
+  const heroPhotos: ImpactPhotoSlot[] = fs.existsSync(heroPhotosDir)
+    ? fs
+        .readdirSync(heroPhotosDir)
+        .filter((file) => {
+          const ext = path.extname(file).toLowerCase();
+          return IMAGE_EXTENSIONS.has(ext) && /^hero-\d+/i.test(file);
+        })
+        .sort((a, b) => a.localeCompare(b, undefined, { numeric: true }))
+        .map((file) => resolveSlot(relFolder, file))
+        .filter((slot) => slot.image !== null)
+    : [];
+
+  const activitiesRoot = path.join(fullFolder, '活動');
+  const activities: StudentCampActivity[] = [];
+
+  if (fs.existsSync(activitiesRoot)) {
+    const actDirs = fs
+      .readdirSync(activitiesRoot, { withFileTypes: true })
+      .filter((entry) => entry.isDirectory() && !entry.name.startsWith('.'))
+      .map((entry) => entry.name);
+
+    for (const actFolder of actDirs) {
+      const actRel = `${relFolder}/活動/${actFolder}`;
+      const actFull = path.join(activitiesRoot, actFolder);
+      const actDoc = readMarkdownFile(path.join(actFull, 'zh.md')) ?? { data: {}, content: '' };
+      const ad = actDoc.data;
+
+      const folderParts = actFolder.split('_');
+      const rawDate = String(ad.date ?? folderParts[0] ?? '').trim();
+      const school = String(ad.school ?? folderParts[1] ?? '').trim();
+      const title = String(ad.title ?? folderParts.slice(1).join(' ') ?? actFolder).trim();
+      const descriptionHtml = actDoc.content ? String(marked.parse(actDoc.content)) : '';
+
+      const actPhotosDir = path.join(actFull, '照片');
+      const photos: ImpactPhotoSlot[] = fs.existsSync(actPhotosDir)
+        ? fs
+            .readdirSync(actPhotosDir)
+            .filter((file) => IMAGE_EXTENSIONS.has(path.extname(file).toLowerCase()))
+            .sort((a, b) => a.localeCompare(b, undefined, { numeric: true }))
+            .map((file) => resolveSlot(actRel, file))
+            .filter((slot) => slot.image !== null)
+        : [];
+
+      activities.push({
+        folderName: actFolder,
+        date: rawDate,
+        displayDate: formatDotDate(rawDate),
+        school,
+        title,
+        descriptionHtml,
+        photos,
+        placeholderLabel: `${actFolder}/照片/01.jpg`,
+      });
+    }
+
+    // Sort newest to oldest by date
+    activities.sort((a, b) => b.date.localeCompare(a.date, undefined, { numeric: true }));
+  }
+
+  return {
+    title: String(d.title ?? '學生營隊'),
+    heroTitle: String(d.heroTitle ?? 'Student Camps'),
+    subtitle: String(d.subtitle ?? ''),
+    heroNote: String(d.heroNote ?? ''),
+    heroPhoto: resolveSlot(relFolder, String(d.heroImage ?? 'hero.jpg')),
+    heroPhotos,
+    sessions: Number(d.sessions ?? 0),
+    sessionsSuffix: typeof d.sessionsSuffix === 'string' ? d.sessionsSuffix : '+',
+    sessionsLabel: String(d.sessionsLabel ?? '辦理場次'),
+    introTitle: String(d.introTitle ?? '關於學生營隊'),
+    introHtml: zhDoc.content ? String(marked.parse(zhDoc.content)) : '',
+    galleryTitle: String(d.galleryTitle ?? 'Photo Gallery'),
+    gallerySubtitle: String(d.gallerySubtitle ?? '活動相簿'),
+    emptyGalleryText: String(d.emptyGalleryText ?? '目前尚無活動紀錄。'),
+    ctaText: String(d.ctaText ?? ''),
+    ctaLink: String(d.ctaLink ?? '/contact-us'),
+    activities,
+  };
+}
