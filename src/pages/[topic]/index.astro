@@ -1,0 +1,78 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import TopicHero from '../../components/TopicHero.astro';
+import ImpactOverview from '../../components/ImpactOverview.astro';
+import type { SubTab } from '../../components/Navbar.astro';
+import { getAllTopics, type TopicData } from '../../lib/content';
+
+export function getStaticPaths() {
+  const topics = getAllTopics();
+  return topics.map((topic) => ({
+    params: { topic: topic.slug },
+    props: { topic },
+  }));
+}
+
+interface Props {
+  topic: TopicData;
+}
+
+const { topic } = Astro.props;
+
+const subTabs: SubTab[] = topic.isMultiPage
+  ? [
+      {
+        label: { en: 'Overview', zh: '總覽', hasZh: true },
+        href: `/${topic.slug}`,
+        active: true,
+      },
+      ...topic.subpages.map((sub) => ({
+        label: sub.title,
+        href: `/${topic.slug}/${sub.slug}`,
+        active: false,
+      })),
+    ]
+  : [];
+---
+
+<BaseLayout
+  title={topic.title.en}
+  description={topic.subtitle.en}
+  subTabs={subTabs}
+  currentPath={`/${topic.slug}`}
+>
+  {topic.isMultiPage ? (
+    <ImpactOverview topic={topic} />
+  ) : (
+    <>
+      <TopicHero
+        title={topic.overview.title}
+        subtitle={topic.overview.subtitle}
+        heroImage={topic.overview.heroImage}
+        eyebrow={`FRC 10114 · ${topic.title.en.toUpperCase()}`}
+      />
+      <section class="section">
+        <div class="container">
+          <div class="card template-box">
+            <div class="prose i18n-en" set:html={topic.overview.bodyHtml.en} />
+            {topic.overview.bodyHtml.hasZh && (
+              <div class="prose i18n-zh" set:html={topic.overview.bodyHtml.zh} />
+            )}
+          </div>
+        </div>
+      </section>
+    </>
+  )}
+</BaseLayout>
+
+<style>
+  .template-box {
+    padding: 36px;
+  }
+
+  @media (max-width: 640px) {
+    .template-box {
+      padding: 24px;
+    }
+  }
+</style>

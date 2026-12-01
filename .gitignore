@@ -1,0 +1,15 @@
+# build output
+dist/
+.astro/
+
+# dependencies
+node_modules/
+
+# environment variables
+.env
+.env.*
+
+# OS / Drive
+desktop.ini
+.DS_Store
+Thumbs.db

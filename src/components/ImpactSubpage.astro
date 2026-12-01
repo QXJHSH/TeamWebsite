@@ -1,0 +1,235 @@
+---
+import { Image } from 'astro:assets';
+import type { PageContent, TopicData } from '../lib/content';
+import TopicHero from './TopicHero.astro';
+import Bilingual from './Bilingual.astro';
+
+interface Props {
+  topic: TopicData;
+  page: PageContent;
+}
+
+const { topic, page } = Astro.props;
+---
+
+<TopicHero
+  title={page.title}
+  subtitle={page.subtitle}
+  heroImage={page.heroImage}
+  eyebrow={`FRC 10114 · ${topic.title.en.toUpperCase()}`}
+/>
+
+<!-- 1. Introduction -->
+{page.bodyHtml.en && (
+  <section class="section">
+    <div class="container">
+      <div class="section-header">
+        <h2 class="section-title">Overview</h2>
+      </div>
+      <div class="prose i18n-en" set:html={page.bodyHtml.en} />
+      {page.bodyHtml.hasZh && (
+        <div class="prose i18n-zh" set:html={page.bodyHtml.zh} />
+      )}
+    </div>
+  </section>
+)}
+
+<!-- 2. Highlights Numbers -->
+{page.highlights.length > 0 && (
+  <section class="section highlights-section">
+    <div class="container">
+      <div class="section-header">
+        <h2 class="section-title">Program Highlights</h2>
+      </div>
+      <div class="highlights-grid">
+        {page.highlights.map((item) => (
+          <div class="card highlight-card">
+            <div class="stat-number">
+              {item.value}{item.suffix}
+            </div>
+            <div class="stat-label">
+              <Bilingual text={item.label} />
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+)}
+
+<!-- 3. Photo Gallery (automatically read from 照片/ folder) -->
+{page.galleryImages.length > 0 && (
+  <section class="section">
+    <div class="container">
+      <div class="section-header">
+        <h2 class="section-title">Photo Gallery</h2>
+        <p class="section-subtitle">Moments captured from our sessions and activities.</p>
+      </div>
+      <div class="gallery-grid">
+        {page.galleryImages.map((photo) => (
+          <figure class="card gallery-card">
+            <Image
+              src={photo.image}
+              alt={`${page.title.en} - ${photo.alt}`}
+              widths={[480, 800, 1200]}
+              sizes="(max-width: 768px) 100vw, 33vw"
+              format="webp"
+              loading="lazy"
+              class="gallery-img"
+            />
+          </figure>
+        ))}
+      </div>
+    </div>
+  </section>
+)}
+
+<!-- 4. Activities List -->
+{page.activities.length > 0 && (
+  <section class="section">
+    <div class="container">
+      <div class="section-header">
+        <h2 class="section-title">Activities &amp; Sessions</h2>
+      </div>
+      <div class="activities-list">
+        {page.activities.map((act) => (
+          <article class="card activity-card">
+            <div class="activity-meta">
+              <span class="activity-date">{act.date}</span>
+              <span class="activity-loc">
+                <Bilingual text={act.location} />
+              </span>
+            </div>
+            <h3 class="activity-title">
+              <Bilingual text={act.title} />
+            </h3>
+            <p class="activity-desc">
+              <Bilingual text={act.description} />
+            </p>
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+)}
+
+<!-- 5. CTA Button -->
+{page.ctaText.en && (
+  <section class="section cta-section">
+    <div class="container">
+      <div class="card subpage-cta">
+        <div>
+          <h2 class="section-title">Get Involved</h2>
+          <p class="section-subtitle">
+            Interested in partnering with FRC Team 10114 on this initiative?
+          </p>
+        </div>
+        <a href={page.ctaLink} class="btn btn-primary">
+          <Bilingual text={page.ctaText} />
+        </a>
+      </div>
+    </div>
+  </section>
+)}
+
+<style>
+  .highlights-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 20px;
+  }
+
+  .highlight-card {
+    padding: 28px 24px;
+  }
+
+  .gallery-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 20px;
+  }
+
+  .gallery-card {
+    overflow: hidden;
+    aspect-ratio: 3 / 2;
+  }
+
+  .gallery-img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.35s ease;
+  }
+
+  .gallery-card:hover .gallery-img {
+    transform: scale(1.03);
+  }
+
+  .activities-list {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+  }
+
+  .activity-card {
+    padding: 28px;
+  }
+
+  .activity-meta {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    flex-wrap: wrap;
+    margin-bottom: 10px;
+    font-size: 0.88rem;
+  }
+
+  .activity-date {
+    font-family: var(--font-display);
+    font-weight: 700;
+    color: var(--color-accent);
+  }
+
+  .activity-loc {
+    color: var(--color-text-muted);
+  }
+
+  .activity-title {
+    font-family: var(--font-display);
+    font-size: 1.25rem;
+    font-weight: 700;
+    margin-bottom: 8px;
+  }
+
+  .activity-desc {
+    color: var(--color-text-muted);
+    font-size: 0.98rem;
+  }
+
+  .subpage-cta {
+    padding: 36px 40px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 24px;
+    flex-wrap: wrap;
+  }
+
+  @media (max-width: 900px) {
+    .highlights-grid,
+    .gallery-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (max-width: 640px) {
+    .highlights-grid,
+    .gallery-grid {
+      grid-template-columns: 1fr;
+    }
+
+    .subpage-cta {
+      padding: 28px 24px;
+    }
+  }
+</style>

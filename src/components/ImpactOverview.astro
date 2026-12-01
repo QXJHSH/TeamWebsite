@@ -1,0 +1,254 @@
+---
+import type { TopicData } from '../lib/content';
+import TopicHero from './TopicHero.astro';
+import Bilingual from './Bilingual.astro';
+
+interface Props {
+  topic: TopicData;
+}
+
+const { topic } = Astro.props;
+const page = topic.overview;
+---
+
+<TopicHero
+  title={page.title}
+  subtitle={page.subtitle}
+  heroImage={page.heroImage}
+  eyebrow="FRC 10114 · IMPACT"
+/>
+
+{page.bodyHtml.en && (
+  <section class="section intro-section">
+    <div class="container">
+      <div class="prose i18n-en" set:html={page.bodyHtml.en} />
+      {page.bodyHtml.hasZh && (
+        <div class="prose i18n-zh" set:html={page.bodyHtml.zh} />
+      )}
+    </div>
+  </section>
+)}
+
+{page.metrics.length > 0 && (
+  <section class="section metrics-section">
+    <div class="container">
+      <div class="section-header">
+        <h2 class="section-title">Impact by the Numbers</h2>
+        <p class="section-subtitle">Measured reach across our outreach programs (placeholder values).</p>
+      </div>
+      <div class="metrics-grid">
+        {page.metrics.map((metric) => (
+          <div class="card metric-card">
+            <div class="stat-number">
+              {metric.value}{metric.suffix}
+            </div>
+            <div class="stat-label">
+              <Bilingual text={metric.label} />
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+)}
+
+<section class="section initiatives-section">
+  <div class="container">
+    <div class="section-header">
+      <h2 class="section-title">Our Initiatives</h2>
+      <p class="section-subtitle">Explore the four pillars of Phantom Talons community impact.</p>
+    </div>
+
+    <div class="initiatives-grid">
+      {topic.subpages.map((sub, idx) => (
+        <a href={`/${topic.slug}/${sub.slug}`} class="card initiative-card">
+          <span class="initiative-index">{String(idx + 1).padStart(2, '0')}</span>
+          <h3 class="initiative-title">
+            <Bilingual text={sub.title} />
+          </h3>
+          <p class="initiative-desc">
+            <Bilingual text={sub.cardDescription} />
+          </p>
+          <span class="initiative-link">Explore Program &rarr;</span>
+        </a>
+      ))}
+    </div>
+  </div>
+</section>
+
+{page.timeline.length > 0 && (
+  <section class="section timeline-section">
+    <div class="container">
+      <div class="section-header">
+        <h2 class="section-title">Annual Timeline</h2>
+        <p class="section-subtitle">Key milestones in growing our STEM community.</p>
+      </div>
+
+      <div class="timeline-list">
+        {page.timeline.map((item) => (
+          <div class="timeline-item">
+            <div class="timeline-year">{item.year}</div>
+            <div class="card timeline-card">
+              <h3 class="timeline-title">
+                <Bilingual text={item.title} />
+              </h3>
+              <p class="timeline-desc">
+                <Bilingual text={item.description} />
+              </p>
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+)}
+
+{page.ctaText.en && (
+  <section class="section cta-section">
+    <div class="container">
+      <div class="card cta-box">
+        <div class="cta-copy">
+          <h2 class="section-title">
+            <Bilingual text={page.ctaTitle} />
+          </h2>
+          <p class="section-subtitle">
+            <Bilingual text={page.ctaDescription} />
+          </p>
+        </div>
+        <a href={page.ctaLink} class="btn btn-primary">
+          <Bilingual text={page.ctaText} />
+        </a>
+      </div>
+    </div>
+  </section>
+)}
+
+<style>
+  .intro-section {
+    padding-bottom: 24px;
+  }
+
+  .metrics-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 20px;
+  }
+
+  .metric-card {
+    padding: 28px 24px;
+  }
+
+  .initiatives-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 24px;
+  }
+
+  .initiative-card {
+    display: flex;
+    flex-direction: column;
+    padding: 32px;
+  }
+
+  .initiative-index {
+    font-family: var(--font-display);
+    font-size: 0.85rem;
+    font-weight: 700;
+    color: var(--color-accent);
+    margin-bottom: 12px;
+  }
+
+  .initiative-title {
+    font-family: var(--font-display);
+    font-size: 1.4rem;
+    font-weight: 700;
+    margin-bottom: 10px;
+  }
+
+  .initiative-desc {
+    color: var(--color-text-muted);
+    font-size: 0.98rem;
+    margin-bottom: 20px;
+    flex: 1;
+  }
+
+  .initiative-link {
+    font-family: var(--font-display);
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: var(--color-accent);
+  }
+
+  .timeline-list {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    border-left: 2px solid rgba(255, 255, 255, 0.12);
+    padding-left: 28px;
+  }
+
+  .timeline-item {
+    position: relative;
+  }
+
+  .timeline-item::before {
+    content: '';
+    position: absolute;
+    left: -35px;
+    top: 8px;
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    background-color: var(--color-accent);
+  }
+
+  .timeline-year {
+    font-family: var(--font-display);
+    font-size: 0.95rem;
+    font-weight: 700;
+    color: var(--color-accent);
+    margin-bottom: 8px;
+  }
+
+  .timeline-card {
+    padding: 24px;
+  }
+
+  .timeline-title {
+    font-family: var(--font-display);
+    font-size: 1.15rem;
+    font-weight: 700;
+    margin-bottom: 6px;
+  }
+
+  .timeline-desc {
+    color: var(--color-text-muted);
+    font-size: 0.95rem;
+  }
+
+  .cta-box {
+    padding: 40px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 32px;
+    flex-wrap: wrap;
+  }
+
+  @media (max-width: 960px) {
+    .metrics-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (max-width: 640px) {
+    .metrics-grid,
+    .initiatives-grid {
+      grid-template-columns: 1fr;
+    }
+
+    .cta-box {
+      padding: 28px 24px;
+    }
+  }
+</style>

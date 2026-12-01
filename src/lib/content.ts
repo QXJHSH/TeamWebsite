@@ -1,0 +1,331 @@
+import fs from 'node:fs';
+import path from 'node:path';
+import matter from 'gray-matter';
+import { marked } from 'marked';
+import type { ImageMetadata } from 'astro';
+
+// Eagerly import all images under /內容 so Astro's <Image /> can optimize them to WebP
+const imageModules = import.meta.glob<{ default: ImageMetadata }>(
+  '/內容/**/*.{jpg,jpeg,png,webp,avif,JPG,JPEG,PNG,WEBP,AVIF}',
+  { eager: true }
+);
+
+const CONTENT_ROOT = path.resolve(process.cwd(), '內容');
+const IMAGE_EXTENSIONS = new Set(['.jpg', '.jpeg', '.png', '.webp', '.avif']);
+
+export interface BilingualText {
+  en: string;
+  zh: string;
+  hasZh: boolean;
+}
+
+export interface MetricItem {
+  label: BilingualText;
+  value: number | string;
+  suffix: string;
+}
+
+export interface TimelineItem {
+  year: string;
+  title: BilingualText;
+  description: BilingualText;
+}
+
+export interface ActivityItem {
+  date: string;
+  title: BilingualText;
+  location: BilingualText;
+  description: BilingualText;
+}
+
+export interface GalleryPhoto {
+  filename: string;
+  alt: string;
+  image: ImageMetadata;
+}
+
+export interface PageContent {
+  folderName: string;
+  order: number;
+  slug: string;
+  title: BilingualText;
+  subtitle: BilingualText;
+  cardDescription: BilingualText;
+  bodyHtml: BilingualText;
+  heroImage: ImageMetadata | null;
+  galleryImages: GalleryPhoto[];
+  metrics: MetricItem[];
+  highlights: MetricItem[];
+  timeline: TimelineItem[];
+  activities: ActivityItem[];
+  ctaTitle: BilingualText;
+  ctaDescription: BilingualText;
+  ctaText: BilingualText;
+  ctaLink: string;
+  ctaPrimaryText: BilingualText;
+  ctaPrimaryLink: string;
+  ctaSecondaryText: BilingualText;
+  ctaSecondaryLink: string;
+  isTemplateOnly: boolean;
+}
+
+export interface TopicData {
+  folderName: string;
+  order: number;
+  slug: string;
+  title: BilingualText;
+  subtitle: BilingualText;
+  heroImage: ImageMetadata | null;
+  isMultiPage: boolean;
+  overview: PageContent;
+  subpages: PageContent[];
+}
+
+function parseOrderPrefix(folderName: string): number {
+  const match = folderName.match(/^(\d+)_/);
+  return match ? parseInt(match[1], 10) : 999;
+}
+
+function stripOrderPrefix(folderName: string): string {
+  return folderName.replace(/^\d+_/, '');
+}
+
+function toSlug(input: string): string {
+  return input
+    .trim()
+    .toLowerCase()
+    .replace(/&/g, '')
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '');
+}
+
+function makeBilingual(enVal: unknown, zhVal: unknown): BilingualText {
+  const en = typeof enVal === 'string' ? enVal.trim() : '';
+  const zhRaw = typeof zhVal === 'string' ? zhVal.trim() : '';
+  const hasZh = zhRaw.length > 0;
+  return {
+    en,
+    zh: hasZh ? zhRaw : en,
+    hasZh,
+  };
+}
+
+function readMarkdownFile(filePath: string): { data: Record<string, any>; content: string } | null {
+  if (!fs.existsSync(filePath)) return null;
+  const raw = fs.readFileSync(filePath, 'utf-8');
+  const parsed = matter(raw);
+  return {
+    data: parsed.data ?? {},
+    content: parsed.content.trim(),
+  };
+}
+
+function resolveImage(relativeFolderPath: string, filename: string): ImageMetadata | null {
+  if (!filename) return null;
+  const targetKey = `/內容/${relativeFolderPath}/照片/${filename}`.replace(/\\/g, '/');
+  const found = Object.entries(imageModules).find(
+    ([key]) => key.toLowerCase() === targetKey.toLowerCase()
+  );
+  return found ? found[1].default : null;
+}
+
+function loadGalleryImages(relativeFolderPath: string, heroFilename: string): GalleryPhoto[] {
+  const photosDir = path.join(CONTENT_ROOT, relativeFolderPath, '照片');
+  if (!fs.existsSync(photosDir)) return [];
+
+  const files = fs
+    .readdirSync(photosDir)
+    .filter((file) => {
+      const ext = path.extname(file).toLowerCase();
+      if (!IMAGE_EXTENSIONS.has(ext)) return false;
+      if (heroFilename && file.toLowerCase() === heroFilename.toLowerCase()) return false;
+      if (file.toLowerCase().startsWith('hero.')) return false;
+      return true;
+    })
+    .sort((a, b) => a.localeCompare(b, undefined, { numeric: true }));
+
+  const photos: GalleryPhoto[] = [];
+  for (const file of files) {
+    const img = resolveImage(relativeFolderPath, file);
+    if (img) {
+      const base = path.basename(file, path.extname(file)).replace(/[-_]+/g, ' ');
+      photos.push({
+        filename: file,
+        alt: base,
+        image: img,
+      });
+    }
+  }
+  return photos;
+}
+
+function mapMetrics(enList: any[] = [], zhList: any[] = []): MetricItem[] {
+  if (!Array.isArray(enList)) return [];
+  return enList.map((item, idx) => {
+    const zhItem = Array.isArray(zhList) ? zhList[idx] : undefined;
+    return {
+      label: makeBilingual(item?.label ?? '', zhItem?.label ?? ''),
+      value: item?.value ?? 0,
+      suffix: typeof item?.suffix === 'string' ? item.suffix : '',
+    };
+  });
+}
+
+function mapTimeline(enList: any[] = [], zhList: any[] = []): TimelineItem[] {
+  if (!Array.isArray(enList)) return [];
+  return enList.map((item, idx) => {
+    const zhItem = Array.isArray(zhList) ? zhList[idx] : undefined;
+    return {
+      year: String(item?.year ?? ''),
+      title: makeBilingual(item?.title ?? '', zhItem?.title ?? ''),
+      description: makeBilingual(item?.description ?? '', zhItem?.description ?? ''),
+    };
+  });
+}
+
+function mapActivities(enList: any[] = [], zhList: any[] = []): ActivityItem[] {
+  if (!Array.isArray(enList)) return [];
+  return enList.map((item, idx) => {
+    const zhItem = Array.isArray(zhList) ? zhList[idx] : undefined;
+    return {
+      date: String(item?.date ?? ''),
+      title: makeBilingual(item?.title ?? '', zhItem?.title ?? ''),
+      location: makeBilingual(item?.location ?? '', zhItem?.location ?? ''),
+      description: makeBilingual(item?.description ?? '', zhItem?.description ?? ''),
+    };
+  });
+}
+
+function loadPageFolder(relativeFolderPath: string, folderName: string): PageContent {
+  const fullPath = path.join(CONTENT_ROOT, relativeFolderPath);
+  const enDoc = readMarkdownFile(path.join(fullPath, 'en.md')) ?? { data: {}, content: '' };
+  const zhDoc = readMarkdownFile(path.join(fullPath, 'zh.md')) ?? { data: {}, content: '' };
+
+  const enData = enDoc.data;
+  const zhData = zhDoc.data;
+
+  const order =
+    typeof enData.order === 'number' ? enData.order : parseOrderPrefix(folderName);
+  const fallbackSlug = toSlug(stripOrderPrefix(folderName)) || 'page';
+  const slug =
+    typeof enData.slug === 'string' && enData.slug.trim()
+      ? enData.slug.trim()
+      : fallbackSlug;
+
+  const heroFilename =
+    typeof enData.heroImage === 'string' ? enData.heroImage.trim() : 'hero.jpg';
+  const heroImage = resolveImage(relativeFolderPath, heroFilename);
+  const galleryImages = loadGalleryImages(relativeFolderPath, heroFilename);
+
+  const enHtml = enDoc.content ? String(marked.parse(enDoc.content)) : '';
+  const zhHtmlRaw = zhDoc.content ? String(marked.parse(zhDoc.content)) : '';
+
+  const isTemplateOnly =
+    enDoc.content.includes('Content coming soon.') && !heroImage;
+
+  return {
+    folderName,
+    order,
+    slug,
+    title: makeBilingual(enData.title || stripOrderPrefix(folderName), zhData.title),
+    subtitle: makeBilingual(enData.subtitle || '', zhData.subtitle),
+    cardDescription: makeBilingual(enData.cardDescription || enData.subtitle || '', zhData.cardDescription),
+    bodyHtml: makeBilingual(enHtml, zhHtmlRaw),
+    heroImage,
+    galleryImages,
+    metrics: mapMetrics(enData.metrics, zhData.metrics),
+    highlights: mapMetrics(enData.highlights, zhData.highlights),
+    timeline: mapTimeline(enData.timeline, zhData.timeline),
+    activities: mapActivities(enData.activities, zhData.activities),
+    ctaTitle: makeBilingual(enData.ctaTitle || '', zhData.ctaTitle),
+    ctaDescription: makeBilingual(enData.ctaDescription || '', zhData.ctaDescription),
+    ctaText: makeBilingual(enData.ctaText || '', zhData.ctaText),
+    ctaLink: typeof enData.ctaLink === 'string' ? enData.ctaLink : '/contact-us',
+    ctaPrimaryText: makeBilingual(enData.ctaPrimaryText || '', zhData.ctaPrimaryText),
+    ctaPrimaryLink: typeof enData.ctaPrimaryLink === 'string' ? enData.ctaPrimaryLink : '/impact',
+    ctaSecondaryText: makeBilingual(enData.ctaSecondaryText || '', zhData.ctaSecondaryText),
+    ctaSecondaryLink: typeof enData.ctaSecondaryLink === 'string' ? enData.ctaSecondaryLink : '/sponsor',
+    isTemplateOnly,
+  };
+}
+
+function getSortedSubdirs(dirPath: string): string[] {
+  if (!fs.existsSync(dirPath)) return [];
+  return fs
+    .readdirSync(dirPath, { withFileTypes: true })
+    .filter((entry) => entry.isDirectory() && entry.name !== '照片' && !entry.name.startsWith('.'))
+    .map((entry) => entry.name)
+    .sort((a, b) => {
+      const diff = parseOrderPrefix(a) - parseOrderPrefix(b);
+      return diff !== 0 ? diff : a.localeCompare(b, undefined, { numeric: true });
+    });
+}
+
+export function getHomeContent(): PageContent {
+  return loadPageFolder('00_首頁', '00_首頁');
+}
+
+export function getAllTopics(): TopicData[] {
+  const rootDirs = getSortedSubdirs(CONTENT_ROOT).filter((name) => !name.startsWith('00_'));
+
+  return rootDirs.map((topicFolder) => {
+    const topicPath = path.join(CONTENT_ROOT, topicFolder);
+    const hasDirectEn = fs.existsSync(path.join(topicPath, 'en.md'));
+
+    if (hasDirectEn) {
+      const page = loadPageFolder(topicFolder, topicFolder);
+      return {
+        folderName: topicFolder,
+        order: parseOrderPrefix(topicFolder),
+        slug: page.slug,
+        title: page.title,
+        subtitle: page.subtitle,
+        heroImage: page.heroImage,
+        isMultiPage: false,
+        overview: page,
+        subpages: [],
+      };
+    }
+
+    const subdirs = getSortedSubdirs(topicPath);
+    const pages = subdirs.map((sub) =>
+      loadPageFolder(path.join(topicFolder, sub), sub)
+    );
+
+    const overview =
+      pages.find((p) => p.slug === 'overview' || p.order === 0) ?? pages[0];
+    const subpages = pages.filter((p) => p !== overview);
+
+    // Read optional topicTitle / topicSlug from overview's en.md
+    const overviewEn = readMarkdownFile(
+      path.join(topicPath, overview.folderName, 'en.md')
+    );
+    const overviewZh = readMarkdownFile(
+      path.join(topicPath, overview.folderName, 'zh.md')
+    );
+    const topicSlug =
+      typeof overviewEn?.data.topicSlug === 'string' && overviewEn.data.topicSlug.trim()
+        ? overviewEn.data.topicSlug.trim()
+        : toSlug(stripOrderPrefix(topicFolder));
+    const topicTitle = makeBilingual(
+      overviewEn?.data.topicTitle || stripOrderPrefix(topicFolder),
+      overviewZh?.data.topicTitle
+    );
+
+    return {
+      folderName: topicFolder,
+      order: parseOrderPrefix(topicFolder),
+      slug: topicSlug,
+      title: topicTitle,
+      subtitle: overview.subtitle,
+      heroImage: overview.heroImage,
+      isMultiPage: true,
+      overview,
+      subpages,
+    };
+  });
+}
+
+export function getTopicBySlug(slug: string): TopicData | undefined {
+  return getAllTopics().find((t) => t.slug === slug);
+}

@@ -1,0 +1,293 @@
+---
+import { Image } from 'astro:assets';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Bilingual from '../components/Bilingual.astro';
+import { getHomeContent, getAllTopics } from '../lib/content';
+
+const home = getHomeContent();
+const topics = getAllTopics();
+---
+
+<BaseLayout title={home.title.en} description={home.subtitle.en} currentPath="/">
+  <!-- Fullscreen Hero -->
+  <section class="home-hero">
+    {home.heroImage ? (
+      <Image
+        src={home.heroImage}
+        alt={home.title.en}
+        widths={[768, 1280, 1920]}
+        sizes="100vw"
+        format="webp"
+        loading="lazy"
+        class="home-hero-bg"
+      />
+    ) : (
+      <div class="home-hero-fallback" aria-hidden="true"></div>
+    )}
+    <div class="home-hero-overlay" aria-hidden="true"></div>
+
+    <div class="container home-hero-content">
+      <span class="home-hero-eyebrow">FIRST ROBOTICS COMPETITION · TEAM 10114</span>
+      <h1 class="home-hero-title">
+        <Bilingual text={home.title} />
+      </h1>
+      <p class="home-hero-subtitle">
+        <Bilingual text={home.subtitle} />
+      </p>
+      <div class="home-hero-actions">
+        <a href={home.ctaPrimaryLink} class="btn btn-primary">
+          <Bilingual text={home.ctaPrimaryText} />
+        </a>
+        <a href={home.ctaSecondaryLink} class="btn btn-outline">
+          <Bilingual text={home.ctaSecondaryText} />
+        </a>
+      </div>
+    </div>
+
+    <a href="#topics" class="scroll-cue" aria-label="Scroll to explore topics">
+      <span>Explore</span>
+      <span class="scroll-arrow">&darr;</span>
+    </a>
+  </section>
+
+  <!-- Topic Entry Cards -->
+  <section id="topics" class="section topics-section">
+    <div class="container">
+      <div class="section-header">
+        <h2 class="section-title">Explore Phantom Talons</h2>
+        <p class="section-subtitle">
+          Discover our engineering sub-teams, community outreach, resources, and partnership opportunities.
+        </p>
+      </div>
+
+      <div class="topics-grid">
+        {topics.map((topic, idx) => (
+          <a href={`/${topic.slug}`} class="card topic-card">
+            <div class="topic-card-media">
+              {topic.heroImage ? (
+                <Image
+                  src={topic.heroImage}
+                  alt={topic.title.en}
+                  widths={[480, 800]}
+                  sizes="(max-width: 768px) 100vw, 25vw"
+                  format="webp"
+                  loading="lazy"
+                  class="topic-card-img"
+                />
+              ) : (
+                <div class="topic-card-placeholder" aria-hidden="true">
+                  <span>{String(idx + 1).padStart(2, '0')}</span>
+                </div>
+              )}
+            </div>
+            <div class="topic-card-body">
+              <span class="topic-card-num">{String(idx + 1).padStart(2, '0')}</span>
+              <h3 class="topic-card-title">
+                <Bilingual text={topic.title} />
+              </h3>
+              <p class="topic-card-desc">
+                <Bilingual text={topic.subtitle} />
+              </p>
+              <span class="topic-card-cta">View Section &rarr;</span>
+            </div>
+          </a>
+        ))}
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .home-hero {
+    position: relative;
+    min-height: calc(100vh - var(--nav-height));
+    display: flex;
+    align-items: center;
+    padding: 80px 0 110px;
+    overflow: hidden;
+    background-color: #0e0e0e;
+  }
+
+  .home-hero-bg,
+  .home-hero-fallback {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .home-hero-fallback {
+    background: radial-gradient(circle at 75% 30%, #2a180d 0%, #101010 65%);
+  }
+
+  .home-hero-overlay {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+      95deg,
+      rgba(10, 10, 10, 0.9) 0%,
+      rgba(10, 10, 10, 0.68) 52%,
+      rgba(10, 10, 10, 0.35) 100%
+    ),
+    linear-gradient(
+      to top,
+      rgba(28, 28, 28, 1) 0%,
+      rgba(28, 28, 28, 0) 28%
+    );
+  }
+
+  .home-hero-content {
+    position: relative;
+    z-index: 2;
+  }
+
+  .home-hero-eyebrow {
+    display: inline-block;
+    font-family: var(--font-display);
+    font-size: 0.85rem;
+    font-weight: 700;
+    letter-spacing: 0.16em;
+    color: var(--color-accent);
+    margin-bottom: 16px;
+  }
+
+  .home-hero-title {
+    font-family: var(--font-display);
+    font-size: clamp(2.6rem, 6.5vw, 4.75rem);
+    font-weight: 800;
+    line-height: 1.06;
+    letter-spacing: -0.025em;
+    margin-bottom: 18px;
+    max-width: 14ch;
+  }
+
+  .home-hero-subtitle {
+    font-size: clamp(1.05rem, 2vw, 1.3rem);
+    color: var(--color-text-muted);
+    max-width: 580px;
+    margin-bottom: 34px;
+  }
+
+  .home-hero-actions {
+    display: flex;
+    gap: 16px;
+    flex-wrap: wrap;
+  }
+
+  .scroll-cue {
+    position: absolute;
+    bottom: 28px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 2;
+    display: inline-flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    font-size: 0.78rem;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--color-text-muted);
+    transition: color var(--transition);
+  }
+
+  .scroll-cue:hover {
+    color: var(--color-accent);
+  }
+
+  .topics-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 20px;
+  }
+
+  .topic-card {
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+
+  .topic-card-media {
+    aspect-ratio: 16 / 10;
+    overflow: hidden;
+    background-color: #161616;
+  }
+
+  .topic-card-img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.35s ease;
+  }
+
+  .topic-card:hover .topic-card-img {
+    transform: scale(1.04);
+  }
+
+  .topic-card-placeholder {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: linear-gradient(135deg, #171717 0%, #241912 100%);
+    font-family: var(--font-display);
+    font-size: 2rem;
+    font-weight: 800;
+    color: rgba(255, 255, 255, 0.14);
+  }
+
+  .topic-card-body {
+    padding: 22px;
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+  }
+
+  .topic-card-num {
+    font-family: var(--font-display);
+    font-size: 0.78rem;
+    font-weight: 700;
+    color: var(--color-accent);
+    margin-bottom: 6px;
+  }
+
+  .topic-card-title {
+    font-family: var(--font-display);
+    font-size: 1.15rem;
+    font-weight: 700;
+    margin-bottom: 8px;
+  }
+
+  .topic-card-desc {
+    color: var(--color-text-muted);
+    font-size: 0.9rem;
+    line-height: 1.5;
+    margin-bottom: 16px;
+    flex: 1;
+  }
+
+  .topic-card-cta {
+    font-family: var(--font-display);
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: var(--color-accent);
+  }
+
+  @media (max-width: 1080px) {
+    .topics-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (max-width: 640px) {
+    .topics-grid {
+      grid-template-columns: 1fr;
+    }
+
+    .home-hero {
+      padding: 56px 0 96px;
+    }
+  }
+</style>

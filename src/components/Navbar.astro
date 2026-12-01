@@ -1,0 +1,506 @@
+---
+import type { TopicData } from '../lib/content';
+import Bilingual from './Bilingual.astro';
+
+export interface SubTab {
+  label: { en: string; zh: string; hasZh: boolean };
+  href: string;
+  active: boolean;
+}
+
+interface Props {
+  topics: TopicData[];
+  subTabs?: SubTab[];
+  currentPath: string;
+}
+
+const { topics, subTabs = [], currentPath } = Astro.props;
+---
+
+<header class="site-header">
+  <div class="nav-bar">
+    <a href="/" class="brand" aria-label="Phantom Talons 10114 Home">
+      <span class="crest-placeholder" aria-hidden="true">
+        <svg viewBox="0 0 36 36" width="32" height="32" fill="none">
+          <rect x="1.5" y="1.5" width="33" height="33" rx="6" stroke="currentColor" stroke-width="2" />
+          <path d="M10 25L18 9L26 25L18 20L10 25Z" fill="#FF6B00" />
+        </svg>
+      </span>
+      <span class="brand-text">Phantom Talons <span class="brand-num">10114</span></span>
+    </a>
+
+    {subTabs.length > 0 && (
+      <nav class="subtabs-desktop" aria-label="Section navigation">
+        {subTabs.map((tab) => (
+          <a href={tab.href} class:list={['subtab-link', { active: tab.active }]}>
+            <Bilingual text={tab.label} />
+          </a>
+        ))}
+      </nav>
+    )}
+
+    <div class="nav-actions">
+      <button
+        type="button"
+        id="lang-toggle"
+        class="lang-btn"
+        aria-label="Switch language between English and Chinese"
+      >
+        <span class="lang-opt" data-lang-label="en">EN</span>
+        <span class="lang-sep">/</span>
+        <span class="lang-opt" data-lang-label="zh">中</span>
+      </button>
+
+      <button
+        type="button"
+        id="menu-open-btn"
+        class="hamburger-btn"
+        aria-label="Open navigation menu"
+        aria-expanded="false"
+        aria-controls="fullscreen-menu"
+      >
+        <span></span>
+        <span></span>
+        <span></span>
+      </button>
+    </div>
+  </div>
+
+  {subTabs.length > 0 && (
+    <nav class="subtabs-mobile" aria-label="Section navigation">
+      {subTabs.map((tab) => (
+        <a href={tab.href} class:list={['subtab-link', { active: tab.active }]}>
+          <Bilingual text={tab.label} />
+        </a>
+      ))}
+    </nav>
+  )}
+</header>
+
+<div id="fullscreen-menu" class="menu-overlay" aria-hidden="true" role="dialog" aria-label="Main Menu">
+  <div class="menu-overlay-header">
+    <a href="/" class="brand">
+      <span class="crest-placeholder" aria-hidden="true">
+        <svg viewBox="0 0 36 36" width="32" height="32" fill="none">
+          <rect x="1.5" y="1.5" width="33" height="33" rx="6" stroke="currentColor" stroke-width="2" />
+          <path d="M10 25L18 9L26 25L18 20L10 25Z" fill="#FF6B00" />
+        </svg>
+      </span>
+      <span class="brand-text">Phantom Talons <span class="brand-num">10114</span></span>
+    </a>
+
+    <button
+      type="button"
+      id="menu-close-btn"
+      class="menu-close-btn"
+      aria-label="Close navigation menu"
+    >
+      <svg viewBox="0 0 24 24" width="28" height="28" stroke="currentColor" stroke-width="2" fill="none">
+        <line x1="18" y1="6" x2="6" y2="18" />
+        <line x1="6" y1="6" x2="18" y2="18" />
+      </svg>
+    </button>
+  </div>
+
+  <nav class="menu-overlay-nav" aria-label="All Topics">
+    <ul class="menu-topic-list">
+      {topics.map((topic, idx) => {
+        const href = `/${topic.slug}`;
+        const isCurrent = currentPath === href || currentPath.startsWith(`${href}/`);
+        return (
+          <li>
+            <a href={href} class:list={['menu-topic-link', { active: isCurrent }]}>
+              <span class="menu-topic-index">{String(idx + 1).padStart(2, '0')}</span>
+              <span class="menu-topic-name">
+                <Bilingual text={topic.title} />
+              </span>
+            </a>
+          </li>
+        );
+      })}
+    </ul>
+  </nav>
+
+  <div class="menu-overlay-footer">
+    <div class="menu-socials">
+      <a href="#instagram" aria-label="Instagram (Placeholder)">Instagram</a>
+      <a href="#youtube" aria-label="YouTube (Placeholder)">YouTube</a>
+      <a href="#github" aria-label="GitHub (Placeholder)">GitHub</a>
+      <a href="/contact-us">Email</a>
+    </div>
+    <p class="menu-esc-hint">Press ESC to close</p>
+  </div>
+</div>
+
+<script>
+  const openBtn = document.getElementById('menu-open-btn');
+  const closeBtn = document.getElementById('menu-close-btn');
+  const overlay = document.getElementById('fullscreen-menu');
+
+  function openMenu() {
+    if (!overlay) return;
+    overlay.classList.add('is-open');
+    overlay.setAttribute('aria-hidden', 'false');
+    openBtn?.setAttribute('aria-expanded', 'true');
+    document.body.style.overflow = 'hidden';
+  }
+
+  function closeMenu() {
+    if (!overlay) return;
+    overlay.classList.remove('is-open');
+    overlay.setAttribute('aria-hidden', 'true');
+    openBtn?.setAttribute('aria-expanded', 'false');
+    document.body.style.overflow = '';
+  }
+
+  openBtn?.addEventListener('click', openMenu);
+  closeBtn?.addEventListener('click', closeMenu);
+
+  overlay?.querySelectorAll('a').forEach((link) => {
+    link.addEventListener('click', closeMenu);
+  });
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && overlay?.classList.contains('is-open')) {
+      closeMenu();
+    }
+  });
+
+  // Language toggle (EN / 中)
+  const langBtn = document.getElementById('lang-toggle');
+  function applyLang(lang: string) {
+    document.documentElement.setAttribute('data-lang', lang);
+    try {
+      localStorage.setItem('pt10114-lang', lang);
+    } catch {}
+  }
+
+  const savedLang = (() => {
+    try {
+      return localStorage.getItem('pt10114-lang') || 'en';
+    } catch {
+      return 'en';
+    }
+  })();
+  applyLang(savedLang);
+
+  langBtn?.addEventListener('click', () => {
+    const current = document.documentElement.getAttribute('data-lang') || 'en';
+    applyLang(current === 'en' ? 'zh' : 'en');
+  });
+</script>
+
+<style>
+  .site-header {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    z-index: 100;
+    background-color: rgba(10, 10, 10, 0.94);
+    backdrop-filter: blur(10px);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  }
+
+  .nav-bar {
+    height: var(--nav-height);
+    max-width: 1400px;
+    margin: 0 auto;
+    padding: 0 24px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+  }
+
+  .brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+    flex-shrink: 0;
+  }
+
+  .crest-placeholder {
+    display: inline-flex;
+    color: rgba(255, 255, 255, 0.85);
+  }
+
+  .brand-text {
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 1.05rem;
+    letter-spacing: 0.02em;
+    color: var(--color-text);
+  }
+
+  .brand-num {
+    color: var(--color-text-muted);
+    font-weight: 600;
+  }
+
+  /* Desktop center sub-tabs */
+  .subtabs-desktop {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 26px;
+    height: 100%;
+    overflow-x: auto;
+  }
+
+  .subtab-link {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    height: 100%;
+    font-size: 0.9rem;
+    font-weight: 500;
+    color: var(--color-text-muted);
+    white-space: nowrap;
+    transition: color var(--transition);
+    padding: 0 2px;
+  }
+
+  .subtab-link:hover {
+    color: var(--color-accent);
+  }
+
+  .subtab-link.active {
+    color: var(--color-text);
+    font-weight: 600;
+  }
+
+  .subtab-link.active::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 3px;
+    background-color: var(--color-accent);
+    border-radius: 2px 2px 0 0;
+  }
+
+  /* Mobile horizontal scrollable sub-tabs */
+  .subtabs-mobile {
+    display: none;
+  }
+
+  .nav-actions {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    flex-shrink: 0;
+  }
+
+  .lang-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 6px 10px;
+    border-radius: var(--radius-sm);
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    font-size: 0.82rem;
+    font-weight: 600;
+    color: var(--color-text-muted);
+    transition: border-color var(--transition), color var(--transition);
+  }
+
+  .lang-btn:hover {
+    border-color: var(--color-accent);
+    color: var(--color-text);
+  }
+
+  :global(html[data-lang='en']) [data-lang-label='en'],
+  :global(html:not([data-lang])) [data-lang-label='en'],
+  :global(html[data-lang='zh']) [data-lang-label='zh'] {
+    color: var(--color-accent);
+  }
+
+  .hamburger-btn {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 5px;
+    width: 36px;
+    height: 36px;
+    padding: 6px;
+  }
+
+  .hamburger-btn span {
+    display: block;
+    width: 100%;
+    height: 2px;
+    background-color: var(--color-text);
+    transition: background-color var(--transition), transform var(--transition);
+  }
+
+  .hamburger-btn:hover span {
+    background-color: var(--color-accent);
+  }
+
+  /* Fullscreen black overlay menu */
+  .menu-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 200;
+    background-color: var(--color-nav);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: 0 32px 36px;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.25s ease;
+    overflow-y: auto;
+  }
+
+  .menu-overlay.is-open {
+    opacity: 1;
+    pointer-events: auto;
+  }
+
+  .menu-overlay-header {
+    height: var(--nav-height);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    max-width: 1400px;
+    width: 100%;
+    margin: 0 auto;
+    flex-shrink: 0;
+  }
+
+  .menu-close-btn {
+    width: 44px;
+    height: 44px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--color-text);
+    transition: color var(--transition);
+  }
+
+  .menu-close-btn:hover {
+    color: var(--color-accent);
+  }
+
+  .menu-overlay-nav {
+    max-width: 1100px;
+    width: 100%;
+    margin: auto;
+    padding: 24px 0;
+  }
+
+  .menu-topic-list {
+    list-style: none;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px 48px;
+  }
+
+  .menu-topic-link {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 16px;
+    padding: 10px 0;
+    font-family: var(--font-display);
+    font-size: clamp(1.5rem, 3.2vw, 2.5rem);
+    font-weight: 700;
+    color: var(--color-text);
+    transition: color var(--transition), transform var(--transition);
+  }
+
+  .menu-topic-index {
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: var(--color-text-muted);
+    font-family: var(--font-sans);
+  }
+
+  .menu-topic-link:hover,
+  .menu-topic-link.active {
+    color: var(--color-accent);
+  }
+
+  .menu-topic-link:hover {
+    transform: translateX(6px);
+  }
+
+  .menu-overlay-footer {
+    max-width: 1100px;
+    width: 100%;
+    margin: 0 auto;
+    padding-top: 24px;
+    border-top: 1px solid rgba(255, 255, 255, 0.1);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 16px;
+    flex-shrink: 0;
+  }
+
+  .menu-socials {
+    display: flex;
+    gap: 24px;
+    flex-wrap: wrap;
+  }
+
+  .menu-socials a {
+    color: var(--color-text-muted);
+    font-size: 0.95rem;
+    font-weight: 500;
+    transition: color var(--transition);
+  }
+
+  .menu-socials a:hover {
+    color: var(--color-accent);
+  }
+
+  .menu-esc-hint {
+    color: var(--color-text-muted);
+    font-size: 0.85rem;
+  }
+
+  @media (max-width: 960px) {
+    .subtabs-desktop {
+      display: none;
+    }
+
+    .subtabs-mobile {
+      display: flex;
+      align-items: center;
+      gap: 22px;
+      padding: 0 20px;
+      height: 46px;
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: none;
+    }
+
+    .subtabs-mobile::-webkit-scrollbar {
+      display: none;
+    }
+
+    .menu-topic-list {
+      grid-template-columns: 1fr;
+      gap: 6px;
+    }
+
+    .menu-overlay {
+      padding: 0 20px 28px;
+    }
+  }
+
+  @media (max-width: 480px) {
+    .nav-bar {
+      padding: 0 16px;
+    }
+
+    .brand-text {
+      font-size: 0.95rem;
+    }
+  }
+</style>

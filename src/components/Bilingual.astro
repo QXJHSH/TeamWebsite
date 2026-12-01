@@ -1,0 +1,20 @@
+---
+import type { BilingualText } from '../lib/content';
+
+interface Props {
+  text: BilingualText;
+}
+
+const { text } = Astro.props;
+---
+
+{
+  text.hasZh ? (
+    <>
+      <span class="i18n-en">{text.en}</span>
+      <span class="i18n-zh">{text.zh}</span>
+    </>
+  ) : (
+    <>{text.en}</>
+  )
+}

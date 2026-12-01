@@ -1,0 +1,67 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import ImpactOverview from '../../components/ImpactOverview.astro';
+import ImpactSubpage from '../../components/ImpactSubpage.astro';
+import type { SubTab } from '../../components/Navbar.astro';
+import { getAllTopics, type PageContent, type TopicData } from '../../lib/content';
+
+export function getStaticPaths() {
+  const topics = getAllTopics();
+  const paths: Array<{
+    params: { topic: string; subpage: string };
+    props: { topic: TopicData; page: PageContent; isOverview: boolean };
+  }> = [];
+
+  for (const topic of topics) {
+    if (!topic.isMultiPage) continue;
+
+    paths.push({
+      params: { topic: topic.slug, subpage: topic.overview.slug },
+      props: { topic, page: topic.overview, isOverview: true },
+    });
+
+    for (const sub of topic.subpages) {
+      paths.push({
+        params: { topic: topic.slug, subpage: sub.slug },
+        props: { topic, page: sub, isOverview: false },
+      });
+    }
+  }
+
+  return paths;
+}
+
+interface Props {
+  topic: TopicData;
+  page: PageContent;
+  isOverview: boolean;
+}
+
+const { topic, page, isOverview } = Astro.props;
+
+const subTabs: SubTab[] = [
+  {
+    label: { en: 'Overview', zh: '總覽', hasZh: true },
+    href: `/${topic.slug}`,
+    active: isOverview,
+  },
+  ...topic.subpages.map((sub) => ({
+    label: sub.title,
+    href: `/${topic.slug}/${sub.slug}`,
+    active: !isOverview && sub.slug === page.slug,
+  })),
+];
+---
+
+<BaseLayout
+  title={`${page.title.en} — ${topic.title.en}`}
+  description={page.subtitle.en}
+  subTabs={subTabs}
+  currentPath={`/${topic.slug}/${page.slug}`}
+>
+  {isOverview ? (
+    <ImpactOverview topic={topic} />
+  ) : (
+    <ImpactSubpage topic={topic} page={page} />
+  )}
+</BaseLayout>
