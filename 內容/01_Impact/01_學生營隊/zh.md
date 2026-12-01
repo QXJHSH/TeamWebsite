@@ -8,7 +8,7 @@ slug: "student-camps"
 order: 1
 sessions: 30
 sessionsSuffix: "+"
-sessionsLabel: "辦理場次"
+sessions_label: "學生營隊已辦理"
 introTitle: "關於學生營隊"
 galleryTitle: "Photo Gallery"
 gallerySubtitle: "活動相簿"

@@ -613,7 +613,7 @@ export function getStudentCampsZhData(): StudentCampsZhData {
     heroPhotos,
     sessions: Number(d.sessions ?? 0),
     sessionsSuffix: typeof d.sessionsSuffix === 'string' ? d.sessionsSuffix : '+',
-    sessionsLabel: String(d.sessionsLabel ?? '辦理場次'),
+    sessionsLabel: String(d.sessions_label ?? d.sessionsLabel ?? '學生營隊已辦理'),
     introTitle: String(d.introTitle ?? '關於學生營隊'),
     introHtml: zhDoc.content ? String(marked.parse(zhDoc.content)) : '',
     galleryTitle: String(d.galleryTitle ?? 'Photo Gallery'),

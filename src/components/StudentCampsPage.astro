@@ -53,6 +53,7 @@ const serializedActivities = await Promise.all(
   <div class="hero-dim" aria-hidden="true"></div>
   <div class="hero-top-gradient" aria-hidden="true"></div>
   <div class="hero-bottom-gradient" aria-hidden="true"></div>
+  <div class="hero-corner-vignette" aria-hidden="true"></div>
 
   <div class="container camps-hero-inner">
     <h1 class="camps-hero-title">{data.heroTitle}</h1>
@@ -60,16 +61,17 @@ const serializedActivities = await Promise.all(
     {data.heroNote && <p class="camps-hero-note">{data.heroNote}</p>}
   </div>
 
-  <!-- Bottom-Right Sessions Glassmorphic Badge -->
-  <div class="sessions-badge" aria-label={`${data.sessions}${data.sessionsSuffix} ${data.sessionsLabel}`}>
-    <div
+  <!-- Bottom-Right Sessions Stat (direct over photo, no card) -->
+  <div class="sessions-stat" aria-label={`${data.sessionsLabel} ${data.sessions}${data.sessionsSuffix}`}>
+    <span class="sessions-label">{data.sessionsLabel}</span>
+    <span class="sessions-slash" aria-hidden="true"></span>
+    <span
       class="sessions-num"
       data-count-target={data.sessions}
       data-count-suffix={data.sessionsSuffix}
     >
       {data.sessions.toLocaleString('en-US')}{data.sessionsSuffix}
-    </div>
-    <div class="sessions-label">{data.sessionsLabel}</div>
+    </span>
   </div>
 
   {hasCarousel && (
@@ -733,6 +735,19 @@ const serializedActivities = await Promise.all(
     pointer-events: none;
   }
 
+  .hero-corner-vignette {
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    background: radial-gradient(
+      ellipse 60% 55% at 100% 100%,
+      rgba(0, 0, 0, 0.78) 0%,
+      rgba(0, 0, 0, 0.45) 40%,
+      rgba(0, 0, 0, 0) 75%
+    );
+    pointer-events: none;
+  }
+
   .camps-hero-inner {
     position: relative;
     z-index: 3;
@@ -785,67 +800,45 @@ const serializedActivities = await Promise.all(
     text-shadow: 0 1px 12px rgba(0, 0, 0, 0.7), 0 1px 2px rgba(0, 0, 0, 0.85);
   }
 
-  /* Bottom-Right Sessions Glassmorphic Badge */
-  .sessions-badge {
+  /* Bottom-Right Sessions Stat (direct over photo) */
+  .sessions-stat {
     position: absolute;
     right: 5vw;
-    bottom: 5vw;
+    bottom: 6vh;
     z-index: 4;
-    min-width: 148px;
-    padding: 18px 24px;
-    border-radius: 16px;
-    background-color: rgba(42, 42, 42, 0.9);
-    border: 1px solid rgba(242, 153, 68, 0.22);
-    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
-    text-align: center;
-    overflow: hidden;
-  }
-
-  @supports (backdrop-filter: blur(12px)) or (-webkit-backdrop-filter: blur(12px)) {
-    .sessions-badge {
-      background-color: rgba(42, 42, 42, 0.55);
-      -webkit-backdrop-filter: blur(12px) saturate(140%);
-      backdrop-filter: blur(12px) saturate(140%);
-    }
-  }
-
-  .sessions-badge::before {
-    content: '';
-    position: absolute;
-    top: 0;
-    left: 0;
-    right: 0;
-    height: 1px;
-    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.18), transparent);
-  }
-
-  .sessions-badge::after {
-    content: '';
-    position: absolute;
-    inset: 0;
-    background: radial-gradient(circle at 0% 0%, rgba(242, 153, 68, 0.2), transparent 55%);
-    pointer-events: none;
-  }
-
-  .sessions-num {
-    position: relative;
-    z-index: 1;
-    font-family: var(--font-display);
-    font-size: clamp(2.1rem, 4vw, 3rem);
-    font-weight: 800;
-    font-style: italic;
-    color: var(--color-accent);
-    line-height: 1;
+    display: flex;
+    align-items: flex-end;
+    justify-content: flex-end;
+    gap: 14px;
+    text-align: right;
   }
 
   .sessions-label {
-    position: relative;
-    z-index: 1;
-    margin-top: 6px;
-    font-size: 0.85rem;
-    font-weight: 600;
-    color: #E2E2E2;
-    letter-spacing: 0.06em;
+    font-size: clamp(16px, 1.6vw, 22px);
+    font-weight: 700;
+    color: #FFFFFF;
+    line-height: 1.2;
+    padding-bottom: 6px;
+    text-shadow: 0 2px 12px rgba(0, 0, 0, 0.75), 0 1px 2px rgba(0, 0, 0, 0.9);
+  }
+
+  .sessions-slash {
+    width: 2px;
+    height: clamp(22px, 2.4vw, 32px);
+    background-color: var(--color-accent);
+    transform: skewX(-16deg);
+    margin-bottom: 6px;
+    flex-shrink: 0;
+  }
+
+  .sessions-num {
+    font-family: var(--font-display);
+    font-size: clamp(48px, 7vw, 96px);
+    font-weight: 800;
+    font-style: italic;
+    color: var(--color-accent);
+    line-height: 0.88;
+    text-shadow: 0 2px 16px rgba(0, 0, 0, 0.6);
   }
 
   .hero-dots {
@@ -1370,20 +1363,20 @@ const serializedActivities = await Promise.all(
       padding-bottom: 24svh;
     }
 
-    .sessions-badge {
+    .sessions-stat {
       right: 4vw;
-      bottom: 4vw;
-      min-width: 104px;
-      padding: 10px 14px;
-      border-radius: 12px;
+      bottom: 4vh;
+      flex-direction: column-reverse;
+      align-items: flex-end;
+      gap: 4px;
     }
 
-    .sessions-num {
-      font-size: 1.55rem;
+    .sessions-slash {
+      display: none;
     }
 
     .sessions-label {
-      font-size: 0.72rem;
+      padding-bottom: 0;
     }
 
     .geo-bg {
