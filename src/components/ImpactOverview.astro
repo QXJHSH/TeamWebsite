@@ -11,39 +11,35 @@ const { topic } = Astro.props;
 const data = getImpactOverviewZhData();
 ---
 
-<!-- 1. Full-Width Athletic Hero -->
-<section class="impact-hero">
+<!-- 1. Full-Bleed Hero (100vw x 100svh) -->
+<section class="impact-hero" data-hero-full>
   <div class="impact-hero-media">
     <OverviewPhoto
       photo={data.heroPhoto}
       alt={data.title}
-      widths={[768, 1280, 1920]}
+      widths={[640, 1024, 1440, 1920]}
       sizes="100vw"
       eager={true}
       className="impact-hero-img"
     />
   </div>
-  <div class="impact-hero-overlay" aria-hidden="true"></div>
-  <div class="impact-hero-slash" aria-hidden="true"></div>
+  <div class="impact-hero-dim" aria-hidden="true"></div>
+  <div class="impact-hero-gradient" aria-hidden="true"></div>
 
   <div class="container impact-hero-inner">
-    <div class="impact-hero-eyebrow-wrap">
-      <span class="skew-bar" aria-hidden="true"></span>
-      <span class="impact-hero-eyebrow">{data.eyebrow}</span>
-    </div>
-
     <h1 class="impact-hero-title">{data.title}</h1>
     <p class="impact-hero-subtitle">{data.subtitle}</p>
-
-    <div class="impact-hero-motto">
-      <span class="motto-accent-line" aria-hidden="true"></span>
-      <span>{data.bottomMotto}</span>
-    </div>
+    <p class="impact-hero-note">{data.bottomMotto}</p>
   </div>
+
+  <a href="#metrics" class="scroll-cue" aria-label="Scroll down to impact numbers">
+    <span class="scroll-cue-text">scroll down</span>
+    <span class="scroll-cue-line" aria-hidden="true"></span>
+  </a>
 </section>
 
 <!-- 2. Impact Metrics (4 columns desktop, 2x2 mobile) -->
-<section class="section metrics-section" aria-labelledby="metrics-heading">
+<section id="metrics" class="section metrics-section" aria-labelledby="metrics-heading">
   <div class="container">
     <h2 id="metrics-heading" class="sr-only">{data.metricsSectionTitle}</h2>
     <div class="metrics-grid">
@@ -280,13 +276,18 @@ const data = getImpactOverviewZhData();
     font-weight: 800;
   }
 
-  /* 1. Full-Width Hero */
+  /* 1. Full-Bleed Hero */
   .impact-hero {
     position: relative;
-    min-height: 64vh;
+    width: 100vw;
+    margin-left: calc(50% - 50vw);
+    height: 100vh;
+    height: 100svh;
+    min-height: 540px;
     display: flex;
     align-items: flex-end;
-    padding: 72px 0 56px;
+    justify-content: center;
+    padding-bottom: 14svh;
     overflow: hidden;
     background-color: #121212;
   }
@@ -298,35 +299,35 @@ const data = getImpactOverviewZhData();
     height: 100%;
   }
 
-  .impact-hero-overlay {
+  .impact-hero-dim {
     position: absolute;
     inset: 0;
-    background:
-      linear-gradient(105deg, rgba(10, 10, 10, 0.88) 0%, rgba(10, 10, 10, 0.55) 58%, rgba(2, 26, 41, 0.45) 100%),
-      linear-gradient(to top, rgba(28, 28, 28, 1) 0%, rgba(28, 28, 28, 0) 36%);
+    background-color: rgba(0, 0, 0, 0.16);
     pointer-events: none;
   }
 
-  .impact-hero-slash {
+  .impact-hero-gradient {
     position: absolute;
-    top: -10%;
-    right: 6%;
-    width: 10px;
-    height: 120%;
-    background: linear-gradient(to bottom, transparent, var(--color-accent), transparent);
-    transform: skewX(-14deg);
-    opacity: 0.55;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 50%;
+    background: linear-gradient(to top, rgba(0, 0, 0, 0.65) 0%, rgba(0, 0, 0, 0) 100%);
     pointer-events: none;
   }
 
   .impact-hero-inner {
     position: relative;
     z-index: 2;
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
   }
 
   .impact-hero-title {
     font-family: var(--font-display);
-    font-size: clamp(2.4rem, 6vw, 4.4rem);
+    font-size: clamp(2.4rem, 6.2vw, 4.5rem);
     font-weight: 800;
     font-style: italic;
     line-height: 1.04;
@@ -335,26 +336,69 @@ const data = getImpactOverviewZhData();
   }
 
   .impact-hero-subtitle {
-    font-size: clamp(1.15rem, 2.4vw, 1.5rem);
+    font-size: clamp(1.15rem, 2.4vw, 1.55rem);
     font-weight: 700;
     color: var(--color-text);
-    margin-bottom: 24px;
+    margin-bottom: 10px;
   }
 
-  .impact-hero-motto {
-    display: inline-flex;
-    align-items: center;
-    gap: 12px;
-    padding: 10px 18px;
-    background-color: rgba(10, 10, 10, 0.72);
-    border-left: 4px solid var(--color-accent);
+  .impact-hero-note {
     font-size: 0.95rem;
     font-weight: 500;
-    color: var(--color-text-muted);
+    color: rgba(255, 255, 255, 0.82);
+    letter-spacing: 0.03em;
   }
 
-  .motto-accent-line {
-    display: none;
+  .scroll-cue {
+    position: absolute;
+    bottom: 18px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 3;
+    display: inline-flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    color: rgba(255, 255, 255, 0.85);
+    transition: color var(--transition);
+    animation: impactScrollFloat 2.2s ease-in-out infinite;
+  }
+
+  .scroll-cue-text {
+    font-family: var(--font-display);
+    font-size: 0.72rem;
+    font-weight: 600;
+    letter-spacing: 0.18em;
+    text-transform: lowercase;
+  }
+
+  .scroll-cue-line {
+    width: 1px;
+    height: 28px;
+    background-color: rgba(255, 255, 255, 0.75);
+  }
+
+  .scroll-cue:hover {
+    color: var(--color-accent);
+  }
+
+  .scroll-cue:hover .scroll-cue-line {
+    background-color: var(--color-accent);
+  }
+
+  @keyframes impactScrollFloat {
+    0%, 100% {
+      transform: translate(-50%, 0);
+    }
+    50% {
+      transform: translate(-50%, 6px);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .scroll-cue {
+      animation: none;
+    }
   }
 
   /* 2. Metrics */

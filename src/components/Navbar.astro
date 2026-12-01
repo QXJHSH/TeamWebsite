@@ -13,14 +13,15 @@ interface Props {
   topics: TopicData[];
   subTabs?: SubTab[];
   currentPath: string;
+  overlayNav?: boolean;
 }
 
-const { topics, subTabs = [], currentPath } = Astro.props;
+const { topics, subTabs = [], currentPath, overlayNav = false } = Astro.props;
 const brandAssets = getBrandAssets();
 const navLogo = brandAssets.logoColor ?? brandAssets.markCircle;
 ---
 
-<header class="site-header">
+<header id="site-header" class:list={['site-header', { 'is-overlay': overlayNav }]}>
   <div class="nav-bar">
     <a href="/" class="brand" aria-label="Phantom Talons 10114 Home">
       {navLogo && (
@@ -247,6 +248,23 @@ const navLogo = brandAssets.logoColor ?? brandAssets.markCircle;
     const current = document.documentElement.getAttribute('data-lang') || 'en';
     applyLang(current === 'en' ? 'zh' : 'en');
   });
+
+  // Transparent-to-solid navbar on scroll past full-bleed hero
+  const siteHeader = document.getElementById('site-header');
+  const heroEl = document.querySelector<HTMLElement>('[data-hero-full]');
+  if (siteHeader?.classList.contains('is-overlay') && heroEl) {
+    const updateHeaderBg = () => {
+      const threshold = Math.max(40, heroEl.offsetHeight - siteHeader.offsetHeight);
+      if (window.scrollY >= threshold) {
+        siteHeader.classList.add('is-scrolled');
+      } else {
+        siteHeader.classList.remove('is-scrolled');
+      }
+    };
+    updateHeaderBg();
+    window.addEventListener('scroll', updateHeaderBg, { passive: true });
+    window.addEventListener('resize', updateHeaderBg, { passive: true });
+  }
 </script>
 
 <style>
@@ -256,9 +274,19 @@ const navLogo = brandAssets.logoColor ?? brandAssets.markCircle;
     left: 0;
     right: 0;
     z-index: 100;
-    background-color: rgba(10, 10, 10, 0.78);
-    backdrop-filter: blur(12px);
+    background-color: var(--color-nav);
     border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    transition: background-color 0.35s ease, border-color 0.35s ease;
+  }
+
+  .site-header.is-overlay {
+    background-color: transparent;
+    border-bottom-color: transparent;
+  }
+
+  .site-header.is-overlay.is-scrolled {
+    background-color: var(--color-nav);
+    border-bottom-color: rgba(255, 255, 255, 0.08);
   }
 
   .nav-bar {

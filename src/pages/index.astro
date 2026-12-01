@@ -9,13 +9,13 @@ const topics = getAllTopics();
 ---
 
 <BaseLayout title={home.title.en} description={home.subtitle.en} currentPath="/" isHome={true}>
-  <!-- Fullscreen Hero -->
-  <section class="home-hero">
+  <!-- Fullscreen Hero (100vw x 100svh) -->
+  <section class="home-hero" data-hero-full>
     {home.heroImage ? (
       <Image
         src={home.heroImage}
         alt={home.title.en}
-        widths={[768, 1280, 1920]}
+        widths={[640, 1024, 1440, 1920]}
         sizes="100vw"
         format="webp"
         loading="eager"
@@ -23,12 +23,14 @@ const topics = getAllTopics();
         class="home-hero-bg"
       />
     ) : (
-      <div class="home-hero-fallback" aria-hidden="true"></div>
+      <div class="home-hero-fallback" aria-hidden="true">
+        <span>hero.jpg</span>
+      </div>
     )}
-    <div class="home-hero-overlay" aria-hidden="true"></div>
+    <div class="home-hero-dim" aria-hidden="true"></div>
+    <div class="home-hero-gradient" aria-hidden="true"></div>
 
     <div class="container home-hero-content">
-      <span class="home-hero-eyebrow">FIRST ROBOTICS COMPETITION · TEAM 10114</span>
       <h1 class="home-hero-title">
         <Bilingual text={home.title} />
       </h1>
@@ -45,9 +47,9 @@ const topics = getAllTopics();
       </div>
     </div>
 
-    <a href="#topics" class="scroll-cue" aria-label="Scroll to explore topics">
-      <span>Explore</span>
-      <span class="scroll-arrow">&darr;</span>
+    <a href="#topics" class="scroll-cue" aria-label="Scroll down to explore topics">
+      <span class="scroll-cue-text">scroll down</span>
+      <span class="scroll-cue-line" aria-hidden="true"></span>
     </a>
   </section>
 
@@ -101,10 +103,15 @@ const topics = getAllTopics();
 <style>
   .home-hero {
     position: relative;
-    min-height: 100vh;
+    width: 100vw;
+    margin-left: calc(50% - 50vw);
+    height: 100vh;
+    height: 100svh;
+    min-height: 540px;
     display: flex;
-    align-items: center;
-    padding: calc(var(--nav-height) + 48px) 0 110px;
+    align-items: flex-end;
+    justify-content: center;
+    padding-bottom: 14svh;
     overflow: hidden;
     background-color: #0e0e0e;
   }
@@ -119,82 +126,115 @@ const topics = getAllTopics();
   }
 
   .home-hero-fallback {
-    background: radial-gradient(circle at 75% 30%, #2a180d 0%, #101010 65%);
+    background: linear-gradient(155deg, #101014 0%, #241913 55%, #0c0c0e 100%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--color-text-muted);
+    font-family: ui-monospace, monospace;
+    font-size: 0.9rem;
   }
 
-  .home-hero-overlay {
+  .home-hero-dim {
     position: absolute;
     inset: 0;
-    background: linear-gradient(
-      95deg,
-      rgba(10, 10, 10, 0.9) 0%,
-      rgba(10, 10, 10, 0.68) 52%,
-      rgba(10, 10, 10, 0.35) 100%
-    ),
-    linear-gradient(
-      to top,
-      rgba(28, 28, 28, 1) 0%,
-      rgba(28, 28, 28, 0) 28%
-    );
+    background-color: rgba(0, 0, 0, 0.16);
+    pointer-events: none;
+  }
+
+  .home-hero-gradient {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 50%;
+    background: linear-gradient(to top, rgba(0, 0, 0, 0.65) 0%, rgba(0, 0, 0, 0) 100%);
+    pointer-events: none;
   }
 
   .home-hero-content {
     position: relative;
     z-index: 2;
-  }
-
-  .home-hero-eyebrow {
-    display: inline-block;
-    font-family: var(--font-display);
-    font-size: 0.85rem;
-    font-weight: 700;
-    letter-spacing: 0.16em;
-    color: var(--color-accent);
-    margin-bottom: 16px;
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
   }
 
   .home-hero-title {
     font-family: var(--font-display);
-    font-size: clamp(2.6rem, 6.5vw, 4.75rem);
+    font-size: clamp(2.4rem, 6.2vw, 4.75rem);
     font-weight: 800;
+    font-style: italic;
     line-height: 1.06;
     letter-spacing: -0.025em;
-    margin-bottom: 18px;
-    max-width: 14ch;
+    margin-bottom: 14px;
   }
 
   .home-hero-subtitle {
-    font-size: clamp(1.05rem, 2vw, 1.3rem);
-    color: var(--color-text-muted);
-    max-width: 580px;
-    margin-bottom: 34px;
+    font-size: clamp(1rem, 2vw, 1.25rem);
+    color: rgba(255, 255, 255, 0.88);
+    max-width: 600px;
+    margin-bottom: 28px;
   }
 
   .home-hero-actions {
     display: flex;
     gap: 16px;
     flex-wrap: wrap;
+    justify-content: center;
   }
 
   .scroll-cue {
     position: absolute;
-    bottom: 28px;
+    bottom: 18px;
     left: 50%;
     transform: translateX(-50%);
-    z-index: 2;
+    z-index: 3;
     display: inline-flex;
     flex-direction: column;
     align-items: center;
-    gap: 4px;
-    font-size: 0.78rem;
-    letter-spacing: 0.14em;
-    text-transform: uppercase;
-    color: var(--color-text-muted);
+    gap: 8px;
+    color: rgba(255, 255, 255, 0.85);
     transition: color var(--transition);
+    animation: heroScrollFloat 2.2s ease-in-out infinite;
+  }
+
+  .scroll-cue-text {
+    font-family: var(--font-display);
+    font-size: 0.72rem;
+    font-weight: 600;
+    letter-spacing: 0.18em;
+    text-transform: lowercase;
+  }
+
+  .scroll-cue-line {
+    width: 1px;
+    height: 28px;
+    background-color: rgba(255, 255, 255, 0.75);
   }
 
   .scroll-cue:hover {
     color: var(--color-accent);
+  }
+
+  .scroll-cue:hover .scroll-cue-line {
+    background-color: var(--color-accent);
+  }
+
+  @keyframes heroScrollFloat {
+    0%, 100% {
+      transform: translate(-50%, 0);
+    }
+    50% {
+      transform: translate(-50%, 6px);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .scroll-cue {
+      animation: none;
+    }
   }
 
   .topics-grid {
@@ -288,7 +328,7 @@ const topics = getAllTopics();
     }
 
     .home-hero {
-      padding: calc(var(--nav-height) + 32px) 0 96px;
+      padding-bottom: 15svh;
     }
   }
 </style>

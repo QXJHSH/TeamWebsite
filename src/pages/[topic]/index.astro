@@ -40,6 +40,7 @@ const subTabs: SubTab[] = topic.isMultiPage
   description={topic.subtitle.en}
   subTabs={subTabs}
   currentPath={`/${topic.slug}`}
+  overlayNav={topic.isMultiPage}
 >
   {topic.isMultiPage ? (
     <ImpactOverview topic={topic} />

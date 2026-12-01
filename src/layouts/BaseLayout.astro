@@ -10,6 +10,7 @@ interface Props {
   subTabs?: SubTab[];
   currentPath?: string;
   isHome?: boolean;
+  overlayNav?: boolean;
   ogImage?: string;
 }
 
@@ -19,6 +20,7 @@ const {
   subTabs = [],
   currentPath = Astro.url.pathname,
   isHome = false,
+  overlayNav = isHome,
   ogImage = '/apple-touch-icon.png',
 } = Astro.props;
 
@@ -61,8 +63,8 @@ const canonicalUrl = Astro.site
       />
     </noscript>
   </head>
-  <body class:list={[{ 'has-mobile-subtabs': hasMobileSubtabs, 'is-home': isHome }]}>
-    <Navbar topics={topics} subTabs={subTabs} currentPath={currentPath} />
+  <body class:list={[{ 'has-mobile-subtabs': hasMobileSubtabs, 'is-overlay-nav': overlayNav }]}>
+    <Navbar topics={topics} subTabs={subTabs} currentPath={currentPath} overlayNav={overlayNav} />
     <main class="main-content">
       <slot />
     </main>
@@ -71,12 +73,12 @@ const canonicalUrl = Astro.site
 </html>
 
 <style>
-  body:not(.is-home) .main-content {
+  body:not(.is-overlay-nav) .main-content {
     padding-top: var(--nav-height);
   }
 
   @media (max-width: 960px) {
-    body.has-mobile-subtabs:not(.is-home) .main-content {
+    body.has-mobile-subtabs:not(.is-overlay-nav) .main-content {
       padding-top: calc(var(--nav-height) + 46px);
     }
   }
