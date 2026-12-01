@@ -428,14 +428,14 @@ export function getImpactOverviewZhData(): ImpactOverviewZhData {
     };
   };
 
-  // Scan all hero* images in 照片/ sorted naturally (e.g. hero-01.jpg, hero-02.jpg)
+  // Scan numbered hero-01, hero-02... images in 照片/ sorted naturally (exclude legacy hero.jpg)
   const photosDir = path.join(CONTENT_ROOT, relFolder, '照片');
   const heroPhotos: ImpactPhotoSlot[] = fs.existsSync(photosDir)
     ? fs
         .readdirSync(photosDir)
         .filter((file) => {
           const ext = path.extname(file).toLowerCase();
-          return IMAGE_EXTENSIONS.has(ext) && /^hero/i.test(file);
+          return IMAGE_EXTENSIONS.has(ext) && /^hero-\d+/i.test(file);
         })
         .sort((a, b) => a.localeCompare(b, undefined, { numeric: true }))
         .map((file) => resolveSlot(file))

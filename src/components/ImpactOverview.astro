@@ -30,6 +30,7 @@ const hasCarousel = data.heroPhotos.length > 1;
     ))}
   </div>
   <div class="impact-hero-dim" aria-hidden="true"></div>
+  <div class="impact-hero-top-gradient" aria-hidden="true"></div>
   <div class="impact-hero-gradient" aria-hidden="true"></div>
 
   <div class="container impact-hero-inner">
@@ -413,7 +414,19 @@ const hasCarousel = data.heroPhotos.length > 1;
   .impact-hero-dim {
     position: absolute;
     inset: 0;
-    background-color: rgba(0, 0, 0, 0.16);
+    z-index: 2;
+    background-color: rgba(0, 0, 0, 0.08);
+    pointer-events: none;
+  }
+
+  .impact-hero-top-gradient {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 0;
+    height: 22%;
+    z-index: 2;
+    background: linear-gradient(to bottom, rgba(0, 0, 0, 0.5) 0%, rgba(0, 0, 0, 0) 100%);
     pointer-events: none;
   }
 
@@ -422,18 +435,41 @@ const hasCarousel = data.heroPhotos.length > 1;
     left: 0;
     right: 0;
     bottom: 0;
-    height: 50%;
-    background: linear-gradient(to top, rgba(0, 0, 0, 0.65) 0%, rgba(0, 0, 0, 0) 100%);
+    height: 64%;
+    z-index: 2;
+    background: linear-gradient(
+      to top,
+      rgba(0, 0, 0, 0.84) 0%,
+      rgba(0, 0, 0, 0.66) 28%,
+      rgba(0, 0, 0, 0.32) 58%,
+      rgba(0, 0, 0, 0) 100%
+    );
     pointer-events: none;
   }
 
   .impact-hero-inner {
     position: relative;
-    z-index: 2;
+    z-index: 3;
     text-align: center;
     display: flex;
     flex-direction: column;
     align-items: center;
+    padding-top: 32px;
+    padding-bottom: 16px;
+  }
+
+  .impact-hero-inner::before {
+    content: '';
+    position: absolute;
+    inset: -32px -48px;
+    z-index: -1;
+    background: radial-gradient(
+      ellipse 85% 95% at 50% 70%,
+      rgba(0, 0, 0, 0.4) 0%,
+      rgba(0, 0, 0, 0.16) 48%,
+      rgba(0, 0, 0, 0) 74%
+    );
+    pointer-events: none;
   }
 
   .impact-hero-title {
@@ -444,6 +480,7 @@ const hasCarousel = data.heroPhotos.length > 1;
     line-height: 1.04;
     letter-spacing: -0.025em;
     margin-bottom: 12px;
+    text-shadow: 0 2px 18px rgba(0, 0, 0, 0.55), 0 1px 3px rgba(0, 0, 0, 0.85);
   }
 
   .impact-hero-subtitle {
@@ -451,13 +488,15 @@ const hasCarousel = data.heroPhotos.length > 1;
     font-weight: 700;
     color: var(--color-text);
     margin-bottom: 10px;
+    text-shadow: 0 1px 12px rgba(0, 0, 0, 0.7), 0 1px 2px rgba(0, 0, 0, 0.85);
   }
 
   .impact-hero-note {
     font-size: 0.95rem;
     font-weight: 500;
-    color: rgba(255, 255, 255, 0.82);
+    color: rgba(255, 255, 255, 0.9);
     letter-spacing: 0.03em;
+    text-shadow: 0 1px 12px rgba(0, 0, 0, 0.7), 0 1px 2px rgba(0, 0, 0, 0.85);
   }
 
   .hero-dots {
@@ -524,6 +563,7 @@ const hasCarousel = data.heroPhotos.length > 1;
     font-weight: 600;
     letter-spacing: 0.18em;
     text-transform: lowercase;
+    text-shadow: 0 1px 12px rgba(0, 0, 0, 0.7), 0 1px 2px rgba(0, 0, 0, 0.85);
   }
 
   .scroll-cue-line {
