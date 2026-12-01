@@ -1,254 +1,712 @@
 ---
-import type { TopicData } from '../lib/content';
-import TopicHero from './TopicHero.astro';
-import Bilingual from './Bilingual.astro';
+import { getImpactOverviewZhData, type TopicData } from '../lib/content';
+import OverviewPhoto from './OverviewPhoto.astro';
+import StageIcon from './StageIcon.astro';
 
 interface Props {
   topic: TopicData;
 }
 
 const { topic } = Astro.props;
-const page = topic.overview;
+const data = getImpactOverviewZhData();
 ---
 
-<TopicHero
-  title={page.title}
-  subtitle={page.subtitle}
-  heroImage={page.heroImage}
-  eyebrow="FRC 10114 · IMPACT"
-/>
+<!-- 1. Full-Width Athletic Hero -->
+<section class="impact-hero">
+  <div class="impact-hero-media">
+    <OverviewPhoto
+      photo={data.heroPhoto}
+      alt={data.title}
+      widths={[768, 1280, 1920]}
+      sizes="100vw"
+      eager={true}
+      className="impact-hero-img"
+    />
+  </div>
+  <div class="impact-hero-overlay" aria-hidden="true"></div>
+  <div class="impact-hero-slash" aria-hidden="true"></div>
 
-{page.bodyHtml.en && (
-  <section class="section intro-section">
-    <div class="container">
-      <div class="prose i18n-en" set:html={page.bodyHtml.en} />
-      {page.bodyHtml.hasZh && (
-        <div class="prose i18n-zh" set:html={page.bodyHtml.zh} />
-      )}
+  <div class="container impact-hero-inner">
+    <div class="impact-hero-eyebrow-wrap">
+      <span class="skew-bar" aria-hidden="true"></span>
+      <span class="impact-hero-eyebrow">{data.eyebrow}</span>
     </div>
-  </section>
-)}
 
-{page.metrics.length > 0 && (
-  <section class="section metrics-section">
-    <div class="container">
-      <div class="section-header">
-        <h2 class="section-title">Impact by the Numbers</h2>
-        <p class="section-subtitle">Measured reach across our outreach programs (placeholder values).</p>
-      </div>
-      <div class="metrics-grid">
-        {page.metrics.map((metric) => (
-          <div class="card metric-card">
-            <div class="stat-number">
-              {metric.value}{metric.suffix}
-            </div>
-            <div class="stat-label">
-              <Bilingual text={metric.label} />
-            </div>
+    <h1 class="impact-hero-title">{data.title}</h1>
+    <p class="impact-hero-subtitle">{data.subtitle}</p>
+
+    <div class="impact-hero-motto">
+      <span class="motto-accent-line" aria-hidden="true"></span>
+      <span>{data.bottomMotto}</span>
+    </div>
+  </div>
+</section>
+
+<!-- 2. Impact Metrics (4 columns desktop, 2x2 mobile) -->
+<section class="section metrics-section" aria-labelledby="metrics-heading">
+  <div class="container">
+    <h2 id="metrics-heading" class="sr-only">{data.metricsSectionTitle}</h2>
+    <div class="metrics-grid">
+      {data.metrics.map((m) => (
+        <div class="card metric-card">
+          <div
+            class="metric-value"
+            data-count-target={m.value}
+            data-count-suffix={m.suffix}
+          >
+            {m.value.toLocaleString('en-US')}{m.suffix}
           </div>
-        ))}
-      </div>
+          <div class="metric-label">{m.label}</div>
+        </div>
+      ))}
     </div>
-  </section>
-)}
+  </div>
+</section>
 
-<section class="section initiatives-section">
+<!-- 3. Three-Stage Impact Model (01 NEST -> 02 FLY -> 03 SPREAD) -->
+<section class="section stages-section" aria-labelledby="stages-heading">
   <div class="container">
     <div class="section-header">
-      <h2 class="section-title">Our Initiatives</h2>
-      <p class="section-subtitle">Explore the four pillars of Phantom Talons community impact.</p>
+      <div class="section-eyebrow-wrap">
+        <span class="skew-bar" aria-hidden="true"></span>
+        <span class="section-eyebrow">{data.stagesSectionEyebrow}</span>
+      </div>
+      <h2 id="stages-heading" class="section-title athletic-heading">
+        {data.stagesSectionTitle}
+      </h2>
+      <p class="section-subtitle">{data.stagesSectionSubtitle}</p>
     </div>
 
-    <div class="initiatives-grid">
-      {topic.subpages.map((sub, idx) => (
-        <a href={`/${topic.slug}/${sub.slug}`} class="card initiative-card">
-          <span class="initiative-index">{String(idx + 1).padStart(2, '0')}</span>
-          <h3 class="initiative-title">
-            <Bilingual text={sub.title} />
-          </h3>
-          <p class="initiative-desc">
-            <Bilingual text={sub.cardDescription} />
-          </p>
-          <span class="initiative-link">Explore Program &rarr;</span>
+    <ol class="stages-track">
+      {data.stages.map((stage, idx) => (
+        <li class="stage-step">
+          <article class="card stage-card">
+            <!-- Stage Header -->
+            <header class="stage-header">
+              <div class="stage-num-row">
+                <span class="stage-num">{stage.number}</span>
+                <h3 class="stage-en-title">{stage.enTitle}</h3>
+              </div>
+              <span class="stage-zh-tag">
+                <span>{stage.zhTag}</span>
+              </span>
+            </header>
+
+            <!-- Stage Main Photo -->
+            <div class="stage-main-photo">
+              <OverviewPhoto
+                photo={stage.photo}
+                alt={`${stage.enTitle} ${stage.zhTag}`}
+                widths={[480, 960]}
+                sizes="(max-width: 1024px) 100vw, 33vw"
+              />
+            </div>
+
+            <!-- 3 Sub-Items -->
+            <ul class="stage-subitems">
+              {stage.items.map((item) => (
+                <li class="subitem-row">
+                  <div class="subitem-thumb">
+                    <OverviewPhoto
+                      photo={item.photo}
+                      alt={`${item.enTitle} ${item.zhTitle}`}
+                      widths={[240, 480]}
+                      sizes="110px"
+                    />
+                  </div>
+                  <div class="subitem-body">
+                    <div class="subitem-title-line">
+                      <StageIcon name={item.icon} />
+                      <span class="subitem-en">{item.enTitle}</span>
+                      <span class="subitem-zh">{item.zhTitle}</span>
+                    </div>
+                    <p class="subitem-desc">{item.description}</p>
+                  </div>
+                </li>
+              ))}
+            </ul>
+
+            <!-- Stage Bottom Summary Slash Bar -->
+            <footer class="stage-footer">
+              <div class="stage-summary-bar">
+                <span>{stage.summary}</span>
+              </div>
+            </footer>
+          </article>
+
+          {idx < data.stages.length - 1 && (
+            <div class="stage-connector" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.5">
+                <polyline points="9 6 15 12 9 18" />
+              </svg>
+            </div>
+          )}
+        </li>
+      ))}
+    </ol>
+  </div>
+</section>
+
+<!-- 4. Four Subpage Navigation Cards -->
+<section class="section programs-section" aria-labelledby="programs-heading">
+  <div class="container">
+    <div class="section-header">
+      <div class="section-eyebrow-wrap">
+        <span class="skew-bar" aria-hidden="true"></span>
+        <span class="section-eyebrow">{data.programsSectionEyebrow}</span>
+      </div>
+      <h2 id="programs-heading" class="section-title athletic-heading">
+        {data.programsSectionTitle}
+      </h2>
+      <p class="section-subtitle">{data.programsSectionSubtitle}</p>
+    </div>
+
+    <div class="programs-grid">
+      {data.programs.map((prog, idx) => (
+        <a href={`/${topic.slug}/${prog.slug}`} class="card program-card">
+          <div class="program-card-top">
+            <span class="program-num">{String(idx + 1).padStart(2, '0')}</span>
+            <span class="program-en">{prog.enTitle}</span>
+          </div>
+          <h3 class="program-title">{prog.title}</h3>
+          <p class="program-desc">{prog.description}</p>
+          <span class="program-cta">
+            {data.programsCtaLabel} <span aria-hidden="true">&rarr;</span>
+          </span>
         </a>
       ))}
     </div>
   </div>
 </section>
 
-{page.timeline.length > 0 && (
-  <section class="section timeline-section">
-    <div class="container">
-      <div class="section-header">
-        <h2 class="section-title">Annual Timeline</h2>
-        <p class="section-subtitle">Key milestones in growing our STEM community.</p>
-      </div>
+<script>
+  const counters = document.querySelectorAll<HTMLElement>('[data-count-target]');
+  const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-      <div class="timeline-list">
-        {page.timeline.map((item) => (
-          <div class="timeline-item">
-            <div class="timeline-year">{item.year}</div>
-            <div class="card timeline-card">
-              <h3 class="timeline-title">
-                <Bilingual text={item.title} />
-              </h3>
-              <p class="timeline-desc">
-                <Bilingual text={item.description} />
-              </p>
-            </div>
-          </div>
-        ))}
-      </div>
-    </div>
-  </section>
-)}
+  function formatValue(val: number, suffix: string): string {
+    return `${val.toLocaleString('en-US')}${suffix}`;
+  }
 
-{page.ctaText.en && (
-  <section class="section cta-section">
-    <div class="container">
-      <div class="card cta-box">
-        <div class="cta-copy">
-          <h2 class="section-title">
-            <Bilingual text={page.ctaTitle} />
-          </h2>
-          <p class="section-subtitle">
-            <Bilingual text={page.ctaDescription} />
-          </p>
-        </div>
-        <a href={page.ctaLink} class="btn btn-primary">
-          <Bilingual text={page.ctaText} />
-        </a>
-      </div>
-    </div>
-  </section>
-)}
+  function animateCounter(el: HTMLElement) {
+    if (el.dataset.counted === 'true') return;
+    el.dataset.counted = 'true';
+
+    const target = Number(el.dataset.countTarget || 0);
+    const suffix = el.dataset.countSuffix || '';
+
+    if (prefersReducedMotion || target <= 0) {
+      el.textContent = formatValue(target, suffix);
+      return;
+    }
+
+    const duration = 1100;
+    const start = performance.now();
+
+    function tick(now: number) {
+      const progress = Math.min((now - start) / duration, 1);
+      const eased = 1 - Math.pow(1 - progress, 3);
+      const current = Math.round(eased * target);
+      el.textContent = formatValue(current, suffix);
+      if (progress < 1) {
+        requestAnimationFrame(tick);
+      } else {
+        el.textContent = formatValue(target, suffix);
+      }
+    }
+
+    el.textContent = formatValue(0, suffix);
+    requestAnimationFrame(tick);
+  }
+
+  if (!prefersReducedMotion && 'IntersectionObserver' in window) {
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            animateCounter(entry.target as HTMLElement);
+            observer.unobserve(entry.target);
+          }
+        });
+      },
+      { threshold: 0.25 }
+    );
+
+    counters.forEach((el) => observer.observe(el));
+  }
+</script>
 
 <style>
-  .intro-section {
-    padding-bottom: 24px;
+  .sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+  }
+
+  .skew-bar {
+    display: inline-block;
+    width: 18px;
+    height: 10px;
+    background-color: var(--color-accent);
+    transform: skewX(-16deg);
+    flex-shrink: 0;
+  }
+
+  .section-eyebrow-wrap,
+  .impact-hero-eyebrow-wrap {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 10px;
+  }
+
+  .section-eyebrow,
+  .impact-hero-eyebrow {
+    font-family: var(--font-display);
+    font-size: 0.82rem;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    color: var(--color-accent);
+    text-transform: uppercase;
+  }
+
+  .athletic-heading {
+    font-style: italic;
+    font-weight: 800;
+  }
+
+  /* 1. Full-Width Hero */
+  .impact-hero {
+    position: relative;
+    min-height: 64vh;
+    display: flex;
+    align-items: flex-end;
+    padding: 72px 0 56px;
+    overflow: hidden;
+    background-color: #121212;
+  }
+
+  .impact-hero-media {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+
+  .impact-hero-overlay {
+    position: absolute;
+    inset: 0;
+    background:
+      linear-gradient(105deg, rgba(10, 10, 10, 0.88) 0%, rgba(10, 10, 10, 0.55) 58%, rgba(2, 26, 41, 0.45) 100%),
+      linear-gradient(to top, rgba(28, 28, 28, 1) 0%, rgba(28, 28, 28, 0) 36%);
+    pointer-events: none;
+  }
+
+  .impact-hero-slash {
+    position: absolute;
+    top: -10%;
+    right: 6%;
+    width: 10px;
+    height: 120%;
+    background: linear-gradient(to bottom, transparent, var(--color-accent), transparent);
+    transform: skewX(-14deg);
+    opacity: 0.55;
+    pointer-events: none;
+  }
+
+  .impact-hero-inner {
+    position: relative;
+    z-index: 2;
+  }
+
+  .impact-hero-title {
+    font-family: var(--font-display);
+    font-size: clamp(2.4rem, 6vw, 4.4rem);
+    font-weight: 800;
+    font-style: italic;
+    line-height: 1.04;
+    letter-spacing: -0.025em;
+    margin-bottom: 12px;
+  }
+
+  .impact-hero-subtitle {
+    font-size: clamp(1.15rem, 2.4vw, 1.5rem);
+    font-weight: 700;
+    color: var(--color-text);
+    margin-bottom: 24px;
+  }
+
+  .impact-hero-motto {
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 18px;
+    background-color: rgba(10, 10, 10, 0.72);
+    border-left: 4px solid var(--color-accent);
+    font-size: 0.95rem;
+    font-weight: 500;
+    color: var(--color-text-muted);
+  }
+
+  .motto-accent-line {
+    display: none;
+  }
+
+  /* 2. Metrics */
+  .metrics-section {
+    padding-top: 40px;
+    padding-bottom: 40px;
   }
 
   .metrics-grid {
     display: grid;
     grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 20px;
+    gap: 18px;
   }
 
   .metric-card {
-    padding: 28px 24px;
+    padding: 28px 22px;
+    position: relative;
+    overflow: hidden;
   }
 
-  .initiatives-grid {
+  .metric-card::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 48px;
+    height: 3px;
+    background-color: var(--color-accent);
+  }
+
+  .metric-value {
+    font-family: var(--font-display);
+    font-size: clamp(2.2rem, 4vw, 3.2rem);
+    font-weight: 800;
+    font-style: italic;
+    color: var(--color-accent);
+    line-height: 1.08;
+  }
+
+  .metric-label {
+    margin-top: 8px;
+    font-size: 1rem;
+    font-weight: 600;
+    color: var(--color-text);
+  }
+
+  /* 3. Three-Stage Model */
+  .stages-track {
+    list-style: none;
     display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 24px;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 36px;
+    align-items: stretch;
   }
 
-  .initiative-card {
+  .stage-step {
+    position: relative;
+    display: flex;
+  }
+
+  .stage-card {
     display: flex;
     flex-direction: column;
-    padding: 32px;
+    width: 100%;
+    padding: 24px;
+    overflow: hidden;
   }
 
-  .initiative-index {
+  .stage-card:hover {
+    transform: none;
+  }
+
+  .stage-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-bottom: 18px;
+  }
+
+  .stage-num-row {
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+  }
+
+  .stage-num {
     font-family: var(--font-display);
+    font-size: 2rem;
+    font-weight: 800;
+    font-style: italic;
+    color: var(--color-accent);
+    line-height: 1;
+  }
+
+  .stage-en-title {
+    font-family: var(--font-display);
+    font-size: 1.55rem;
+    font-weight: 800;
+    font-style: italic;
+    letter-spacing: 0.02em;
+    line-height: 1;
+  }
+
+  .stage-zh-tag {
+    display: inline-block;
+    background-color: var(--color-accent);
+    color: var(--color-on-accent);
+    padding: 5px 14px;
     font-size: 0.85rem;
     font-weight: 700;
+    transform: skewX(-12deg);
+    border-radius: 3px;
+  }
+
+  .stage-zh-tag > span {
+    display: inline-block;
+    transform: skewX(12deg);
+  }
+
+  .stage-main-photo {
+    aspect-ratio: 16 / 10;
+    border-radius: var(--radius-sm);
+    overflow: hidden;
+    margin-bottom: 18px;
+    background-color: #222222;
+  }
+
+  .stage-subitems {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    flex: 1;
+    margin-bottom: 20px;
+  }
+
+  .subitem-row {
+    display: grid;
+    grid-template-columns: 92px minmax(0, 1fr);
+    gap: 12px;
+    align-items: center;
+    padding: 10px;
+    background-color: rgba(10, 10, 10, 0.35);
+    border: 1px solid rgba(255, 255, 255, 0.06);
+    border-radius: var(--radius-sm);
+  }
+
+  .subitem-thumb {
+    width: 92px;
+    aspect-ratio: 4 / 3;
+    border-radius: 4px;
+    overflow: hidden;
+    background-color: #222222;
+  }
+
+  .subitem-title-line {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+    margin-bottom: 4px;
+  }
+
+  .subitem-en {
+    font-family: var(--font-display);
+    font-size: 0.85rem;
+    font-weight: 800;
+    font-style: italic;
+    letter-spacing: 0.04em;
+    color: var(--color-text);
+  }
+
+  .subitem-zh {
+    font-size: 0.88rem;
+    font-weight: 700;
     color: var(--color-accent);
+  }
+
+  .subitem-desc {
+    font-size: 0.85rem;
+    color: var(--color-text-muted);
+    line-height: 1.45;
+  }
+
+  .stage-footer {
+    margin-top: auto;
+    padding-top: 4px;
+  }
+
+  .stage-summary-bar {
+    background-color: var(--color-accent);
+    color: var(--color-on-accent);
+    padding: 10px 16px;
+    font-weight: 800;
+    font-size: 0.92rem;
+    text-align: center;
+    transform: skewX(-10deg);
+    border-radius: 4px;
+  }
+
+  .stage-summary-bar > span {
+    display: inline-block;
+    transform: skewX(10deg);
+  }
+
+  /* Desktop Arrow Connector between columns */
+  .stage-connector {
+    position: absolute;
+    right: -30px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 24px;
+    height: 44px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--color-accent);
+    z-index: 3;
+  }
+
+  /* 4. Program Subpage Cards */
+  .programs-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 20px;
+  }
+
+  .program-card {
+    display: flex;
+    flex-direction: column;
+    padding: 26px 22px;
+  }
+
+  .program-card:focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 3px;
+  }
+
+  .program-card-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
     margin-bottom: 12px;
   }
 
-  .initiative-title {
+  .program-num {
     font-family: var(--font-display);
-    font-size: 1.4rem;
+    font-size: 0.9rem;
+    font-weight: 800;
+    font-style: italic;
+    color: var(--color-accent);
+  }
+
+  .program-en {
+    font-family: var(--font-display);
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--color-text-muted);
+  }
+
+  .program-title {
+    font-size: 1.3rem;
     font-weight: 700;
     margin-bottom: 10px;
   }
 
-  .initiative-desc {
+  .program-desc {
+    font-size: 0.92rem;
     color: var(--color-text-muted);
-    font-size: 0.98rem;
+    line-height: 1.55;
     margin-bottom: 20px;
     flex: 1;
   }
 
-  .initiative-link {
-    font-family: var(--font-display);
+  .program-cta {
     font-size: 0.9rem;
-    font-weight: 600;
-    color: var(--color-accent);
-  }
-
-  .timeline-list {
-    display: flex;
-    flex-direction: column;
-    gap: 20px;
-    border-left: 2px solid rgba(255, 255, 255, 0.12);
-    padding-left: 28px;
-  }
-
-  .timeline-item {
-    position: relative;
-  }
-
-  .timeline-item::before {
-    content: '';
-    position: absolute;
-    left: -35px;
-    top: 8px;
-    width: 12px;
-    height: 12px;
-    border-radius: 50%;
-    background-color: var(--color-accent);
-  }
-
-  .timeline-year {
-    font-family: var(--font-display);
-    font-size: 0.95rem;
     font-weight: 700;
     color: var(--color-accent);
-    margin-bottom: 8px;
   }
 
-  .timeline-card {
-    padding: 24px;
-  }
+  /* Responsive: Tablet & Mobile Timeline */
+  @media (max-width: 1080px) {
+    .stages-track {
+      grid-template-columns: 1fr;
+      gap: 28px;
+      padding-left: 28px;
+      border-left: 3px solid var(--color-accent);
+    }
 
-  .timeline-title {
-    font-family: var(--font-display);
-    font-size: 1.15rem;
-    font-weight: 700;
-    margin-bottom: 6px;
-  }
+    .stage-step {
+      position: relative;
+    }
 
-  .timeline-desc {
-    color: var(--color-text-muted);
-    font-size: 0.95rem;
-  }
+    .stage-step::before {
+      content: '';
+      position: absolute;
+      left: -37px;
+      top: 28px;
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background-color: var(--color-accent);
+      border: 3px solid var(--color-bg);
+    }
 
-  .cta-box {
-    padding: 40px;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 32px;
-    flex-wrap: wrap;
-  }
+    .stage-connector {
+      display: none;
+    }
 
-  @media (max-width: 960px) {
-    .metrics-grid {
+    .programs-grid {
       grid-template-columns: repeat(2, minmax(0, 1fr));
     }
   }
 
-  @media (max-width: 640px) {
-    .metrics-grid,
-    .initiatives-grid {
+  @media (max-width: 768px) {
+    .metrics-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .metric-card {
+      padding: 20px 16px;
+    }
+  }
+
+  @media (max-width: 560px) {
+    .programs-grid {
       grid-template-columns: 1fr;
     }
 
-    .cta-box {
-      padding: 28px 24px;
+    .stages-track {
+      padding-left: 20px;
+    }
+
+    .stage-step::before {
+      left: -29px;
+    }
+
+    .stage-card {
+      padding: 18px;
+    }
+
+    .subitem-row {
+      grid-template-columns: 76px minmax(0, 1fr);
+    }
+
+    .subitem-thumb {
+      width: 76px;
     }
   }
 </style>

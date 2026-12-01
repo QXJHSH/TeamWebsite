@@ -359,3 +359,126 @@ export function getAllTopics(): TopicData[] {
 export function getTopicBySlug(slug: string): TopicData | undefined {
   return getAllTopics().find((t) => t.slug === slug);
 }
+
+export interface ImpactPhotoSlot {
+  filename: string;
+  image: ImageMetadata | null;
+}
+
+export interface ImpactStageSubItem {
+  enTitle: string;
+  zhTitle: string;
+  description: string;
+  icon: string;
+  photo: ImpactPhotoSlot;
+}
+
+export interface ImpactStage {
+  number: string;
+  enTitle: string;
+  zhTag: string;
+  summary: string;
+  photo: ImpactPhotoSlot;
+  items: ImpactStageSubItem[];
+}
+
+export interface ImpactProgramCard {
+  slug: string;
+  title: string;
+  enTitle: string;
+  description: string;
+}
+
+export interface ImpactMetricZh {
+  label: string;
+  value: number;
+  suffix: string;
+}
+
+export interface ImpactOverviewZhData {
+  eyebrow: string;
+  title: string;
+  subtitle: string;
+  bottomMotto: string;
+  heroPhoto: ImpactPhotoSlot;
+  metricsSectionTitle: string;
+  metrics: ImpactMetricZh[];
+  stagesSectionEyebrow: string;
+  stagesSectionTitle: string;
+  stagesSectionSubtitle: string;
+  stages: ImpactStage[];
+  programsSectionEyebrow: string;
+  programsSectionTitle: string;
+  programsSectionSubtitle: string;
+  programsCtaLabel: string;
+  programs: ImpactProgramCard[];
+}
+
+export function getImpactOverviewZhData(): ImpactOverviewZhData {
+  const relFolder = '01_Impact/00_Overview';
+  const zhDoc = readMarkdownFile(path.join(CONTENT_ROOT, relFolder, 'zh.md'));
+  const d = zhDoc?.data ?? {};
+
+  const resolveSlot = (filename: unknown): ImpactPhotoSlot => {
+    const name = typeof filename === 'string' ? filename.trim() : '';
+    return {
+      filename: name,
+      image: name ? resolveImage(relFolder, name) : null,
+    };
+  };
+
+  const metrics: ImpactMetricZh[] = Array.isArray(d.metrics)
+    ? d.metrics.map((m: any) => ({
+        label: String(m?.label ?? ''),
+        value: Number(m?.value ?? 0),
+        suffix: typeof m?.suffix === 'string' ? m.suffix : '',
+      }))
+    : [];
+
+  const stages: ImpactStage[] = Array.isArray(d.stages)
+    ? d.stages.map((s: any) => ({
+        number: String(s?.number ?? ''),
+        enTitle: String(s?.enTitle ?? ''),
+        zhTag: String(s?.zhTag ?? ''),
+        summary: String(s?.summary ?? ''),
+        photo: resolveSlot(s?.image),
+        items: Array.isArray(s?.items)
+          ? s.items.map((item: any) => ({
+              enTitle: String(item?.enTitle ?? ''),
+              zhTitle: String(item?.zhTitle ?? ''),
+              description: String(item?.description ?? ''),
+              icon: String(item?.icon ?? 'spark'),
+              photo: resolveSlot(item?.image),
+            }))
+          : [],
+      }))
+    : [];
+
+  const programs: ImpactProgramCard[] = Array.isArray(d.programs)
+    ? d.programs.map((p: any) => ({
+        slug: String(p?.slug ?? ''),
+        title: String(p?.title ?? ''),
+        enTitle: String(p?.enTitle ?? ''),
+        description: String(p?.description ?? ''),
+      }))
+    : [];
+
+  return {
+    eyebrow: String(d.eyebrow ?? ''),
+    title: String(d.title ?? ''),
+    subtitle: String(d.subtitle ?? ''),
+    bottomMotto: String(d.bottomMotto ?? ''),
+    heroPhoto: resolveSlot(d.heroImage ?? 'team.jpg'),
+    metricsSectionTitle: String(d.metricsSectionTitle ?? ''),
+    metrics,
+    stagesSectionEyebrow: String(d.stagesSectionEyebrow ?? ''),
+    stagesSectionTitle: String(d.stagesSectionTitle ?? ''),
+    stagesSectionSubtitle: String(d.stagesSectionSubtitle ?? ''),
+    stages,
+    programsSectionEyebrow: String(d.programsSectionEyebrow ?? ''),
+    programsSectionTitle: String(d.programsSectionTitle ?? ''),
+    programsSectionSubtitle: String(d.programsSectionSubtitle ?? ''),
+    programsCtaLabel: String(d.programsCtaLabel ?? ''),
+    programs,
+  };
+}
