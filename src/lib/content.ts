@@ -573,10 +573,9 @@ export function getStudentCampsZhData(): StudentCampsZhData {
       const actDoc = readMarkdownFile(path.join(actFull, 'zh.md')) ?? { data: {}, content: '' };
       const ad = actDoc.data;
 
-      const folderParts = actFolder.split('_');
-      const rawDate = String(ad.date ?? folderParts[0] ?? '').trim();
-      const school = String(ad.school ?? folderParts[1] ?? '').trim();
-      const title = String(ad.title ?? folderParts.slice(1).join(' ') ?? actFolder).trim();
+      const rawDate = String(ad.date ?? '').trim();
+      const school = String(ad.school ?? '').trim();
+      const title = String(ad.title ?? '').trim();
       const descriptionHtml = actDoc.content ? String(marked.parse(actDoc.content)) : '';
 
       const actPhotosDir = path.join(actFull, '照片');
@@ -601,8 +600,8 @@ export function getStudentCampsZhData(): StudentCampsZhData {
       });
     }
 
-    // Sort newest to oldest by date
-    activities.sort((a, b) => b.date.localeCompare(a.date, undefined, { numeric: true }));
+    // Sort newest to oldest by folder name (YYYYMMDD_名稱)
+    activities.sort((a, b) => b.folderName.localeCompare(a.folderName, undefined, { numeric: true }));
   }
 
   return {
