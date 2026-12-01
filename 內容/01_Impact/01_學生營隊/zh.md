@@ -1,5 +1,5 @@
 ---
-title: ""
+title: "學生營隊"
 subtitle: ""
 heroImage: "hero.jpg"
 slug: "student-camps"

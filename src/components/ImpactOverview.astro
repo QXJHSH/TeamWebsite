@@ -62,8 +62,24 @@ const hasCarousel = data.heroPhotos.length > 1;
 </section>
 
 <!-- 2. Impact Metrics (4 columns desktop, 2x2 mobile) -->
-<section id="metrics" class="section metrics-section" aria-labelledby="metrics-heading">
-  <div class="container">
+<section id="metrics" class="section geo-section metrics-section" aria-labelledby="metrics-heading">
+  <div class="geo-bg geo-bg-metrics" data-geo-parallax="0.06" aria-hidden="true">
+    <svg class="geo-svg" viewBox="0 0 1440 420" preserveAspectRatio="xMidYMid slice">
+      <defs>
+        <pattern id="geo-grid-metrics" width="72" height="72" patternUnits="userSpaceOnUse">
+          <path d="M 72 0 L 0 0 0 72" fill="none" stroke="rgba(255,255,255,0.035)" stroke-width="1" />
+        </pattern>
+      </defs>
+      <rect width="1440" height="420" fill="url(#geo-grid-metrics)" />
+      <!-- Skewed orange accent shard (right) -->
+      <polygon points="1140,0 1440,0 1320,420 1020,420" fill="rgba(242,153,68,0.07)" />
+      <polygon class="geo-desktop-only" points="1060,0 1086,0 966,420 940,420" fill="rgba(242,153,68,0.09)" />
+      <!-- Angular polyline (left) -->
+      <polyline points="-40,340 160,140 310,140 430,20" fill="none" stroke="rgba(242,153,68,0.1)" stroke-width="2" />
+      <polyline class="geo-desktop-only" points="40,420 220,240 380,240" fill="none" stroke="rgba(255,255,255,0.06)" stroke-width="1.5" />
+    </svg>
+  </div>
+  <div class="container geo-content">
     <h2 id="metrics-heading" class="sr-only">{data.metricsSectionTitle}</h2>
     <div class="metrics-grid">
       {data.metrics.map((m) => (
@@ -82,9 +98,24 @@ const hasCarousel = data.heroPhotos.length > 1;
   </div>
 </section>
 
-<!-- 3. Three-Stage Impact Model (01 NEST -> 02 FLY -> 03 SPREAD) -->
-<section class="section stages-section" aria-labelledby="stages-heading">
-  <div class="container">
+<!-- 3. Three-Stage Model (01 NEST -> 02 FLY -> 03 SPREAD) -->
+<section class="section geo-section stages-section" aria-labelledby="stages-heading">
+  <div class="geo-bg geo-bg-stages" data-geo-parallax="-0.05" aria-hidden="true">
+    <svg class="geo-svg" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice">
+      <defs>
+        <pattern id="geo-hex-stages" width="120" height="104" patternUnits="userSpaceOnUse">
+          <polygon points="60,2 114,32 114,72 60,102 6,72 6,32" fill="none" stroke="rgba(255,255,255,0.035)" stroke-width="1" />
+        </pattern>
+      </defs>
+      <rect width="1440" height="900" fill="url(#geo-hex-stages)" />
+      <!-- Diagonal ribbon & broken talon polyline -->
+      <polygon points="0,120 420,0 560,0 0,210" fill="rgba(242,153,68,0.06)" />
+      <polyline points="0,680 340,460 720,460 980,220 1440,220" fill="none" stroke="rgba(242,153,68,0.09)" stroke-width="2" />
+      <polyline class="geo-desktop-only" points="860,900 1120,640 1440,640" fill="none" stroke="rgba(255,255,255,0.06)" stroke-width="1.5" />
+      <polygon class="geo-desktop-only" points="1280,520 1440,360 1440,560 1320,680" fill="rgba(242,153,68,0.07)" />
+    </svg>
+  </div>
+  <div class="container geo-content">
     <div class="section-header">
       <div class="section-eyebrow-wrap">
         <span class="skew-bar" aria-hidden="true"></span>
@@ -167,8 +198,19 @@ const hasCarousel = data.heroPhotos.length > 1;
 </section>
 
 <!-- 4. Four Subpage Navigation Cards -->
-<section class="section programs-section" aria-labelledby="programs-heading">
-  <div class="container">
+<section class="section geo-section programs-section" aria-labelledby="programs-heading">
+  <div class="geo-bg geo-bg-programs" data-geo-parallax="0.04" aria-hidden="true">
+    <svg class="geo-svg" viewBox="0 0 1440 520" preserveAspectRatio="xMidYMid slice">
+      <!-- Parallel diagonal stripes -->
+      <line x1="-80" y1="520" x2="340" y2="0" stroke="rgba(255,255,255,0.05)" stroke-width="1.5" />
+      <line x1="20" y1="520" x2="440" y2="0" stroke="rgba(242,153,68,0.08)" stroke-width="2" />
+      <line class="geo-desktop-only" x1="120" y1="520" x2="540" y2="0" stroke="rgba(255,255,255,0.04)" stroke-width="1" />
+      <!-- Skewed lower-right geometric block & polyline -->
+      <polygon points="1080,520 1360,120 1440,120 1440,520" fill="rgba(242,153,68,0.065)" />
+      <polyline class="geo-desktop-only" points="760,520 960,340 1240,340 1440,140" fill="none" stroke="rgba(242,153,68,0.09)" stroke-width="2" />
+    </svg>
+  </div>
+  <div class="container geo-content">
     <div class="section-header">
       <div class="section-eyebrow-wrap">
         <span class="skew-bar" aria-hidden="true"></span>
@@ -321,6 +363,36 @@ const hasCarousel = data.heroPhotos.length > 1;
     });
 
     startAutoplay();
+  }
+
+  // Subtle geometric background parallax (disabled when prefers-reduced-motion)
+  const geoLayers = Array.from(document.querySelectorAll<HTMLElement>('[data-geo-parallax]'));
+  if (geoLayers.length > 0 && !prefersReducedMotion) {
+    let ticking = false;
+    const updateParallax = () => {
+      ticking = false;
+      const vh = window.innerHeight || 800;
+      geoLayers.forEach((layer) => {
+        const parent = layer.parentElement;
+        if (!parent) return;
+        const rect = parent.getBoundingClientRect();
+        const factor = Number(layer.dataset.geoParallax || 0);
+        const offset = (rect.top + rect.height / 2 - vh / 2) * factor;
+        const clamped = Math.max(-28, Math.min(28, offset));
+        layer.style.transform = `translate3d(0, ${clamped.toFixed(1)}px, 0)`;
+      });
+    };
+
+    const onScroll = () => {
+      if (!ticking) {
+        ticking = true;
+        requestAnimationFrame(updateParallax);
+      }
+    };
+
+    updateParallax();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', onScroll, { passive: true });
   }
 </script>
 
@@ -601,6 +673,38 @@ const hasCarousel = data.heroPhotos.length > 1;
 
     .hero-slide.is-active {
       transform: none;
+    }
+  }
+
+  /* Geometric background layers (below hero only) */
+  .geo-section {
+    position: relative;
+    overflow: hidden;
+  }
+
+  .geo-bg {
+    position: absolute;
+    inset: -32px 0;
+    z-index: 0;
+    pointer-events: none;
+    will-change: transform;
+  }
+
+  .geo-svg {
+    width: 100%;
+    height: 100%;
+    display: block;
+  }
+
+  .geo-content {
+    position: relative;
+    z-index: 1;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .geo-bg {
+      transform: none !important;
+      will-change: auto;
     }
   }
 
@@ -921,6 +1025,14 @@ const hasCarousel = data.heroPhotos.length > 1;
   }
 
   @media (max-width: 768px) {
+    .geo-bg {
+      opacity: 0.55;
+    }
+
+    .geo-desktop-only {
+      display: none;
+    }
+
     .metrics-grid {
       grid-template-columns: repeat(2, minmax(0, 1fr));
       gap: 14px;

@@ -1,5 +1,5 @@
 ---
-title: ""
+title: "教育材料包"
 subtitle: ""
 heroImage: "hero.jpg"
 slug: "education-kits"

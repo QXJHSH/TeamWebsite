@@ -1,5 +1,5 @@
 ---
-title: ""
+title: "教師研習"
 subtitle: ""
 heroImage: "hero.jpg"
 slug: "teacher-workshops"
