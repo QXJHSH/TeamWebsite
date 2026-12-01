@@ -401,6 +401,7 @@ export interface ImpactOverviewZhData {
   subtitle: string;
   bottomMotto: string;
   heroPhoto: ImpactPhotoSlot;
+  heroPhotos: ImpactPhotoSlot[];
   metricsSectionTitle: string;
   metrics: ImpactMetricZh[];
   stagesSectionEyebrow: string;
@@ -426,6 +427,20 @@ export function getImpactOverviewZhData(): ImpactOverviewZhData {
       image: name ? resolveImage(relFolder, name) : null,
     };
   };
+
+  // Scan all hero* images in 照片/ sorted naturally (e.g. hero-01.jpg, hero-02.jpg)
+  const photosDir = path.join(CONTENT_ROOT, relFolder, '照片');
+  const heroPhotos: ImpactPhotoSlot[] = fs.existsSync(photosDir)
+    ? fs
+        .readdirSync(photosDir)
+        .filter((file) => {
+          const ext = path.extname(file).toLowerCase();
+          return IMAGE_EXTENSIONS.has(ext) && /^hero/i.test(file);
+        })
+        .sort((a, b) => a.localeCompare(b, undefined, { numeric: true }))
+        .map((file) => resolveSlot(file))
+        .filter((slot) => slot.image !== null)
+    : [];
 
   const metrics: ImpactMetricZh[] = Array.isArray(d.metrics)
     ? d.metrics.map((m: any) => ({
@@ -468,7 +483,8 @@ export function getImpactOverviewZhData(): ImpactOverviewZhData {
     title: String(d.title ?? ''),
     subtitle: String(d.subtitle ?? ''),
     bottomMotto: String(d.bottomMotto ?? ''),
-    heroPhoto: resolveSlot(d.heroImage ?? 'team.jpg'),
+    heroPhoto: resolveSlot(d.heroImage ?? 'hero.jpg'),
+    heroPhotos,
     metricsSectionTitle: String(d.metricsSectionTitle ?? ''),
     metrics,
     stagesSectionEyebrow: String(d.stagesSectionEyebrow ?? ''),
