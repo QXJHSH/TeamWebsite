@@ -346,7 +346,7 @@ const suffixBi = toBilingual(statSuffix);
   }
 
   .subpage-hero-titles {
-    max-width: 50vw;
+    max-width: 900px;
     text-align: left;
   }
 
@@ -357,12 +357,14 @@ const suffixBi = toBilingual(statSuffix);
     font-style: italic;
     letter-spacing: -0.02em;
     line-height: 1.05;
+    white-space: nowrap;
     color: #ffffff;
     text-shadow: 0 2px 18px rgba(0, 0, 0, 0.7), 0 1px 3px rgba(0, 0, 0, 0.85);
     margin-bottom: 12px;
   }
 
   .subpage-hero-subtitle {
+    max-width: min(680px, 50vw);
     font-size: clamp(0.95rem, 1.35vw, 1.15rem);
     font-weight: 500;
     line-height: 1.55;
@@ -500,6 +502,11 @@ const suffixBi = toBilingual(statSuffix);
       height: var(--subpage-hero-tablet-height, 80vh);
       min-height: 560px;
     }
+
+    .subpage-hero-title {
+      white-space: normal;
+      font-size: clamp(2rem, 5vw, 3.6rem);
+    }
   }
 
   @media (max-width: 768px) {
@@ -528,6 +535,10 @@ const suffixBi = toBilingual(statSuffix);
     .subpage-hero-titles {
       max-width: 100%;
       align-self: flex-start;
+    }
+
+    .subpage-hero-subtitle {
+      max-width: 100%;
     }
 
     .subpage-hero-stat {

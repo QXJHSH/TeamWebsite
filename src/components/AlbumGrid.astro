@@ -18,7 +18,7 @@ interface Props {
   sectionId?: string;
   headingId?: string;
   eyebrow?: string;
-  title: string;
+  title?: string;
   emptyText: string;
   items: AlbumItem[];
 }
@@ -27,7 +27,7 @@ const {
   sectionId = 'gallery-program',
   headingId = 'gallery-heading',
   eyebrow = 'PHOTO GALLERY',
-  title,
+  title = '活動相簿',
   emptyText,
   items,
 } = Astro.props;

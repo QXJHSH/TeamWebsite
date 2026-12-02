@@ -41,7 +41,7 @@ const ctaId = `cta-${kind}`;
 <AlbumGrid
   sectionId={galleryId}
   headingId={`gallery-heading-${kind}`}
-  eyebrow="PHOTO GALLERY"
+  eyebrow={data.galleryTitle}
   title={data.gallerySubtitle.zh}
   emptyText={data.emptyGalleryText.zh}
   items={data.albums}
@@ -60,4 +60,6 @@ const ctaId = `cta-${kind}`;
   sectionId={ctaId}
   ctaText={data.ctaText.zh}
   ctaLink={data.ctaLink}
+  buttonText={data.ctaButtonText.zh || undefined}
+  subtitle={data.ctaSubtitle.zh || undefined}
 />

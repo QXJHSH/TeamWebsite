@@ -546,6 +546,8 @@ export interface ProgramPageData {
   gallerySubtitle: { zh: string; en: string };
   emptyGalleryText: { zh: string; en: string };
   ctaText: { zh: string; en: string };
+  ctaButtonText: { zh: string; en: string };
+  ctaSubtitle: { zh: string; en: string };
   ctaLink: string;
   albums: ProgramAlbumEntry[];
 }
@@ -773,6 +775,8 @@ export function getProgramPageData(kind: ProgramKind): ProgramPageData {
     gallerySubtitle: readBiText(d.gallerySubtitle, '活動相簿'),
     emptyGalleryText: readBiText(d.emptyGalleryText, '目前尚無活動紀錄。'),
     ctaText: readBiText(d.ctaText),
+    ctaButtonText: readBiText(d.ctaButtonText),
+    ctaSubtitle: readBiText(d.ctaSubtitle),
     ctaLink: String(d.ctaLink ?? '/contact-us'),
     albums,
   };

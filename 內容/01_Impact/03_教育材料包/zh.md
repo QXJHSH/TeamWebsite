@@ -20,9 +20,9 @@ sessionsLabel:
 introTitle:
   zh: "關於教育材料包"
   en: ""
-galleryTitle: "Photo Gallery"
+galleryTitle: "KIT FOOTPRINTS"
 gallerySubtitle:
-  zh: "活動相簿"
+  zh: "材料包足跡"
   en: ""
 emptyGalleryText:
   zh: "目前尚無申請紀錄，新增申請資料夾後將自動顯示於此。"
@@ -30,6 +30,12 @@ emptyGalleryText:
 cardDescription: "由學生團隊設計、低門檻、可重複使用的 STEM 教具材料包。"
 ctaText:
   zh: "申請教育材料包"
+  en: ""
+ctaButtonText:
+  zh: "申請材料包"
+  en: ""
+ctaSubtitle:
+  zh: "歡迎老師與學校申請，我們會與您聯繫寄送事宜。"
   en: ""
 ctaLink: "/contact-us"
 aboutCards:
