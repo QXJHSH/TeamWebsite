@@ -581,7 +581,8 @@ export function getStudentCampsZhData(): StudentCampsZhData {
 
       const rawDate = String(ad.date ?? '').trim();
       const school = String(ad.school ?? '').trim();
-      const title = String(ad.title ?? '').trim();
+      const name = String(ad.name ?? '').trim();
+      const title = school && name ? `${school}｜${name}` : String(ad.title ?? (name || school)).trim();
       const descriptionHtml = actDoc.content ? String(marked.parse(actDoc.content)) : '';
 
       const actPhotosDir = path.join(actFull, '照片');
