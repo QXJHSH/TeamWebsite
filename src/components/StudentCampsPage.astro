@@ -111,8 +111,16 @@ const serializedActivities = await Promise.all(
               </div>
 
               <div class="activity-card-body">
-                <span class="activity-date">{act.displayDate}</span>
-                <span class="activity-title">{act.title}</span>
+                <div class="activity-meta-line">
+                  <span class="activity-date">{act.displayDate}</span>
+                  {act.school && (
+                    <>
+                      <span class="activity-meta-sep" aria-hidden="true">·</span>
+                      <span class="activity-school">{act.school}</span>
+                    </>
+                  )}
+                </div>
+                <span class="activity-title">{act.name || act.title}</span>
               </div>
             </button>
           );
@@ -723,14 +731,36 @@ const serializedActivities = await Promise.all(
     gap: 4px;
   }
 
+  .activity-meta-line {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 0.75rem;
+    line-height: 1.2;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
   .activity-date {
     font-family: var(--font-display);
-    font-size: 0.75rem;
     font-weight: 700;
     font-variant-numeric: tabular-nums;
-    color: var(--color-accent);
+    color: #F29944;
     letter-spacing: 0.04em;
-    line-height: 1.2;
+    flex-shrink: 0;
+  }
+
+  .activity-meta-sep {
+    color: rgba(255, 255, 255, 0.45);
+    flex-shrink: 0;
+  }
+
+  .activity-school {
+    color: rgba(255, 255, 255, 0.7);
+    font-weight: 500;
+    overflow: hidden;
+    text-overflow: ellipsis;
   }
 
   .activity-title {
@@ -1131,6 +1161,17 @@ const serializedActivities = await Promise.all(
     .activities-grid {
       grid-template-columns: repeat(2, minmax(0, 1fr));
       gap: 12px;
+      align-items: stretch;
+    }
+
+    .activity-thumb-wrap {
+      display: none;
+    }
+
+    .activity-btn-card {
+      padding: 10px 12px;
+      min-height: 72px;
+      height: 100%;
     }
 
     .geo-bg {

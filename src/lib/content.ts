@@ -504,6 +504,7 @@ export interface StudentCampActivity {
   date: string;
   displayDate: string;
   school: string;
+  name: string;
   title: string;
   descriptionHtml: string;
   photos: ImpactPhotoSlot[];
@@ -600,6 +601,7 @@ export function getStudentCampsZhData(): StudentCampsZhData {
         date: rawDate,
         displayDate: formatDotDate(rawDate),
         school,
+        name,
         title,
         descriptionHtml,
         photos,

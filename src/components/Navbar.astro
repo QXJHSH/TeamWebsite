@@ -227,26 +227,29 @@ const navLogo = brandAssets.logoColor ?? brandAssets.markCircle;
 
   // Language toggle (EN / 中)
   const langBtn = document.getElementById('lang-toggle');
-  function applyLang(lang: string) {
+  function applyLang(lang: string, persist = false) {
     document.documentElement.setAttribute('data-lang', lang);
     document.documentElement.setAttribute('lang', lang === 'zh' ? 'zh-Hant' : 'en');
-    try {
-      localStorage.setItem('pt10114-lang', lang);
-    } catch {}
+    if (persist) {
+      try {
+        localStorage.setItem('pt10114-lang', lang);
+      } catch {}
+    }
   }
 
   const savedLang = (() => {
     try {
-      return localStorage.getItem('pt10114-lang') || 'en';
+      const stored = localStorage.getItem('pt10114-lang');
+      return stored === 'en' || stored === 'zh' ? stored : 'zh';
     } catch {
-      return 'en';
+      return 'zh';
     }
   })();
-  applyLang(savedLang);
+  applyLang(savedLang, false);
 
   langBtn?.addEventListener('click', () => {
-    const current = document.documentElement.getAttribute('data-lang') || 'en';
-    applyLang(current === 'en' ? 'zh' : 'en');
+    const current = document.documentElement.getAttribute('data-lang') || 'zh';
+    applyLang(current === 'en' ? 'zh' : 'en', true);
   });
 
   // Transparent-to-solid navbar on scroll past full-bleed hero
