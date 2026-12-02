@@ -149,13 +149,44 @@ const serializedActivities = await Promise.all(
       </div>
       <h2 id="intro-heading" class="section-title athletic-heading">{data.introTitle}</h2>
     </div>
-    <div class="prose" set:html={data.introHtml} />
+    {data.aboutCards.length > 0 ? (
+      <div class="about-cards-grid">
+        {data.aboutCards.map((card, idx) => {
+          const num = String(idx + 1).padStart(2, '0');
+          const titleZh = card.title.zh;
+          const titleEn = card.title.en || card.title.zh;
+          const bodyZh = card.body.zh;
+          const bodyEn = card.body.en || card.body.zh;
+          const isJoinCard = card.title.zh === '歡迎一起加入' || idx === data.aboutCards.length - 1;
+          return (
+            <article class="glass-card about-card">
+              <span class="about-card-num" aria-hidden="true">{num}</span>
+              <h3 class="about-card-title">
+                <span class="i18n-zh">{titleZh}</span>
+                <span class="i18n-en">{titleEn}</span>
+              </h3>
+              <p class="about-card-body">
+                <span class="i18n-zh">{bodyZh}</span>
+                <span class="i18n-en">{bodyEn}</span>
+              </p>
+              {isJoinCard && (
+                <div class="about-card-footer">
+                  <a href="#cta-camps" class="btn btn-primary about-card-cta">洽詢合作</a>
+                </div>
+              )}
+            </article>
+          );
+        })}
+      </div>
+    ) : (
+      <div class="prose" set:html={data.introHtml} />
+    )}
   </div>
 </section>
 
 <!-- 4. CTA -->
 {data.ctaText && (
-  <section class="section cta-section">
+  <section id="cta-camps" class="section cta-section">
     <div class="container">
       <div class="glass-card cta-box">
         <div>
@@ -771,6 +802,56 @@ const serializedActivities = await Promise.all(
     text-overflow: ellipsis;
   }
 
+  /* 3. About Section 2x2 Glass Cards */
+  .about-cards-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px;
+  }
+
+  .about-card {
+    padding: 28px 30px;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .about-card-num {
+    font-family: var(--font-display);
+    font-size: 0.9rem;
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: 0.08em;
+    color: var(--color-accent);
+    margin-bottom: 10px;
+  }
+
+  .about-card-title {
+    font-family: var(--font-display);
+    font-size: 1.15rem;
+    font-weight: 700;
+    color: #ffffff;
+    line-height: 1.4;
+    margin-bottom: 10px;
+  }
+
+  .about-card-body {
+    font-size: 1rem;
+    line-height: 1.8;
+    color: rgba(255, 255, 255, 0.8);
+    margin: 0;
+  }
+
+  .about-card-footer {
+    margin-top: auto;
+    padding-top: 20px;
+  }
+
+  .about-card-cta {
+    padding: 10px 22px;
+    font-size: 0.95rem;
+  }
+
   .cta-box {
     padding: 36px 40px;
     display: flex;
@@ -1102,6 +1183,10 @@ const serializedActivities = await Promise.all(
     .activities-grid {
       grid-template-columns: repeat(2, minmax(0, 1fr));
     }
+
+    .about-cards-grid {
+      grid-template-columns: 1fr;
+    }
   }
 
   @media (max-width: 768px) {
@@ -1121,6 +1206,10 @@ const serializedActivities = await Promise.all(
   @media (max-width: 640px) {
     .activities-grid {
       grid-template-columns: 1fr;
+    }
+
+    .about-card {
+      padding: 22px 20px;
     }
 
     .cta-box {

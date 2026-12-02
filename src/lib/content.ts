@@ -510,6 +510,11 @@ export interface StudentCampActivity {
   placeholderLabel: string;
 }
 
+export interface AboutCardItem {
+  title: { zh: string; en: string };
+  body: { zh: string; en: string };
+}
+
 export interface StudentCampsZhData {
   title: string;
   heroTitle: string;
@@ -522,6 +527,7 @@ export interface StudentCampsZhData {
   sessionsLabel: string;
   introTitle: string;
   introHtml: string;
+  aboutCards: AboutCardItem[];
   galleryTitle: string;
   gallerySubtitle: string;
   emptyGalleryText: string;
@@ -604,6 +610,18 @@ export function getStudentCampsZhData(): StudentCampsZhData {
     activities.sort((a, b) => b.folderName.localeCompare(a.folderName, undefined, { numeric: true }));
   }
 
+  const rawAboutCards = Array.isArray(d.aboutCards) ? d.aboutCards : [];
+  const aboutCards: AboutCardItem[] = rawAboutCards.map((item: any) => ({
+    title: {
+      zh: String(item?.title?.zh ?? '').trim(),
+      en: String(item?.title?.en ?? '').trim(),
+    },
+    body: {
+      zh: String(item?.body?.zh ?? '').trim(),
+      en: String(item?.body?.en ?? '').trim(),
+    },
+  }));
+
   return {
     title: String(d.title ?? '學生營隊'),
     heroTitle: String(d.heroTitle ?? 'Student Camps'),
@@ -616,6 +634,7 @@ export function getStudentCampsZhData(): StudentCampsZhData {
     sessionsLabel: String(d.sessions_label ?? d.sessionsLabel ?? '學生營隊已辦理'),
     introTitle: String(d.introTitle ?? '關於學生營隊'),
     introHtml: zhDoc.content ? String(marked.parse(zhDoc.content)) : '',
+    aboutCards,
     galleryTitle: String(d.galleryTitle ?? 'Photo Gallery'),
     gallerySubtitle: String(d.gallerySubtitle ?? '活動相簿'),
     emptyGalleryText: String(d.emptyGalleryText ?? '目前尚無活動紀錄。'),
