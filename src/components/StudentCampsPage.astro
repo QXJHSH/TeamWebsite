@@ -75,18 +75,19 @@ const serializedActivities = await Promise.all(
     {data.activities.length === 0 ? (
       <div class="glass-card empty-box">{data.emptyGalleryText}</div>
     ) : (
-      <div class="activities-grid">
-        {data.activities.map((act, idx) => {
-          const coverPhoto = act.photos[0];
-          const photoCount = act.photos.length;
-          return (
-            <button
-              type="button"
-              class="activity-btn-card"
-              data-activity-index={idx}
-              title={act.title}
-              aria-label={`開啟 ${act.displayDate} ${act.title} 相簿（共 ${photoCount} 張照片）`}
-            >
+      <>
+        <div id="activities-grid" class="activities-grid">
+          {data.activities.map((act, idx) => {
+            const coverPhoto = act.photos[0];
+            const photoCount = act.photos.length;
+            return (
+              <button
+                type="button"
+                class:list={['activity-btn-card', { 'is-mobile-extra': idx >= 6 }]}
+                data-activity-index={idx}
+                title={act.title}
+                aria-label={`開啟 ${act.displayDate} ${act.title} 相簿（共 ${photoCount} 張照片）`}
+              >
               <div class="activity-thumb-wrap">
                 {coverPhoto?.image ? (
                   <Image
@@ -123,9 +124,24 @@ const serializedActivities = await Promise.all(
                 <span class="activity-title">{act.name || act.title}</span>
               </div>
             </button>
-          );
-        })}
-      </div>
+            );
+          })}
+        </div>
+        {data.activities.length > 6 && (
+          <div class="gallery-more-wrap">
+            <button
+              type="button"
+              id="gallery-more-btn"
+              class="btn btn-outline gallery-more-btn"
+              aria-expanded="false"
+              aria-controls="activities-grid"
+              data-remaining={data.activities.length - 6}
+            >
+              看更多活動（還有 {data.activities.length - 6} 場）
+            </button>
+          </div>
+        )}
+      </>
     )}
   </div>
 </section>
@@ -245,7 +261,7 @@ const serializedActivities = await Promise.all(
     </div>
 
     <!-- Thumbnail Strip below photo area -->
-    <div class="lb-thumbs-bar">
+    <div class="lb-thumbs-bar" id="lb-thumbs-bar">
       <div class="lb-thumbs" id="lb-thumbs" role="list"></div>
     </div>
 
@@ -323,6 +339,7 @@ const serializedActivities = await Promise.all(
   const nextBtn = document.getElementById('lb-next-btn') as HTMLButtonElement | null;
   const mainFrame = document.getElementById('lb-main-frame') as HTMLElement | null;
   const counterEl = document.getElementById('lb-counter') as HTMLElement | null;
+  const thumbsBarEl = document.getElementById('lb-thumbs-bar') as HTMLElement | null;
   const thumbsEl = document.getElementById('lb-thumbs') as HTMLElement | null;
   const dateEl = document.getElementById('lb-date') as HTMLElement | null;
   const schoolEl = document.getElementById('lb-school') as HTMLElement | null;
@@ -365,12 +382,16 @@ const serializedActivities = await Promise.all(
     if (total === 0) {
       mainFrame.innerHTML = `<div class="lb-empty-placeholder"><span>照片整理中</span></div>`;
       counterEl.textContent = '0 / 0';
+      counterEl.style.display = 'none';
       thumbsEl.innerHTML = '';
+      if (thumbsBarEl) thumbsBarEl.style.display = 'none';
       if (prevBtn) prevBtn.style.display = 'none';
       if (nextBtn) nextBtn.style.display = 'none';
       return;
     }
 
+    counterEl.style.display = '';
+    if (thumbsBarEl) thumbsBarEl.style.display = '';
     if (prevBtn) prevBtn.style.display = total > 1 ? 'inline-flex' : 'none';
     if (nextBtn) nextBtn.style.display = total > 1 ? 'inline-flex' : 'none';
 
@@ -577,6 +598,17 @@ const serializedActivities = await Promise.all(
     },
     { passive: true }
   );
+
+  // Mobile "View more activities" toggle
+  const activitiesGridEl = document.getElementById('activities-grid');
+  const galleryMoreBtn = document.getElementById('gallery-more-btn') as HTMLButtonElement | null;
+  galleryMoreBtn?.addEventListener('click', () => {
+    if (!activitiesGridEl) return;
+    const expanded = activitiesGridEl.classList.toggle('is-expanded');
+    galleryMoreBtn.setAttribute('aria-expanded', String(expanded));
+    const remaining = galleryMoreBtn.dataset.remaining || '';
+    galleryMoreBtn.textContent = expanded ? '收合' : `看更多活動（還有 ${remaining} 場）`;
+  });
 </script>
 
 <style>
@@ -1150,6 +1182,10 @@ const serializedActivities = await Promise.all(
     }
   }
 
+  .gallery-more-wrap {
+    display: none;
+  }
+
   /* Responsive */
   @media (max-width: 1024px) {
     .activities-grid {
@@ -1159,19 +1195,34 @@ const serializedActivities = await Promise.all(
 
   @media (max-width: 768px) {
     .activities-grid {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 12px;
-      align-items: stretch;
-    }
-
-    .activity-thumb-wrap {
-      display: none;
+      grid-template-columns: 1fr;
+      gap: 10px;
     }
 
     .activity-btn-card {
-      padding: 10px 12px;
+      padding: 10px 14px;
       min-height: 72px;
-      height: 100%;
+      height: auto;
+    }
+
+    .activity-btn-card.is-mobile-extra {
+      display: none;
+    }
+
+    .activities-grid.is-expanded .activity-btn-card.is-mobile-extra {
+      display: flex;
+    }
+
+    .gallery-more-wrap {
+      display: flex;
+      justify-content: center;
+      margin-top: 14px;
+    }
+
+    .gallery-more-btn {
+      width: 100%;
+      padding: 10px 16px;
+      font-size: 0.9rem;
     }
 
     .geo-bg {
