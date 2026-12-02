@@ -2,6 +2,7 @@
 import { Image, getImage } from 'astro:assets';
 import { getStudentCampsZhData } from '../lib/content';
 import SubpageHero from './SubpageHero.astro';
+import SectionHeader from './SectionHeader.astro';
 
 const data = getStudentCampsZhData();
 const heroSlides = data.heroPhotos.length > 0 ? data.heroPhotos : [data.heroPhoto];
@@ -69,13 +70,7 @@ const serializedActivities = await Promise.all(
   </div>
 
   <div class="container geo-content">
-    <div class="section-header">
-      <div class="eyebrow-wrap">
-        <span class="skew-bar" aria-hidden="true"></span>
-        <span class="section-eyebrow">PHOTO GALLERY</span>
-      </div>
-      <h2 id="gallery-heading" class="section-title athletic-heading">{data.gallerySubtitle}</h2>
-    </div>
+    <SectionHeader eyebrow="PHOTO GALLERY" title={data.gallerySubtitle} headingId="gallery-heading" />
 
     {data.activities.length === 0 ? (
       <div class="glass-card empty-box">{data.emptyGalleryText}</div>
@@ -142,13 +137,7 @@ const serializedActivities = await Promise.all(
     </svg>
   </div>
   <div class="container geo-content">
-    <div class="section-header">
-      <div class="eyebrow-wrap">
-        <span class="skew-bar" aria-hidden="true"></span>
-        <span class="section-eyebrow">STUDENT CAMPS</span>
-      </div>
-      <h2 id="intro-heading" class="section-title athletic-heading">{data.introTitle}</h2>
-    </div>
+    <SectionHeader eyebrow="STUDENT CAMPS" title={data.introTitle} headingId="intro-heading" />
     {data.aboutCards.length > 0 ? (
       <div class="about-cards-grid">
         {data.aboutCards.map((card, idx) => {
@@ -587,37 +576,6 @@ const serializedActivities = await Promise.all(
 </script>
 
 <style>
-  /* Shared Helpers */
-  .skew-bar {
-    display: inline-block;
-    width: 18px;
-    height: 10px;
-    background-color: var(--color-accent);
-    transform: skewX(-16deg);
-    flex-shrink: 0;
-  }
-
-  .eyebrow-wrap {
-    display: inline-flex;
-    align-items: center;
-    gap: 10px;
-    margin-bottom: 10px;
-  }
-
-  .section-eyebrow {
-    font-family: var(--font-display);
-    font-size: 0.82rem;
-    font-weight: 700;
-    letter-spacing: 0.14em;
-    color: var(--color-accent);
-    text-transform: uppercase;
-  }
-
-  .athletic-heading {
-    font-style: italic;
-    font-weight: 800;
-  }
-
   /* Geometric background layers */
   .geo-section {
     position: relative;
@@ -669,21 +627,8 @@ const serializedActivities = await Promise.all(
 
   /* 2. Photo Gallery Compact 4-Column Activity Buttons */
   .gallery-section {
-    padding-top: 20px;
-  }
-
-  .gallery-section .section-header {
-    margin-bottom: 12px;
-  }
-
-  .gallery-section .eyebrow-wrap {
-    margin-bottom: 4px;
-  }
-
-  .gallery-section .section-title {
-    font-size: clamp(1.5rem, 2.2vw, 2rem);
-    line-height: 1.1;
-    margin-bottom: 0;
+    padding-top: 28px;
+    padding-bottom: 48px;
   }
 
   .activities-grid {
@@ -1190,10 +1135,6 @@ const serializedActivities = await Promise.all(
   }
 
   @media (max-width: 768px) {
-    .gallery-section {
-      padding-top: 24px;
-    }
-
     .geo-bg {
       opacity: 0.55;
     }

@@ -2,6 +2,7 @@
 import { getImpactOverviewZhData, type TopicData } from '../lib/content';
 import OverviewPhoto from './OverviewPhoto.astro';
 import StageIcon from './StageIcon.astro';
+import SectionHeader from './SectionHeader.astro';
 
 interface Props {
   topic: TopicData;
@@ -116,16 +117,12 @@ const hasCarousel = data.heroPhotos.length > 1;
     </svg>
   </div>
   <div class="container geo-content">
-    <div class="section-header">
-      <div class="section-eyebrow-wrap">
-        <span class="skew-bar" aria-hidden="true"></span>
-        <span class="section-eyebrow">{data.stagesSectionEyebrow}</span>
-      </div>
-      <h2 id="stages-heading" class="section-title athletic-heading">
-        {data.stagesSectionTitle}
-      </h2>
-      <p class="section-subtitle">{data.stagesSectionSubtitle}</p>
-    </div>
+    <SectionHeader
+      eyebrow={data.stagesSectionEyebrow}
+      title={data.stagesSectionTitle}
+      subtitle={data.stagesSectionSubtitle}
+      headingId="stages-heading"
+    />
 
     <ol class="stages-track">
       {data.stages.map((stage, idx) => (
@@ -211,16 +208,12 @@ const hasCarousel = data.heroPhotos.length > 1;
     </svg>
   </div>
   <div class="container geo-content">
-    <div class="section-header">
-      <div class="section-eyebrow-wrap">
-        <span class="skew-bar" aria-hidden="true"></span>
-        <span class="section-eyebrow">{data.programsSectionEyebrow}</span>
-      </div>
-      <h2 id="programs-heading" class="section-title athletic-heading">
-        {data.programsSectionTitle}
-      </h2>
-      <p class="section-subtitle">{data.programsSectionSubtitle}</p>
-    </div>
+    <SectionHeader
+      eyebrow={data.programsSectionEyebrow}
+      title={data.programsSectionTitle}
+      subtitle={data.programsSectionSubtitle}
+      headingId="programs-heading"
+    />
 
     <div class="programs-grid">
       {data.programs.map((prog, idx) => (
@@ -418,7 +411,6 @@ const hasCarousel = data.heroPhotos.length > 1;
     flex-shrink: 0;
   }
 
-  .section-eyebrow-wrap,
   .impact-hero-eyebrow-wrap {
     display: inline-flex;
     align-items: center;
@@ -426,7 +418,6 @@ const hasCarousel = data.heroPhotos.length > 1;
     margin-bottom: 10px;
   }
 
-  .section-eyebrow,
   .impact-hero-eyebrow {
     font-family: var(--font-display);
     font-size: 0.82rem;
