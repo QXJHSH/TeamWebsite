@@ -70,10 +70,11 @@ const serializedActivities = await Promise.all(
 
   <div class="container geo-content">
     <div class="section-header">
-      <h2 id="gallery-heading" class="section-title athletic-heading gallery-heading">
+      <div class="eyebrow-wrap">
         <span class="skew-bar" aria-hidden="true"></span>
-        <span>Photo Gallery</span>
-      </h2>
+        <span class="section-eyebrow">PHOTO GALLERY</span>
+      </div>
+      <h2 id="gallery-heading" class="section-title athletic-heading">{data.gallerySubtitle}</h2>
     </div>
 
     {data.activities.length === 0 ? (
@@ -635,10 +636,12 @@ const serializedActivities = await Promise.all(
   }
 
   /* 2. Photo Gallery Compact 4-Column Activity Buttons */
-  .gallery-heading {
-    display: inline-flex;
-    align-items: center;
-    gap: 12px;
+  .gallery-section {
+    padding-top: 32px;
+  }
+
+  .gallery-section .section-header {
+    margin-bottom: 16px;
   }
 
   .activities-grid {
@@ -1092,6 +1095,10 @@ const serializedActivities = await Promise.all(
   }
 
   @media (max-width: 768px) {
+    .gallery-section {
+      padding-top: 24px;
+    }
+
     .geo-bg {
       opacity: 0.55;
     }
