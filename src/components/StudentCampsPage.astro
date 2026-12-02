@@ -43,7 +43,8 @@ const serializedActivities = await Promise.all(
   heroTitle={data.heroTitle}
   subtitle={data.subtitle}
   heroNote={data.heroNote}
-  heroHeight="84vh"
+  heroHeight="1050px"
+  tabletHeroHeight="80vh"
   mobileHeroHeight="72vh"
   statValue={data.sessions}
   statSuffix={data.sessionsSuffix}
@@ -69,12 +70,10 @@ const serializedActivities = await Promise.all(
 
   <div class="container geo-content">
     <div class="section-header">
-      <div class="eyebrow-wrap">
+      <h2 id="gallery-heading" class="section-title athletic-heading gallery-heading">
         <span class="skew-bar" aria-hidden="true"></span>
-        <span class="section-eyebrow">ARCHIVE</span>
-      </div>
-      <h2 id="gallery-heading" class="section-title athletic-heading">{data.galleryTitle}</h2>
-      <p class="section-subtitle">{data.gallerySubtitle}</p>
+        <span>Photo Gallery</span>
+      </h2>
     </div>
 
     {data.activities.length === 0 ? (
@@ -96,40 +95,27 @@ const serializedActivities = await Promise.all(
                   <Image
                     src={coverPhoto.image}
                     alt={`${act.title} 封面照片`}
-                    widths={[480, 800]}
-                    sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
+                    width={112}
+                    height={112}
                     format="webp"
                     loading="lazy"
                     class="activity-thumb-img"
                   />
                 ) : (
-                  <div class="activity-thumb-placeholder" aria-hidden="true">
-                    <span>{act.placeholderLabel}</span>
+                  <div class="activity-thumb-geo" aria-hidden="true">
+                    <svg viewBox="0 0 56 56" width="56" height="56" fill="none">
+                      <rect width="56" height="56" fill="#1A1A1E" />
+                      <polygon points="34,0 56,0 44,56 22,56" fill="rgba(242,153,68,0.14)" />
+                      <line x1="8" y1="48" x2="30" y2="8" stroke="rgba(242,153,68,0.5)" stroke-width="2" />
+                      <line x1="20" y1="48" x2="42" y2="8" stroke="rgba(255,255,255,0.18)" stroke-width="1.5" />
+                    </svg>
                   </div>
                 )}
-
-                <span class="photo-count-badge" aria-hidden="true">
-                  <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                    <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z" />
-                    <circle cx="12" cy="13" r="4" />
-                  </svg>
-                  <span>{photoCount} 張</span>
-                </span>
               </div>
 
               <div class="activity-card-body">
-                <div class="activity-card-meta">
-                  <span class="activity-date">{act.displayDate}</span>
-                </div>
-                <div class="activity-card-bottom">
-                  <span class="activity-title">{act.title}</span>
-                  <span class="activity-arrow" aria-hidden="true">
-                    <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                      <line x1="7" y1="17" x2="17" y2="7" />
-                      <polyline points="7 7 17 7 17 17" />
-                    </svg>
-                  </span>
-                </div>
+                <span class="activity-date">{act.displayDate}</span>
+                <span class="activity-title">{act.title}</span>
               </div>
             </button>
           );
@@ -351,7 +337,7 @@ const serializedActivities = await Promise.all(
 
     const total = act.photos.length;
     if (total === 0) {
-      mainFrame.innerHTML = `<div class="lb-empty-placeholder"><span>${act.placeholderLabel}</span></div>`;
+      mainFrame.innerHTML = `<div class="lb-empty-placeholder"><span>照片整理中</span></div>`;
       counterEl.textContent = '0 / 0';
       thumbsEl.innerHTML = '';
       if (prevBtn) prevBtn.style.display = 'none';
@@ -648,23 +634,34 @@ const serializedActivities = await Promise.all(
     color: var(--color-text-muted);
   }
 
-  /* 3. Photo Gallery Activity Button Cards */
+  /* 2. Photo Gallery Compact 4-Column Activity Buttons */
+  .gallery-heading {
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+  }
+
   .activities-grid {
     display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 24px;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 16px;
   }
 
   .activity-btn-card {
     position: relative;
     display: flex;
-    flex-direction: column;
+    flex-direction: row;
+    align-items: center;
+    gap: 14px;
     text-align: left;
     width: 100%;
-    border-radius: 16px;
+    min-height: 90px;
+    padding: 14px 18px;
+    border-radius: 14px;
     overflow: hidden;
     background-color: rgba(42, 42, 42, 0.9);
     border: 1px solid rgba(242, 153, 68, 0.22);
+    border-left: 3px solid var(--color-accent);
     box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
     cursor: pointer;
     transition: transform 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease;
@@ -678,10 +675,26 @@ const serializedActivities = await Promise.all(
     }
   }
 
+  .activity-btn-card::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(circle at 0% 0%, rgba(242, 153, 68, 0.28), transparent 60%);
+    opacity: 0.55;
+    transition: opacity 0.3s ease;
+    pointer-events: none;
+    z-index: 0;
+  }
+
   .activity-btn-card:hover,
   .activity-btn-card:focus-visible {
     transform: translateY(-4px);
     border-color: rgba(242, 153, 68, 0.55);
+  }
+
+  .activity-btn-card:hover::after,
+  .activity-btn-card:focus-visible::after {
+    opacity: 1;
   }
 
   .activity-btn-card:focus-visible {
@@ -691,101 +704,58 @@ const serializedActivities = await Promise.all(
 
   .activity-thumb-wrap {
     position: relative;
-    width: 100%;
-    aspect-ratio: 16 / 9;
+    z-index: 1;
+    width: 56px;
+    height: 56px;
+    border-radius: 10px;
     overflow: hidden;
-    background-color: #1f1f23;
+    flex-shrink: 0;
+    background-color: #1a1a1e;
   }
 
-  .activity-thumb-img {
+  .activity-thumb-img,
+  .activity-thumb-geo {
     width: 100%;
     height: 100%;
     object-fit: cover;
-    transition: transform 0.35s ease;
+    display: block;
+    transition: transform 0.3s ease;
   }
 
   .activity-btn-card:hover .activity-thumb-img,
   .activity-btn-card:focus-visible .activity-thumb-img {
-    transform: scale(1.05);
-  }
-
-  .activity-thumb-placeholder {
-    width: 100%;
-    height: 100%;
-    background: linear-gradient(155deg, #17171a 0%, #242429 100%);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    padding: 16px;
-    text-align: center;
-  }
-
-  .activity-thumb-placeholder span {
-    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-    font-size: 0.78rem;
-    color: var(--color-text-muted);
-    word-break: break-all;
-  }
-
-  .photo-count-badge {
-    position: absolute;
-    right: 12px;
-    bottom: 12px;
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    padding: 5px 10px;
-    border-radius: 999px;
-    background-color: rgba(10, 10, 10, 0.78);
-    border: 1px solid rgba(255, 255, 255, 0.16);
-    font-size: 0.78rem;
-    font-weight: 600;
-    color: #FFFFFF;
+    transform: scale(1.06);
   }
 
   .activity-card-body {
     position: relative;
-    padding: 18px 20px 20px;
-    border-left: 3px solid var(--color-accent);
+    z-index: 1;
+    min-width: 0;
+    flex: 1;
     display: flex;
     flex-direction: column;
-    gap: 8px;
-    flex: 1;
-    background: radial-gradient(circle at 0% 0%, rgba(242, 153, 68, 0.14), transparent 60%);
+    gap: 4px;
   }
 
   .activity-date {
     font-family: var(--font-display);
-    font-size: 0.88rem;
+    font-size: 0.78rem;
     font-weight: 700;
     font-variant-numeric: tabular-nums;
     color: var(--color-accent);
     letter-spacing: 0.04em;
-  }
-
-  .activity-card-bottom {
-    display: flex;
-    align-items: flex-end;
-    justify-content: space-between;
-    gap: 12px;
+    line-height: 1.2;
   }
 
   .activity-title {
-    font-size: 1.12rem;
+    font-size: 0.96rem;
     font-weight: 700;
     color: var(--color-text);
     line-height: 1.35;
-  }
-
-  .activity-arrow {
-    color: var(--color-accent);
-    flex-shrink: 0;
-    transition: transform 0.25s ease;
-  }
-
-  .activity-btn-card:hover .activity-arrow,
-  .activity-btn-card:focus-visible .activity-arrow {
-    transform: translateX(4px);
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
   }
 
   .cta-box {
@@ -1128,10 +1098,6 @@ const serializedActivities = await Promise.all(
 
     .geo-desktop-only {
       display: none;
-    }
-
-    .lightbox-dialog {
-      padding: 16px;
     }
   }
 
