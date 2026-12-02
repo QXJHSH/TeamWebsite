@@ -521,6 +521,7 @@ export interface ProgramAlbumEntry {
   metaPrimary: string;
   metaSecondary?: string;
   name: string;
+  cover?: string;
   modalTitle: string;
   modalDate: string;
   modalMeta?: string;
@@ -695,6 +696,7 @@ export function getProgramPageData(kind: ProgramKind): ProgramPageData {
       const itemDoc = readMarkdownFile(path.join(itemFull, 'zh.md')) ?? { data: {}, content: '' };
       const id = itemDoc.data;
       const descriptionHtml = itemDoc.content ? String(marked.parse(itemDoc.content)) : '';
+      const cover = String(id.cover ?? '').trim();
       const photos = readFolderPhotos(itemRel);
 
       if (kind === 'education-kits') {
@@ -704,6 +706,7 @@ export function getProgramPageData(kind: ProgramKind): ProgramPageData {
           folderName,
           metaPrimary: year,
           name: school,
+          cover: cover || undefined,
           modalTitle: year && school ? `${year}｜${school}` : school || year,
           modalDate: year,
           descriptionHtml,
@@ -719,6 +722,7 @@ export function getProgramPageData(kind: ProgramKind): ProgramPageData {
           folderName,
           metaPrimary: displayDate,
           name,
+          cover: cover || undefined,
           modalTitle: name,
           modalDate: displayDate,
           descriptionHtml,
@@ -737,6 +741,7 @@ export function getProgramPageData(kind: ProgramKind): ProgramPageData {
           metaPrimary: displayDate,
           metaSecondary: school,
           name: name || title,
+          cover: cover || undefined,
           modalTitle: title,
           modalDate: displayDate,
           modalMeta: school,

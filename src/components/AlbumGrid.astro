@@ -7,6 +7,7 @@ export interface AlbumItem {
   metaPrimary: string;
   metaSecondary?: string;
   name: string;
+  cover?: string;
   modalTitle: string;
   modalDate: string;
   modalMeta?: string;
@@ -81,7 +82,10 @@ const serializedItems = await Promise.all(
     ) : (
       <div class="activities-grid">
         {items.map((item, idx) => {
-          const coverPhoto = item.photos[0];
+          const coverPhoto =
+            (item.cover
+              ? item.photos.find((p) => p.filename.toLowerCase() === item.cover!.toLowerCase())
+              : undefined) ?? item.photos[0];
           const photoCount = item.photos.length;
           return (
             <button
