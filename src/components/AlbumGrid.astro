@@ -148,7 +148,19 @@ const serializedItems = await Promise.all(
   aria-modal="true"
   aria-labelledby="lb-title"
 >
-  <div class="lightbox-dialog" role="document">
+  <div class="lightbox-shell" id="lb-shell">
+    <button
+      type="button"
+      id="lb-album-prev"
+      class="lb-album-btn lb-album-prev"
+      aria-label="前一個相簿"
+    >
+      <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <polyline points="15 18 9 12 15 6" />
+      </svg>
+    </button>
+
+    <div class="lightbox-dialog" role="document">
     <div class="lb-photo-stage" id="lb-swipe-area">
       <button
         type="button"
@@ -200,7 +212,41 @@ const serializedItems = await Promise.all(
       </div>
       <h2 class="lb-title" id="lb-title"></h2>
       <div class="lb-desc prose" id="lb-desc"></div>
+      <div class="lb-mobile-album-nav" id="lb-mobile-album-nav">
+        <button
+          type="button"
+          id="lb-mobile-album-prev"
+          class="lb-mobile-album-btn"
+          aria-label="前一個相簿"
+        >
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polyline points="15 18 9 12 15 6" />
+          </svg>
+        </button>
+        <button
+          type="button"
+          id="lb-mobile-album-next"
+          class="lb-mobile-album-btn"
+          aria-label="後一個相簿"
+        >
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polyline points="9 18 15 12 9 6" />
+          </svg>
+        </button>
+      </div>
     </div>
+  </div>
+
+    <button
+      type="button"
+      id="lb-album-next"
+      class="lb-album-btn lb-album-next"
+      aria-label="後一個相簿"
+    >
+      <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <polyline points="9 18 15 12 9 6" />
+      </svg>
+    </button>
   </div>
 </div>
 
@@ -258,6 +304,11 @@ const serializedItems = await Promise.all(
   const activitiesData: LightboxActivity[] = dataScript ? JSON.parse(dataScript.textContent || '[]') : [];
 
   const backdrop = document.getElementById('camps-lightbox') as HTMLElement | null;
+  const lbShell = document.getElementById('lb-shell') as HTMLElement | null;
+  const albumPrevBtn = document.getElementById('lb-album-prev') as HTMLButtonElement | null;
+  const albumNextBtn = document.getElementById('lb-album-next') as HTMLButtonElement | null;
+  const mobileAlbumPrevBtn = document.getElementById('lb-mobile-album-prev') as HTMLButtonElement | null;
+  const mobileAlbumNextBtn = document.getElementById('lb-mobile-album-next') as HTMLButtonElement | null;
   const closeBtn = document.getElementById('lb-close-btn') as HTMLButtonElement | null;
   const prevBtn = document.getElementById('lb-prev-btn') as HTMLButtonElement | null;
   const nextBtn = document.getElementById('lb-next-btn') as HTMLButtonElement | null;
@@ -401,13 +452,26 @@ const serializedItems = await Promise.all(
     });
   }
 
-  function openLightbox(activityIndex: number, triggerBtn: HTMLButtonElement) {
-    const act = activitiesData[activityIndex];
-    if (!act || !backdrop) return;
+  function updateAlbumNavState() {
+    const hasPrev = activeActivityIdx > 0;
+    const hasNext = activeActivityIdx < activitiesData.length - 1;
+    for (const btn of [albumPrevBtn, mobileAlbumPrevBtn]) {
+      if (!btn) continue;
+      btn.disabled = !hasPrev;
+      btn.classList.toggle('is-hidden', !hasPrev);
+      btn.setAttribute('aria-hidden', String(!hasPrev));
+    }
+    for (const btn of [albumNextBtn, mobileAlbumNextBtn]) {
+      if (!btn) continue;
+      btn.disabled = !hasNext;
+      btn.classList.toggle('is-hidden', !hasNext);
+      btn.setAttribute('aria-hidden', String(!hasNext));
+    }
+  }
 
-    activeActivityIdx = activityIndex;
-    activePhotoIdx = 0;
-    lastTriggerBtn = triggerBtn;
+  function applyAlbumContent(activityIndex: number) {
+    const act = activitiesData[activityIndex];
+    if (!act) return;
 
     preloadAdjacent(act, 0);
 
@@ -421,6 +485,18 @@ const serializedItems = await Promise.all(
 
     buildThumbs();
     renderLightboxPhoto();
+    updateAlbumNavState();
+  }
+
+  function openLightbox(activityIndex: number, triggerBtn: HTMLButtonElement) {
+    const act = activitiesData[activityIndex];
+    if (!act || !backdrop) return;
+
+    activeActivityIdx = activityIndex;
+    activePhotoIdx = 0;
+    lastTriggerBtn = triggerBtn;
+
+    applyAlbumContent(activityIndex);
 
     backdrop.classList.add('is-open');
     backdrop.removeAttribute('inert');
@@ -428,6 +504,31 @@ const serializedItems = await Promise.all(
     document.body.style.overflow = 'hidden';
 
     requestAnimationFrame(() => closeBtn?.focus());
+  }
+
+  let albumSwitchTimer: number | null = null;
+  function stepAlbum(delta: number) {
+    const nextIdx = activeActivityIdx + delta;
+    if (nextIdx < 0 || nextIdx >= activitiesData.length) return;
+    activeActivityIdx = nextIdx;
+    activePhotoIdx = 0;
+
+    if (albumSwitchTimer !== null) {
+      clearTimeout(albumSwitchTimer);
+      albumSwitchTimer = null;
+    }
+
+    if (reduceMotion || !mainFrame) {
+      applyAlbumContent(nextIdx);
+      return;
+    }
+
+    mainFrame.classList.add('is-fading');
+    albumSwitchTimer = window.setTimeout(() => {
+      albumSwitchTimer = null;
+      applyAlbumContent(nextIdx);
+      requestAnimationFrame(() => mainFrame.classList.remove('is-fading'));
+    }, 150);
   }
 
   function closeLightbox() {
@@ -463,9 +564,13 @@ const serializedItems = await Promise.all(
   closeBtn?.addEventListener('click', closeLightbox);
   prevBtn?.addEventListener('click', () => stepPhoto(-1));
   nextBtn?.addEventListener('click', () => stepPhoto(1));
+  albumPrevBtn?.addEventListener('click', () => stepAlbum(-1));
+  albumNextBtn?.addEventListener('click', () => stepAlbum(1));
+  mobileAlbumPrevBtn?.addEventListener('click', () => stepAlbum(-1));
+  mobileAlbumNextBtn?.addEventListener('click', () => stepAlbum(1));
 
   backdrop?.addEventListener('click', (e) => {
-    if (e.target === backdrop) closeLightbox();
+    if (e.target === backdrop || e.target === lbShell) closeLightbox();
   });
 
   document.addEventListener('keydown', (e) => {
@@ -475,10 +580,18 @@ const serializedItems = await Promise.all(
       closeLightbox();
     } else if (e.key === 'ArrowLeft') {
       e.preventDefault();
-      stepPhoto(-1);
+      if (e.shiftKey) stepAlbum(-1);
+      else stepPhoto(-1);
     } else if (e.key === 'ArrowRight') {
       e.preventDefault();
-      stepPhoto(1);
+      if (e.shiftKey) stepAlbum(1);
+      else stepPhoto(1);
+    } else if (e.key === 'PageUp') {
+      e.preventDefault();
+      stepAlbum(-1);
+    } else if (e.key === 'PageDown') {
+      e.preventDefault();
+      stepAlbum(1);
     } else if (e.key === 'Tab') {
       const focusable = Array.from(
         backdrop.querySelectorAll<HTMLElement>(
@@ -737,9 +850,46 @@ const serializedItems = await Promise.all(
     pointer-events: auto;
   }
 
+  .lightbox-shell {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 20px;
+    max-width: 100%;
+  }
+
+  .lb-album-btn {
+    width: 56px;
+    height: 56px;
+    border-radius: 50%;
+    flex-shrink: 0;
+    background-color: rgba(10, 10, 10, 0.6);
+    -webkit-backdrop-filter: blur(8px);
+    backdrop-filter: blur(8px);
+    border: 1.5px solid rgba(255, 255, 255, 0.28);
+    color: #ffffff;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: border-color 0.2s ease, color 0.2s ease;
+  }
+
+  .lb-album-btn:hover,
+  .lb-album-btn:focus-visible {
+    border-color: var(--color-accent);
+    color: var(--color-accent);
+  }
+
+  .lb-album-btn.is-hidden {
+    visibility: hidden;
+    pointer-events: none;
+  }
+
   .lightbox-dialog {
     position: relative;
-    width: min(1100px, 92vw);
+    width: min(1100px, calc(100vw - 180px));
     max-height: 92vh;
     border-radius: 16px;
     background-color: rgba(36, 36, 40, 0.92);
@@ -769,6 +919,11 @@ const serializedItems = await Promise.all(
     width: 100%;
     height: 100%;
     overflow: hidden;
+    transition: opacity 0.18s ease;
+  }
+
+  .lb-main-frame.is-fading {
+    opacity: 0;
   }
 
   :global(.lb-main-img) {
@@ -995,9 +1150,17 @@ const serializedItems = await Promise.all(
     max-width: none;
   }
 
+  .lb-mobile-album-nav {
+    display: none;
+  }
+
   @media (max-width: 768px) {
     .lightbox-backdrop {
       padding: 8px;
+    }
+
+    .lb-album-btn {
+      display: none;
     }
 
     .lightbox-dialog {
@@ -1020,12 +1183,48 @@ const serializedItems = await Promise.all(
     .lb-info {
       padding: 14px 16px 18px;
     }
+
+    .lb-mobile-album-nav {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 16px;
+      padding-top: 12px;
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .lb-mobile-album-btn {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      background-color: rgba(10, 10, 10, 0.6);
+      border: 1.5px solid rgba(255, 255, 255, 0.25);
+      color: #ffffff;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: border-color 0.2s ease, color 0.2s ease;
+    }
+
+    .lb-mobile-album-btn:hover,
+    .lb-mobile-album-btn:focus-visible {
+      border-color: var(--color-accent);
+      color: var(--color-accent);
+    }
+
+    .lb-mobile-album-btn.is-hidden {
+      visibility: hidden;
+      pointer-events: none;
+    }
   }
 
   @media (prefers-reduced-motion: reduce) {
     .activity-btn-card,
     .activity-thumb-img,
     .lightbox-backdrop,
+    .lb-main-frame,
+    .lb-album-btn,
     :global(.lb-main-full) {
       transition: none;
     }
