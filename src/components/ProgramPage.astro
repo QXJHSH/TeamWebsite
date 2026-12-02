@@ -1,0 +1,63 @@
+---
+import { getProgramPageData, type ProgramKind } from '../lib/content';
+import ProgramHero from './ProgramHero.astro';
+import AlbumGrid from './AlbumGrid.astro';
+import AboutCards from './AboutCards.astro';
+import InquiryCTA from './InquiryCTA.astro';
+
+interface Props {
+  kind: ProgramKind;
+}
+
+const { kind } = Astro.props;
+const data = getProgramPageData(kind);
+
+const eyebrowMap: Record<ProgramKind, string> = {
+  'student-camps': 'STUDENT CAMPS',
+  'teacher-workshops': 'TEACHER WORKSHOPS',
+  'education-kits': 'EDUCATION KITS',
+};
+
+const galleryId = `gallery-${kind}`;
+const aboutId = `about-${kind}`;
+const ctaId = `cta-${kind}`;
+---
+
+<ProgramHero
+  heroSlides={data.heroPhotos}
+  heroTitle={data.heroTitle}
+  subtitle={data.subtitle}
+  heroNote={data.heroNote}
+  heroHeight="1050px"
+  tabletHeroHeight="80vh"
+  mobileHeroHeight="72vh"
+  statValue={data.sessions}
+  statSuffix={data.sessionsSuffix}
+  statLabel={data.sessionsLabel}
+  scrollTarget={`#${galleryId}`}
+  scrollAriaLabel="向下捲動瀏覽活動相簿"
+/>
+
+<AlbumGrid
+  sectionId={galleryId}
+  headingId={`gallery-heading-${kind}`}
+  eyebrow="PHOTO GALLERY"
+  title={data.gallerySubtitle.zh}
+  emptyText={data.emptyGalleryText.zh}
+  items={data.albums}
+/>
+
+<AboutCards
+  sectionId={aboutId}
+  headingId={`intro-heading-${kind}`}
+  eyebrow={eyebrowMap[kind]}
+  title={data.introTitle}
+  cards={data.aboutCards}
+  fallbackHtml={data.introHtml}
+/>
+
+<InquiryCTA
+  sectionId={ctaId}
+  ctaText={data.ctaText.zh}
+  ctaLink={data.ctaLink}
+/>

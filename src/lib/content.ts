@@ -516,6 +516,40 @@ export interface AboutCardItem {
   body: { zh: string; en: string };
 }
 
+export interface ProgramAlbumEntry {
+  folderName: string;
+  metaPrimary: string;
+  metaSecondary?: string;
+  name: string;
+  modalTitle: string;
+  modalDate: string;
+  modalMeta?: string;
+  descriptionHtml: string;
+  photos: ImpactPhotoSlot[];
+  sortKeyPrimary: string;
+  sortKeySecondary: string;
+}
+
+export interface ProgramPageData {
+  title: string;
+  heroTitle: string;
+  subtitle: { zh: string; en: string };
+  heroNote: { zh: string; en: string };
+  heroPhotos: ImpactPhotoSlot[];
+  sessions: number | null;
+  sessionsSuffix: { zh: string; en: string };
+  sessionsLabel: { zh: string; en: string };
+  introTitle: { zh: string; en: string };
+  introHtml: string;
+  aboutCards: AboutCardItem[];
+  galleryTitle: string;
+  gallerySubtitle: { zh: string; en: string };
+  emptyGalleryText: { zh: string; en: string };
+  ctaText: { zh: string; en: string };
+  ctaLink: string;
+  albums: ProgramAlbumEntry[];
+}
+
 export interface StudentCampsZhData {
   title: string;
   heroTitle: string;
@@ -541,19 +575,28 @@ function formatDotDate(raw: string): string {
   return raw.trim().replace(/-/g, '.');
 }
 
-export function getStudentCampsZhData(): StudentCampsZhData {
-  const relFolder = '01_Impact/01_學生營隊';
-  const fullFolder = path.join(CONTENT_ROOT, relFolder);
-  const zhDoc = readMarkdownFile(path.join(fullFolder, 'zh.md')) ?? { data: {}, content: '' };
-  const d = zhDoc.data;
+function readBiText(val: unknown, fallback = ''): { zh: string; en: string } {
+  if (val && typeof val === 'object' && !Array.isArray(val)) {
+    const obj = val as Record<string, unknown>;
+    return {
+      zh: String(obj.zh ?? fallback).trim(),
+      en: String(obj.en ?? '').trim(),
+    };
+  }
+  const str = String(val ?? fallback).trim();
+  return { zh: str, en: '' };
+}
 
-  const resolveSlot = (subRelFolder: string, filename: string): ImpactPhotoSlot => ({
+function resolveSlot(subRelFolder: string, filename: string): ImpactPhotoSlot {
+  return {
     filename,
     image: filename ? resolveImage(subRelFolder, filename) : null,
-  });
+  };
+}
 
-  const heroPhotosDir = path.join(fullFolder, '照片');
-  const heroPhotos: ImpactPhotoSlot[] = fs.existsSync(heroPhotosDir)
+function readHeroSlides(relFolder: string, fallbackHeroImage: string): ImpactPhotoSlot[] {
+  const heroPhotosDir = path.join(CONTENT_ROOT, relFolder, '照片');
+  const numbered = fs.existsSync(heroPhotosDir)
     ? fs
         .readdirSync(heroPhotosDir)
         .filter((file) => {
@@ -565,84 +608,206 @@ export function getStudentCampsZhData(): StudentCampsZhData {
         .filter((slot) => slot.image !== null)
     : [];
 
-  const activitiesRoot = path.join(fullFolder, '活動');
-  const activities: StudentCampActivity[] = [];
+  if (numbered.length > 0) return numbered;
+  if (fallbackHeroImage) {
+    const single = resolveSlot(relFolder, fallbackHeroImage);
+    if (single.image !== null) return [single];
+  }
+  return [];
+}
 
-  if (fs.existsSync(activitiesRoot)) {
-    const actDirs = fs
-      .readdirSync(activitiesRoot, { withFileTypes: true })
+function readAboutCards(raw: unknown): AboutCardItem[] {
+  if (!Array.isArray(raw)) return [];
+  return raw.map((item: unknown) => {
+    const rec = (item && typeof item === 'object' ? item : {}) as Record<string, unknown>;
+    return {
+      title: readBiText(rec.title),
+      body: readBiText(rec.body),
+    };
+  });
+}
+
+function readFolderPhotos(subRelFolder: string): ImpactPhotoSlot[] {
+  const photosDir = path.join(CONTENT_ROOT, subRelFolder, '照片');
+  if (!fs.existsSync(photosDir)) return [];
+  return fs
+    .readdirSync(photosDir)
+    .filter((file) => IMAGE_EXTENSIONS.has(path.extname(file).toLowerCase()))
+    .sort((a, b) => a.localeCompare(b, undefined, { numeric: true }))
+    .map((file) => resolveSlot(subRelFolder, file))
+    .filter((slot) => slot.image !== null);
+}
+
+export type ProgramKind = 'student-camps' | 'teacher-workshops' | 'education-kits';
+
+export function getProgramPageData(kind: ProgramKind): ProgramPageData {
+  const configMap: Record<
+    ProgramKind,
+    { relFolder: string; itemsSubdir: string; defaultHeroTitle: string; defaultIntroTitle: string }
+  > = {
+    'student-camps': {
+      relFolder: '01_Impact/01_學生營隊',
+      itemsSubdir: '活動',
+      defaultHeroTitle: 'Student Camps',
+      defaultIntroTitle: '關於學生營隊',
+    },
+    'teacher-workshops': {
+      relFolder: '01_Impact/02_教師研習',
+      itemsSubdir: '活動',
+      defaultHeroTitle: 'Teacher Workshops',
+      defaultIntroTitle: '關於教師研習',
+    },
+    'education-kits': {
+      relFolder: '01_Impact/03_教育材料包',
+      itemsSubdir: '申請',
+      defaultHeroTitle: 'Education Kits',
+      defaultIntroTitle: '關於教育材料包',
+    },
+  };
+
+  const cfg = configMap[kind];
+  const fullFolder = path.join(CONTENT_ROOT, cfg.relFolder);
+  const zhDoc = readMarkdownFile(path.join(fullFolder, 'zh.md')) ?? { data: {}, content: '' };
+  const d = zhDoc.data;
+
+  const heroPhotos = readHeroSlides(cfg.relFolder, String(d.heroImage ?? '').trim());
+  const rawSessions = d.sessions;
+  const parsedSessions =
+    rawSessions === '' || rawSessions === null || rawSessions === undefined
+      ? null
+      : Number(rawSessions);
+  const sessions = parsedSessions !== null && !Number.isNaN(parsedSessions) ? parsedSessions : null;
+
+  const itemsRoot = path.join(fullFolder, cfg.itemsSubdir);
+  const albums: ProgramAlbumEntry[] = [];
+
+  if (fs.existsSync(itemsRoot)) {
+    const dirs = fs
+      .readdirSync(itemsRoot, { withFileTypes: true })
       .filter((entry) => entry.isDirectory() && !entry.name.startsWith('.'))
       .map((entry) => entry.name);
 
-    for (const actFolder of actDirs) {
-      const actRel = `${relFolder}/活動/${actFolder}`;
-      const actFull = path.join(activitiesRoot, actFolder);
-      const actDoc = readMarkdownFile(path.join(actFull, 'zh.md')) ?? { data: {}, content: '' };
-      const ad = actDoc.data;
+    for (const folderName of dirs) {
+      const itemRel = `${cfg.relFolder}/${cfg.itemsSubdir}/${folderName}`;
+      const itemFull = path.join(itemsRoot, folderName);
+      const itemDoc = readMarkdownFile(path.join(itemFull, 'zh.md')) ?? { data: {}, content: '' };
+      const id = itemDoc.data;
+      const descriptionHtml = itemDoc.content ? String(marked.parse(itemDoc.content)) : '';
+      const photos = readFolderPhotos(itemRel);
 
-      const rawDate = String(ad.date ?? '').trim();
-      const school = String(ad.school ?? '').trim();
-      const name = String(ad.name ?? '').trim();
-      const title = school && name ? `${school}｜${name}` : String(ad.title ?? (name || school)).trim();
-      const descriptionHtml = actDoc.content ? String(marked.parse(actDoc.content)) : '';
-
-      const actPhotosDir = path.join(actFull, '照片');
-      const photos: ImpactPhotoSlot[] = fs.existsSync(actPhotosDir)
-        ? fs
-            .readdirSync(actPhotosDir)
-            .filter((file) => IMAGE_EXTENSIONS.has(path.extname(file).toLowerCase()))
-            .sort((a, b) => a.localeCompare(b, undefined, { numeric: true }))
-            .map((file) => resolveSlot(actRel, file))
-            .filter((slot) => slot.image !== null)
-        : [];
-
-      activities.push({
-        folderName: actFolder,
-        date: rawDate,
-        displayDate: formatDotDate(rawDate),
-        school,
-        name,
-        title,
-        descriptionHtml,
-        photos,
-        placeholderLabel: `${actFolder}/照片/01.jpg`,
-      });
+      if (kind === 'education-kits') {
+        const year = String(id.year ?? '').trim();
+        const school = readBiText(id.school).zh;
+        albums.push({
+          folderName,
+          metaPrimary: year,
+          name: school,
+          modalTitle: year && school ? `${year}｜${school}` : school || year,
+          modalDate: year,
+          descriptionHtml,
+          photos,
+          sortKeyPrimary: year,
+          sortKeySecondary: school,
+        });
+      } else if (kind === 'teacher-workshops') {
+        const rawDate = String(id.date ?? '').trim();
+        const displayDate = formatDotDate(rawDate);
+        const name = readBiText(id.name).zh;
+        albums.push({
+          folderName,
+          metaPrimary: displayDate,
+          name,
+          modalTitle: name,
+          modalDate: displayDate,
+          descriptionHtml,
+          photos,
+          sortKeyPrimary: rawDate || folderName,
+          sortKeySecondary: folderName,
+        });
+      } else {
+        const rawDate = String(id.date ?? '').trim();
+        const displayDate = formatDotDate(rawDate);
+        const school = readBiText(id.school).zh;
+        const name = readBiText(id.name).zh;
+        const title = school && name ? `${school}｜${name}` : String(id.title ?? (name || school)).trim();
+        albums.push({
+          folderName,
+          metaPrimary: displayDate,
+          metaSecondary: school,
+          name: name || title,
+          modalTitle: title,
+          modalDate: displayDate,
+          modalMeta: school,
+          descriptionHtml,
+          photos,
+          sortKeyPrimary: folderName,
+          sortKeySecondary: '',
+        });
+      }
     }
 
-    // Sort newest to oldest by folder name (YYYYMMDD_名稱)
-    activities.sort((a, b) => b.folderName.localeCompare(a.folderName, undefined, { numeric: true }));
+    if (kind === 'education-kits') {
+      albums.sort((a, b) => {
+        const yearCmp = b.sortKeyPrimary.localeCompare(a.sortKeyPrimary, undefined, { numeric: true });
+        if (yearCmp !== 0) return yearCmp;
+        return a.sortKeySecondary.localeCompare(b.sortKeySecondary, 'zh-Hant');
+      });
+    } else {
+      albums.sort((a, b) => b.sortKeyPrimary.localeCompare(a.sortKeyPrimary, undefined, { numeric: true }));
+    }
   }
 
-  const rawAboutCards = Array.isArray(d.aboutCards) ? d.aboutCards : [];
-  const aboutCards: AboutCardItem[] = rawAboutCards.map((item: any) => ({
-    title: {
-      zh: String(item?.title?.zh ?? '').trim(),
-      en: String(item?.title?.en ?? '').trim(),
-    },
-    body: {
-      zh: String(item?.body?.zh ?? '').trim(),
-      en: String(item?.body?.en ?? '').trim(),
-    },
-  }));
-
   return {
-    title: String(d.title ?? '學生營隊'),
-    heroTitle: String(d.heroTitle ?? 'Student Camps'),
-    subtitle: String(d.subtitle ?? ''),
-    heroNote: String(d.heroNote ?? ''),
-    heroPhoto: resolveSlot(relFolder, String(d.heroImage ?? 'hero.jpg')),
+    title: String(d.title ?? ''),
+    heroTitle: String(d.heroTitle ?? cfg.defaultHeroTitle),
+    subtitle: readBiText(d.subtitle),
+    heroNote: readBiText(d.heroNote),
     heroPhotos,
-    sessions: Number(d.sessions ?? 0),
-    sessionsSuffix: typeof d.sessionsSuffix === 'string' ? d.sessionsSuffix : '+',
-    sessionsLabel: String(d.sessions_label ?? d.sessionsLabel ?? '學生營隊已辦理'),
-    introTitle: String(d.introTitle ?? '關於學生營隊'),
+    sessions,
+    sessionsSuffix: readBiText(d.sessionsSuffix, '+'),
+    sessionsLabel: readBiText(d.sessions_label ?? d.sessionsLabel),
+    introTitle: readBiText(d.introTitle, cfg.defaultIntroTitle),
     introHtml: zhDoc.content ? String(marked.parse(zhDoc.content)) : '',
-    aboutCards,
+    aboutCards: readAboutCards(d.aboutCards),
     galleryTitle: String(d.galleryTitle ?? 'Photo Gallery'),
-    gallerySubtitle: String(d.gallerySubtitle ?? '活動相簿'),
-    emptyGalleryText: String(d.emptyGalleryText ?? '目前尚無活動紀錄。'),
-    ctaText: String(d.ctaText ?? ''),
+    gallerySubtitle: readBiText(d.gallerySubtitle, '活動相簿'),
+    emptyGalleryText: readBiText(d.emptyGalleryText, '目前尚無活動紀錄。'),
+    ctaText: readBiText(d.ctaText),
     ctaLink: String(d.ctaLink ?? '/contact-us'),
-    activities,
+    albums,
+  };
+}
+
+export function getStudentCampsZhData(): StudentCampsZhData {
+  const p = getProgramPageData('student-camps');
+  return {
+    title: p.title || '學生營隊',
+    heroTitle: p.heroTitle,
+    subtitle: p.subtitle.zh,
+    heroNote: p.heroNote.zh,
+    heroPhoto: p.heroPhotos[0] ?? { filename: 'hero.jpg', image: null },
+    heroPhotos: p.heroPhotos,
+    sessions: p.sessions ?? 0,
+    sessionsSuffix: p.sessionsSuffix.zh,
+    sessionsLabel: p.sessionsLabel.zh || '學生營隊已辦理',
+    introTitle: p.introTitle.zh,
+    introHtml: p.introHtml,
+    aboutCards: p.aboutCards,
+    galleryTitle: p.galleryTitle,
+    gallerySubtitle: p.gallerySubtitle.zh,
+    emptyGalleryText: p.emptyGalleryText.zh,
+    ctaText: p.ctaText.zh,
+    ctaLink: p.ctaLink,
+    activities: p.albums.map((a) => ({
+      folderName: a.folderName,
+      date: a.modalDate.replace(/\./g, '-'),
+      displayDate: a.modalDate,
+      school: a.metaSecondary ?? '',
+      name: a.name,
+      title: a.modalTitle,
+      descriptionHtml: a.descriptionHtml,
+      photos: a.photos,
+      placeholderLabel: `${a.folderName}/照片/01.jpg`,
+    })),
   };
 }

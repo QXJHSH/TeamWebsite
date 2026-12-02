@@ -2,9 +2,9 @@
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import ImpactOverview from '../../components/ImpactOverview.astro';
 import ImpactSubpage from '../../components/ImpactSubpage.astro';
-import StudentCampsPage from '../../components/StudentCampsPage.astro';
+import ProgramPage from '../../components/ProgramPage.astro';
 import type { SubTab } from '../../components/Navbar.astro';
-import { getAllTopics, type PageContent, type TopicData } from '../../lib/content';
+import { getAllTopics, type PageContent, type ProgramKind, type TopicData } from '../../lib/content';
 
 export function getStaticPaths() {
   const topics = getAllTopics();
@@ -47,7 +47,12 @@ const subTabs: SubTab[] = [
     active: !isOverview && sub.slug === page.slug,
   })),
 ];
-const isStudentCamps = topic.slug === 'impact' && page.slug === 'student-camps';
+const PROGRAM_SLUGS: ReadonlySet<string> = new Set<ProgramKind>([
+  'student-camps',
+  'teacher-workshops',
+  'education-kits',
+]);
+const isProgramPage = topic.slug === 'impact' && PROGRAM_SLUGS.has(page.slug);
 ---
 
 <BaseLayout
@@ -55,12 +60,12 @@ const isStudentCamps = topic.slug === 'impact' && page.slug === 'student-camps';
   description={page.subtitle.en}
   subTabs={subTabs}
   currentPath={`/${topic.slug}/${page.slug}`}
-  overlayNav={isStudentCamps}
+  overlayNav={isProgramPage}
 >
   {isOverview ? (
     <ImpactOverview topic={topic} />
-  ) : isStudentCamps ? (
-    <StudentCampsPage />
+  ) : isProgramPage ? (
+    <ProgramPage kind={page.slug as ProgramKind} />
   ) : (
     <ImpactSubpage topic={topic} page={page} />
   )}

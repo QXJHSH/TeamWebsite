@@ -1,0 +1,183 @@
+---
+import SectionHeader from './SectionHeader.astro';
+import type { AboutCardItem } from '../lib/content';
+
+interface Props {
+  sectionId?: string;
+  headingId?: string;
+  eyebrow: string;
+  title: string | { zh: string; en: string };
+  cards: AboutCardItem[];
+  fallbackHtml?: string;
+}
+
+const {
+  sectionId = 'about-program',
+  headingId = 'intro-heading',
+  eyebrow,
+  title,
+  cards,
+  fallbackHtml = '',
+} = Astro.props;
+
+const titleText = typeof title === 'string' ? title : title.zh;
+---
+
+<section id={sectionId} class="section geo-section intro-section" aria-labelledby={headingId}>
+  <div class="geo-bg" data-geo-parallax="0.05" aria-hidden="true">
+    <svg class="geo-svg" viewBox="0 0 1440 380" preserveAspectRatio="xMidYMid slice">
+      <defs>
+        <pattern id={`grid-${sectionId}`} width="72" height="72" patternUnits="userSpaceOnUse">
+          <path d="M 72 0 L 0 0 0 72" fill="none" stroke="rgba(255,255,255,0.035)" stroke-width="1" />
+        </pattern>
+      </defs>
+      <rect width="1440" height="380" fill={`url(#grid-${sectionId})`} />
+      <polygon points="1160,0 1440,0 1320,380 1040,380" fill="rgba(242,153,68,0.07)" />
+      <polyline points="-40,300 180,120 360,120 480,0" fill="none" stroke="rgba(242,153,68,0.09)" stroke-width="2" />
+    </svg>
+  </div>
+
+  <div class="container geo-content">
+    <SectionHeader eyebrow={eyebrow} title={titleText} headingId={headingId} />
+    {cards.length > 0 ? (
+      <div class="about-cards-list">
+        {cards.map((card, idx) => {
+          const num = String(idx + 1).padStart(2, '0');
+          const titleZh = card.title.zh;
+          const titleEn = card.title.en || card.title.zh;
+          const bodyZh = card.body.zh;
+          const bodyEn = card.body.en || card.body.zh;
+          return (
+            <article class="glass-card about-card">
+              <span class="about-card-num" aria-hidden="true">{num}</span>
+              <div class="about-card-content">
+                <h3 class="about-card-title">
+                  <span class="i18n-zh">{titleZh}</span>
+                  <span class="i18n-en">{titleEn}</span>
+                </h3>
+                <p class="about-card-body">
+                  <span class="i18n-zh">{bodyZh}</span>
+                  <span class="i18n-en">{bodyEn}</span>
+                </p>
+              </div>
+            </article>
+          );
+        })}
+      </div>
+    ) : (
+      fallbackHtml && <div class="prose" set:html={fallbackHtml} />
+    )}
+  </div>
+</section>
+
+<style>
+  .geo-section {
+    position: relative;
+    overflow: hidden;
+  }
+
+  .geo-bg {
+    position: absolute;
+    inset: -32px 0;
+    z-index: 0;
+    pointer-events: none;
+    will-change: transform;
+  }
+
+  .geo-svg {
+    width: 100%;
+    height: 100%;
+    display: block;
+  }
+
+  .geo-content {
+    position: relative;
+    z-index: 1;
+  }
+
+  .glass-card {
+    position: relative;
+    overflow: hidden;
+    border-radius: 16px;
+    background-color: rgba(42, 42, 42, 0.9);
+    border: 1px solid rgba(242, 153, 68, 0.22);
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+  }
+
+  @supports (backdrop-filter: blur(12px)) or (-webkit-backdrop-filter: blur(12px)) {
+    .glass-card {
+      background-color: rgba(42, 42, 42, 0.55);
+      -webkit-backdrop-filter: blur(12px) saturate(140%);
+      backdrop-filter: blur(12px) saturate(140%);
+    }
+  }
+
+  .about-cards-list {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  .about-card {
+    padding: 26px 30px;
+    display: flex;
+    flex-direction: row;
+    align-items: flex-start;
+    gap: 24px;
+  }
+
+  .about-card-num {
+    font-family: var(--font-display);
+    font-size: 1.75rem;
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: 0.04em;
+    line-height: 1;
+    color: var(--color-accent);
+    flex-shrink: 0;
+    min-width: 44px;
+    padding-top: 2px;
+  }
+
+  .about-card-content {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .about-card-title {
+    font-family: var(--font-display);
+    font-size: 1.15rem;
+    font-weight: 700;
+    color: #ffffff;
+    line-height: 1.4;
+    margin-bottom: 8px;
+  }
+
+  .about-card-body {
+    font-size: 1rem;
+    line-height: 1.8;
+    color: rgba(255, 255, 255, 0.8);
+    max-width: 72ch;
+    margin: 0;
+  }
+
+  @media (max-width: 768px) {
+    .geo-bg {
+      opacity: 0.55;
+    }
+  }
+
+  @media (max-width: 640px) {
+    .about-card {
+      flex-direction: column;
+      gap: 10px;
+      padding: 22px 20px;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .geo-bg {
+      transform: none !important;
+    }
+  }
+</style>
