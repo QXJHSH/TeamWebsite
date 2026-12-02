@@ -11,7 +11,7 @@ const imageModules = import.meta.glob<{ default: ImageMetadata }>(
 );
 
 const CONTENT_ROOT = path.resolve(process.cwd(), '內容');
-const IMAGE_EXTENSIONS = new Set(['.jpg', '.jpeg', '.png', '.webp', '.avif']);
+const IMAGE_EXTENSIONS = new Set(['.jpg', '.jpeg', '.png', '.webp']);
 
 export interface BilingualText {
   en: string;

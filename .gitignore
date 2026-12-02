@@ -13,3 +13,7 @@ node_modules/
 desktop.ini
 .DS_Store
 Thumbs.db
+
+# Unconverted mobile photos
+*.heic
+*.HEIC
