@@ -8,6 +8,8 @@ interface Props {
   heroTitle: string;
   subtitle: string;
   heroNote?: string;
+  heroHeight?: string;
+  mobileHeroHeight?: string;
   statValue: number;
   statSuffix?: string;
   statLabel: string;
@@ -21,6 +23,8 @@ const {
   heroTitle,
   subtitle,
   heroNote = '',
+  heroHeight = '70vh',
+  mobileHeroHeight = '60vh',
   statValue,
   statSuffix = '+',
   statLabel,
@@ -29,7 +33,11 @@ const {
 } = Astro.props;
 ---
 
-<section class="subpage-hero" data-hero-full>
+<section
+  class="subpage-hero"
+  data-hero-full
+  style={`--subpage-hero-height: ${heroHeight}; --subpage-hero-mobile-height: ${mobileHeroHeight};`}
+>
   <div class="subpage-hero-media">
     {heroSlides.map((slide, idx) => (
       <div class:list={['hero-slide', { 'is-active': idx === 0 }]} data-hero-slide={idx}>
@@ -39,6 +47,7 @@ const {
           widths={[640, 1024, 1440, 1920]}
           sizes="100vw"
           eager={idx === 0}
+          className="subpage-hero-img"
         />
       </div>
     ))}
@@ -194,9 +203,9 @@ const {
     position: relative;
     width: 100vw;
     margin-left: calc(50% - 50vw);
-    height: 100vh;
-    height: 100svh;
-    min-height: 540px;
+    height: var(--subpage-hero-height, 70vh);
+    min-height: 480px;
+    max-height: 760px;
     overflow: hidden;
     background-color: #121212;
   }
@@ -206,6 +215,11 @@ const {
     inset: 0;
     width: 100%;
     height: 100%;
+  }
+
+  :global(.subpage-hero-img) {
+    object-fit: cover;
+    object-position: center 35%;
   }
 
   .hero-slide {
@@ -303,11 +317,26 @@ const {
   }
 
   .subpage-hero-titles {
+    position: relative;
     max-width: 50vw;
     text-align: left;
     display: flex;
     flex-direction: column;
     align-items: flex-start;
+  }
+
+  .subpage-hero-titles::before {
+    content: '';
+    position: absolute;
+    inset: -24px -32px;
+    z-index: -1;
+    background: radial-gradient(
+      ellipse 85% 95% at 35% 65%,
+      rgba(0, 0, 0, 0.42) 0%,
+      rgba(0, 0, 0, 0.16) 50%,
+      rgba(0, 0, 0, 0) 76%
+    );
+    pointer-events: none;
   }
 
   .subpage-hero-title {
@@ -456,6 +485,12 @@ const {
   }
 
   @media (max-width: 768px) {
+    .subpage-hero {
+      height: var(--subpage-hero-mobile-height, 60vh);
+      min-height: 420px;
+      max-height: none;
+    }
+
     .subpage-hero-bar {
       left: 5vw;
       right: 5vw;
