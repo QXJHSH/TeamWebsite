@@ -549,6 +549,9 @@ export interface ProgramPageData {
   ctaText: { zh: string; en: string };
   ctaButtonText: { zh: string; en: string };
   ctaSubtitle: { zh: string; en: string };
+  applicationOpen: boolean;
+  ctaPausedButtonText: { zh: string; en: string };
+  ctaPausedNote: { zh: string; en: string };
   ctaLink: string;
   albums: ProgramAlbumEntry[];
 }
@@ -782,6 +785,9 @@ export function getProgramPageData(kind: ProgramKind): ProgramPageData {
     ctaText: readBiText(d.ctaText),
     ctaButtonText: readBiText(d.ctaButtonText),
     ctaSubtitle: readBiText(d.ctaSubtitle),
+    applicationOpen: d.applicationOpen !== false,
+    ctaPausedButtonText: readBiText(d.ctaPausedButtonText),
+    ctaPausedNote: readBiText(d.ctaPausedNote),
     ctaLink: String(d.ctaLink ?? '/contact-us'),
     albums,
   };
