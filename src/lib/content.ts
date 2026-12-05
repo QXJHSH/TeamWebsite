@@ -644,7 +644,7 @@ function readFolderPhotos(subRelFolder: string): ImpactPhotoSlot[] {
     .filter((slot) => slot.image !== null);
 }
 
-export type ProgramKind = 'student-camps' | 'teacher-workshops' | 'education-kits';
+export type ProgramKind = 'student-camps' | 'teacher-workshops' | 'education-kits' | 'outreach';
 
 export function getProgramPageData(kind: ProgramKind): ProgramPageData {
   const configMap: Record<
@@ -668,6 +668,12 @@ export function getProgramPageData(kind: ProgramKind): ProgramPageData {
       itemsSubdir: '申請',
       defaultHeroTitle: 'Education Kits',
       defaultIntroTitle: '關於教育材料包',
+    },
+    'outreach': {
+      relFolder: '01_Impact/04_教育推廣',
+      itemsSubdir: '活動',
+      defaultHeroTitle: 'Outreach',
+      defaultIntroTitle: '關於教育推廣',
     },
   };
 
@@ -717,10 +723,10 @@ export function getProgramPageData(kind: ProgramKind): ProgramPageData {
           sortKeyPrimary: year,
           sortKeySecondary: school,
         });
-      } else if (kind === 'teacher-workshops') {
+      } else if (kind === 'teacher-workshops' || kind === 'outreach') {
         const rawDate = String(id.date ?? '').trim();
         const displayDate = formatDotDate(rawDate);
-        const name = readBiText(id.name).zh;
+        const name = readBiText(id.name).zh || String(id.title ?? '').trim();
         albums.push({
           folderName,
           metaPrimary: displayDate,
@@ -730,7 +736,7 @@ export function getProgramPageData(kind: ProgramKind): ProgramPageData {
           modalDate: displayDate,
           descriptionHtml,
           photos,
-          sortKeyPrimary: rawDate || folderName,
+          sortKeyPrimary: kind === 'outreach' ? folderName : rawDate || folderName,
           sortKeySecondary: folderName,
         });
       } else {

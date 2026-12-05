@@ -21,8 +21,10 @@ const {
 } = Astro.props;
 
 const titleText = typeof title === 'string' ? title : title.zh;
+const hasAboutContent = cards.length > 0 || Boolean(fallbackHtml.trim());
 ---
 
+{hasAboutContent && (
 <section id={sectionId} class="section geo-section intro-section" aria-labelledby={headingId}>
   <div class="geo-bg" data-geo-parallax="0.05" aria-hidden="true">
     <svg class="geo-svg" viewBox="0 0 1440 380" preserveAspectRatio="xMidYMid slice">
@@ -69,6 +71,7 @@ const titleText = typeof title === 'string' ? title : title.zh;
     )}
   </div>
 </section>
+)}
 
 <style>
   .geo-section {

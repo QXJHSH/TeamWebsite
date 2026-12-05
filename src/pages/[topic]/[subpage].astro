@@ -51,6 +51,7 @@ const PROGRAM_SLUGS: ReadonlySet<string> = new Set<ProgramKind>([
   'student-camps',
   'teacher-workshops',
   'education-kits',
+  'outreach',
 ]);
 const isProgramPage = topic.slug === 'impact' && PROGRAM_SLUGS.has(page.slug);
 ---
