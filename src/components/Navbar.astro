@@ -76,13 +76,16 @@ const navLogo = brandAssets.logoColor ?? brandAssets.markCircle;
   </div>
 
   {subTabs.length > 0 && (
-    <nav class="subtabs-mobile" aria-label="Section navigation">
-      {subTabs.map((tab) => (
-        <a href={tab.href} class:list={['subtab-link', { active: tab.active }]}>
-          <Bilingual text={tab.label} />
-        </a>
-      ))}
-    </nav>
+    <div class="subtabs-mobile-wrap" id="subtabs-mobile-wrap">
+      <nav class="subtabs-mobile" id="subtabs-mobile" aria-label="Section navigation">
+        {subTabs.map((tab) => (
+          <a href={tab.href} class:list={['subtab-link', { active: tab.active }]}>
+            <Bilingual text={tab.label} />
+          </a>
+        ))}
+      </nav>
+      <span class="subtabs-fade-right" aria-hidden="true"></span>
+    </div>
   )}
 </header>
 
@@ -268,6 +271,30 @@ const navLogo = brandAssets.logoColor ?? brandAssets.markCircle;
     window.addEventListener('scroll', updateHeaderBg, { passive: true });
     window.addEventListener('resize', updateHeaderBg, { passive: true });
   }
+
+  // Mobile subtabs horizontal scroll fade hint & auto-scroll active tab into view
+  const subtabsWrap = document.getElementById('subtabs-mobile-wrap');
+  const subtabsNav = document.getElementById('subtabs-mobile');
+  if (subtabsWrap && subtabsNav) {
+    const updateSubtabsFade = () => {
+      const canScrollRight = subtabsNav.scrollWidth - subtabsNav.clientWidth - subtabsNav.scrollLeft > 2;
+      subtabsWrap.classList.toggle('has-more-right', canScrollRight);
+    };
+
+    const scrollActiveTabIntoView = () => {
+      const activeTab = subtabsNav.querySelector<HTMLElement>('.subtab-link.active');
+      if (activeTab && subtabsNav.scrollWidth > subtabsNav.clientWidth) {
+        const targetLeft = activeTab.offsetLeft - (subtabsNav.clientWidth - activeTab.offsetWidth) / 2;
+        subtabsNav.scrollLeft = Math.max(0, targetLeft);
+      }
+      updateSubtabsFade();
+    };
+
+    requestAnimationFrame(scrollActiveTabIntoView);
+    subtabsNav.addEventListener('scroll', updateSubtabsFade, { passive: true });
+    window.addEventListener('resize', updateSubtabsFade, { passive: true });
+    langBtn?.addEventListener('click', () => requestAnimationFrame(scrollActiveTabIntoView));
+  }
 </script>
 
 <style>
@@ -431,6 +458,7 @@ const navLogo = brandAssets.logoColor ?? brandAssets.markCircle;
   }
 
   /* Mobile horizontal scrollable sub-tabs */
+  .subtabs-mobile-wrap,
   .subtabs-mobile {
     display: none;
   }
@@ -665,16 +693,37 @@ const navLogo = brandAssets.logoColor ?? brandAssets.markCircle;
       display: none;
     }
 
+    .subtabs-mobile-wrap {
+      display: block;
+      position: relative;
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
     .subtabs-mobile {
       display: flex;
       align-items: center;
       gap: 22px;
-      padding: 0 20px;
+      padding: 0 28px 0 20px;
       height: 46px;
-      border-top: 1px solid rgba(255, 255, 255, 0.08);
       overflow-x: auto;
       -webkit-overflow-scrolling: touch;
       scrollbar-width: none;
+    }
+
+    .subtabs-fade-right {
+      position: absolute;
+      top: 0;
+      right: 0;
+      bottom: 0;
+      width: 44px;
+      background: linear-gradient(to left, rgba(10, 10, 10, 0.94) 15%, rgba(10, 10, 10, 0) 100%);
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.2s ease;
+    }
+
+    .subtabs-mobile-wrap.has-more-right .subtabs-fade-right {
+      opacity: 1;
     }
 
     .subtabs-mobile::-webkit-scrollbar {
