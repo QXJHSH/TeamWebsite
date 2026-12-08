@@ -5,15 +5,33 @@ import SectionHeader from './SectionHeader.astro';
 
 const resource = getResourcePageData();
 
+const splitParagraphs = (text: string): string[] =>
+  text
+    .split(/\n\s*\n/)
+    .map((p) => p.trim())
+    .filter(Boolean);
+
+const whyParasZh = splitParagraphs(resource.whyShare.body.zh);
+const whyParasEn = splitParagraphs(resource.whyShare.body.en);
+
 const splitSlogan = (text: string): string[] => {
   const idx = text.indexOf('，');
   if (idx === -1) return [text];
   return [text.slice(0, idx + 1), text.slice(idx + 1)];
 };
 const ctaSloganParts = splitSlogan(resource.cta.sloganZh);
+
+const isExternalUrl = (url: string): boolean => /^https?:\/\//i.test(url);
+
+const stripVersionSuffix = (title: string, version: string): string => {
+  if (!version) return title;
+  return title
+    .replace(new RegExp(`[（(]\\s*${version.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\s*[）)]\\s*$`), '')
+    .trim();
+};
 ---
 
-<!-- 1. Hero (70svh, matching Team page) -->
+<!-- 1. Hero (70svh, matching TeamPage) -->
 <section class="resource-hero" data-hero-full>
   <div class="resource-hero-media">
     {resource.hero.photo.image ? (
@@ -30,7 +48,6 @@ const ctaSloganParts = splitSlogan(resource.cta.sloganZh);
       <div class="resource-hero-fallback" aria-hidden="true"></div>
     )}
   </div>
-  <div class="resource-hero-dim" aria-hidden="true"></div>
   <div class="resource-hero-top-gradient" aria-hidden="true"></div>
   <div class="resource-hero-gradient" aria-hidden="true"></div>
 
@@ -44,222 +61,476 @@ const ctaSloganParts = splitSlogan(resource.cta.sloganZh);
   </div>
 </section>
 
-<!-- 2. Resource Cards (auto-rendered once resources exist) OR Interim Section -->
-{resource.hasResources ? (
-  <>
-    {resource.sections.map((sec, secIdx) => (
-      <section class="section geo-section" aria-labelledby={`resource-section-${secIdx}`}>
-        {secIdx === 0 && (
-          <div class="geo-bg" aria-hidden="true">
-            <svg class="geo-svg" viewBox="0 0 1440 400" preserveAspectRatio="xMidYMid slice">
-              <polygon points="1160,0 1440,0 1320,400 1040,400" fill="rgba(242,153,68,0.06)" />
-              <polyline points="-40,300 220,120 460,120" fill="none" stroke="rgba(242,153,68,0.09)" stroke-width="2" />
-            </svg>
-          </div>
-        )}
-        <div class="container geo-content">
-          <SectionHeader
-            eyebrow={sec.eyebrow}
-            title={sec.title}
-            subtitle={sec.intro.zh || sec.intro.en ? sec.intro : undefined}
-            headingId={`resource-section-${secIdx}`}
-          />
-          <div class="resource-grid">
-            {sec.items.map((item, idx) => {
-              const isExternal = /^https?:\/\//i.test(item.href);
-              const isInProgress = item.status === 'in-progress';
-              return (
-                <article class="glass-card resource-card">
-                  <div class="resource-card-top">
-                    <span class="card-num" aria-hidden="true">{String(idx + 1).padStart(2, '0')}</span>
-                    {(item.category.zh || item.category.en) && (
-                      <span class="resource-tag">
-                        <span class="i18n-zh">{item.category.zh}</span>
-                        <span class="i18n-en">{item.category.en}</span>
-                      </span>
-                    )}
-                    {isInProgress && (
-                      <span class="resource-status">
-                        <span class="i18n-zh">內容建置中</span>
-                        <span class="i18n-en">In progress</span>
-                      </span>
-                    )}
-                  </div>
-                  <h3 class="resource-card-title">
-                    <span class="i18n-zh">{item.title.zh}</span>
-                    <span class="i18n-en">{item.title.en}</span>
-                  </h3>
-                  {(item.description.zh || item.description.en) && (
-                    <p class="resource-card-desc">
-                      <span class="i18n-zh">{item.description.zh}</span>
-                      <span class="i18n-en">{item.description.en}</span>
-                    </p>
-                  )}
-                  {item.subItems.length > 0 && (
-                    <ul class="resource-sublist">
-                      {item.subItems.map((sub) => (
-                        <li>
-                          <span class="i18n-zh">{sub.label.zh}</span>
-                          <span class="i18n-en">{sub.label.en}</span>
-                          {sub.status === 'in-progress' && (
-                            <span class="resource-status resource-status--inline">
-                              <span class="i18n-zh">內容建置中</span>
-                              <span class="i18n-en">In progress</span>
-                            </span>
-                          )}
-                        </li>
-                      ))}
-                    </ul>
-                  )}
-                  {item.href && (
-                    <div class="resource-card-footer">
-                      <a
-                        href={item.href}
-                        target={isExternal ? '_blank' : undefined}
-                        rel={isExternal ? 'noopener noreferrer' : undefined}
-                        class="resource-card-link"
-                      >
-                        <span class="i18n-zh">{item.linkLabel.zh} &rarr;</span>
-                        <span class="i18n-en">{item.linkLabel.en} &rarr;</span>
-                      </a>
-                    </div>
-                  )}
-                </article>
-              );
-            })}
-          </div>
-        </div>
-      </section>
-    ))}
-
-    {resource.resources.length > 0 && (
-      <section class="section geo-section" aria-label="Resources">
-        {resource.sections.length === 0 && (
-          <div class="geo-bg" aria-hidden="true">
-            <svg class="geo-svg" viewBox="0 0 1440 400" preserveAspectRatio="xMidYMid slice">
-              <polygon points="1160,0 1440,0 1320,400 1040,400" fill="rgba(242,153,68,0.06)" />
-              <polyline points="-40,300 220,120 460,120" fill="none" stroke="rgba(242,153,68,0.09)" stroke-width="2" />
-            </svg>
-          </div>
-        )}
-        <div class="container geo-content">
-          <div class="resource-grid">
-            {resource.resources.map((item, idx) => {
-              const isExternal = /^https?:\/\//i.test(item.href);
-              const isInProgress = item.status === 'in-progress';
-              return (
-                <article class="glass-card resource-card">
-                  <div class="resource-card-top">
-                    <span class="card-num" aria-hidden="true">{String(idx + 1).padStart(2, '0')}</span>
-                    {(item.category.zh || item.category.en) && (
-                      <span class="resource-tag">
-                        <span class="i18n-zh">{item.category.zh}</span>
-                        <span class="i18n-en">{item.category.en}</span>
-                      </span>
-                    )}
-                    {isInProgress && (
-                      <span class="resource-status">
-                        <span class="i18n-zh">內容建置中</span>
-                        <span class="i18n-en">In progress</span>
-                      </span>
-                    )}
-                  </div>
-                  <h2 class="resource-card-title">
-                    <span class="i18n-zh">{item.title.zh}</span>
-                    <span class="i18n-en">{item.title.en}</span>
-                  </h2>
-                  {(item.description.zh || item.description.en) && (
-                    <p class="resource-card-desc">
-                      <span class="i18n-zh">{item.description.zh}</span>
-                      <span class="i18n-en">{item.description.en}</span>
-                    </p>
-                  )}
-                  {item.subItems.length > 0 && (
-                    <ul class="resource-sublist">
-                      {item.subItems.map((sub) => (
-                        <li>
-                          <span class="i18n-zh">{sub.label.zh}</span>
-                          <span class="i18n-en">{sub.label.en}</span>
-                          {sub.status === 'in-progress' && (
-                            <span class="resource-status resource-status--inline">
-                              <span class="i18n-zh">內容建置中</span>
-                              <span class="i18n-en">In progress</span>
-                            </span>
-                          )}
-                        </li>
-                      ))}
-                    </ul>
-                  )}
-                  {item.href && (
-                    <div class="resource-card-footer">
-                      <a
-                        href={item.href}
-                        target={isExternal ? '_blank' : undefined}
-                        rel={isExternal ? 'noopener noreferrer' : undefined}
-                        class="resource-card-link"
-                      >
-                        <span class="i18n-zh">{item.linkLabel.zh} &rarr;</span>
-                        <span class="i18n-en">{item.linkLabel.en} &rarr;</span>
-                      </a>
-                    </div>
-                  )}
-                </article>
-              );
-            })}
-          </div>
-        </div>
-      </section>
-    )}
-  </>
-) : (
-  <section class="section geo-section" aria-label="Resource overview">
-    <div class="geo-bg" aria-hidden="true">
-      <svg class="geo-svg" viewBox="0 0 1440 400" preserveAspectRatio="xMidYMid slice">
-        <polygon points="1160,0 1440,0 1320,400 1040,400" fill="rgba(242,153,68,0.06)" />
-        <polyline points="-40,300 220,120 460,120" fill="none" stroke="rgba(242,153,68,0.09)" stroke-width="2" />
-      </svg>
+<!-- 2. Sticky Anchor Navigation Bar -->
+{resource.anchorNav.length > 0 && (
+  <nav class="anchor-bar" aria-label="Resource sections">
+    <div class="anchor-bar-inner">
+      {resource.anchorNav.map((navItem) => (
+        <a href={navItem.anchor} class="anchor-tab" data-anchor-link={navItem.anchor.replace(/^#/, '')}>
+          <span class="i18n-zh">{navItem.label.zh}</span>
+          <span class="i18n-en">{navItem.label.en}</span>
+        </a>
+      ))}
     </div>
-    <div class="container geo-content">
-      <p class="interim-lead">
-        <span class="i18n-zh">{resource.interim.description.zh}</span>
-        <span class="i18n-en">{resource.interim.description.en}</span>
-      </p>
+  </nav>
+)}
 
-      <div class="interim-grid">
-        {resource.interim.cards.map((card, idx) => (
-          <a href={card.href} class="card topic-card topic-card--text-only">
-            <div class="topic-card-body">
-              <span class="topic-card-num">{String(idx + 1).padStart(2, '0')}</span>
-              <h2 class="topic-card-title">
-                <span class="i18n-zh">{card.title.zh}</span>
-                <span class="i18n-en">{card.title.en}</span>
-              </h2>
-              <p class="topic-card-desc">
-                <span class="i18n-zh">{card.description.zh}</span>
-                <span class="i18n-en">{card.description.en}</span>
-              </p>
-              <span class="topic-card-cta">
-                <span class="i18n-en">View Section &rarr;</span>
-                <span class="i18n-zh">進入頁面 &rarr;</span>
-              </span>
-            </div>
-          </a>
-        ))}
+<!-- 3. Why We Share -->
+{(whyParasZh.length > 0 || whyParasEn.length > 0) && (
+  <section class="section resource-section" aria-labelledby="why-share-heading">
+    <div class="container">
+      <SectionHeader
+        eyebrow={resource.whyShare.eyebrow}
+        title={resource.whyShare.title}
+        headingId="why-share-heading"
+      />
+      <div class="res-card why-card">
+        <div class="i18n-zh why-prose">
+          {whyParasZh.map((p) => (
+            <p>{p}</p>
+          ))}
+        </div>
+        <div class="i18n-en why-prose">
+          {whyParasEn.map((p) => (
+            <p>{p}</p>
+          ))}
+        </div>
       </div>
     </div>
   </section>
 )}
 
-<!-- 3. Closing Slogan CTA (matching Team page) -->
+<!-- 4. Open-Source Code -->
+<section
+  id={resource.openSource.anchor}
+  class="section resource-section resource-anchor-target"
+  aria-labelledby="open-source-heading"
+>
+  <div class="container">
+    <SectionHeader
+      eyebrow={resource.openSource.eyebrow}
+      title={resource.openSource.title}
+      headingId="open-source-heading"
+    />
+
+    <div class="opensource-intro-row">
+      <p class="opensource-body">
+        <span class="i18n-zh">{resource.openSource.body.zh}</span>
+        <span class="i18n-en">{resource.openSource.body.en}</span>
+      </p>
+      {resource.openSource.primaryButton.href && (
+        <a
+          href={resource.openSource.primaryButton.href}
+          target={isExternalUrl(resource.openSource.primaryButton.href) ? '_blank' : undefined}
+          rel={isExternalUrl(resource.openSource.primaryButton.href) ? 'noopener' : undefined}
+          class="btn btn-primary res-primary-btn"
+        >
+          <span class="i18n-zh">{resource.openSource.primaryButton.label.zh}</span>
+          <span class="i18n-en">{resource.openSource.primaryButton.label.en}</span>
+          <span class="ext-arrow" aria-hidden="true">↗</span>
+        </a>
+      )}
+    </div>
+
+    {resource.openSource.featuredRepos.length > 0 && (
+      <div class="repo-grid">
+        {resource.openSource.featuredRepos.map((repo) => {
+          const hasHref = Boolean(repo.url);
+          const isExt = isExternalUrl(repo.url);
+          return hasHref ? (
+            <a
+              href={repo.url}
+              target={isExt ? '_blank' : undefined}
+              rel={isExt ? 'noopener' : undefined}
+              class="res-card res-card--link repo-card"
+            >
+              <div class="repo-card-top">
+                <h3 class="repo-name">{repo.repo}</h3>
+                <span class="ext-arrow repo-arrow" aria-hidden="true">↗</span>
+              </div>
+              <p class="res-card-text repo-desc">
+                <span class="i18n-zh">{repo.description.zh}</span>
+                <span class="i18n-en">{repo.description.en}</span>
+              </p>
+              <div class="repo-meta">
+                {repo.language && <span class="lang-badge">{repo.language}</span>}
+                {(repo.tag.zh || repo.tag.en) && (
+                  <span class="meta-tag">
+                    <span class="i18n-zh">{repo.tag.zh}</span>
+                    <span class="i18n-en">{repo.tag.en}</span>
+                  </span>
+                )}
+              </div>
+            </a>
+          ) : (
+            <div class="res-card repo-card">
+              <div class="repo-card-top">
+                <h3 class="repo-name">{repo.repo}</h3>
+              </div>
+              <p class="res-card-text repo-desc">
+                <span class="i18n-zh">{repo.description.zh}</span>
+                <span class="i18n-en">{repo.description.en}</span>
+              </p>
+              <div class="repo-meta">
+                {repo.language && <span class="lang-badge">{repo.language}</span>}
+                {(repo.tag.zh || repo.tag.en) && (
+                  <span class="meta-tag">
+                    <span class="i18n-zh">{repo.tag.zh}</span>
+                    <span class="i18n-en">{repo.tag.en}</span>
+                  </span>
+                )}
+              </div>
+            </div>
+          );
+        })}
+      </div>
+    )}
+
+    {resource.openSource.allReposLink.href && (
+      <div class="opensource-footer">
+        <a
+          href={resource.openSource.allReposLink.href}
+          target={isExternalUrl(resource.openSource.allReposLink.href) ? '_blank' : undefined}
+          rel={isExternalUrl(resource.openSource.allReposLink.href) ? 'noopener' : undefined}
+          class="text-action-link"
+        >
+          <span class="i18n-zh">{resource.openSource.allReposLink.label.zh}</span>
+          <span class="i18n-en">{resource.openSource.allReposLink.label.en}</span>
+          <span class="ext-arrow" aria-hidden="true">↗</span>
+        </a>
+      </div>
+    )}
+  </div>
+</section>
+
+<!-- 5. Programming Tutorials -->
+<section
+  id={resource.programmingTutorials.anchor}
+  class="section resource-section resource-anchor-target"
+  aria-labelledby="programming-tutorials-heading"
+>
+  <div class="container">
+    <SectionHeader
+      eyebrow={resource.programmingTutorials.eyebrow}
+      title={resource.programmingTutorials.title}
+      subtitle={resource.programmingTutorials.intro}
+      headingId="programming-tutorials-heading"
+    />
+
+    <div class="prog-grid">
+      {resource.programmingTutorials.items.map((item) => {
+        const hasVersion = Boolean(item.version.zh || item.version.en);
+        const displayTitleZh = hasVersion ? stripVersionSuffix(item.title.zh, item.version.zh) : item.title.zh;
+        const displayTitleEn = hasVersion ? stripVersionSuffix(item.title.en, item.version.en) : item.title.en;
+        return (
+          <div class="res-card prog-card">
+            <div class="res-card-head">
+              <h3 class="res-card-title">
+                <span class="i18n-zh">{displayTitleZh}</span>
+                <span class="i18n-en">{displayTitleEn}</span>
+              </h3>
+              {hasVersion && (
+                <span class="version-pill">
+                  <span class="i18n-zh">{item.version.zh}</span>
+                  <span class="i18n-en">{item.version.en}</span>
+                </span>
+              )}
+            </div>
+
+            {(item.text.zh || item.text.en) && (
+              <p class="res-card-text">
+                <span class="i18n-zh">{item.text.zh}</span>
+                <span class="i18n-en">{item.text.en}</span>
+              </p>
+            )}
+
+            {(item.note.zh || item.note.en) && (
+              <p class="res-card-note">
+                <span class="i18n-zh">{item.note.zh}</span>
+                <span class="i18n-en">{item.note.en}</span>
+              </p>
+            )}
+
+            {item.lessons.length > 0 && (
+              <div class="lesson-list">
+                {item.lessons.map((lesson) => (
+                  <div class="lesson-item">
+                    <div class="lesson-head">
+                      {lesson.number && <span class="lesson-num">{lesson.number}</span>}
+                      <span class="lesson-title">
+                        <span class="i18n-zh">{lesson.title.zh}</span>
+                        <span class="i18n-en">{lesson.title.en}</span>
+                      </span>
+                    </div>
+                    {lesson.downloads.length > 0 && (
+                      <div class="download-list lesson-downloads">
+                        {lesson.downloads.map((dl) => {
+                          const hasHref = Boolean(dl.url);
+                          const isExt = isExternalUrl(dl.url);
+                          return hasHref ? (
+                            <a
+                              href={dl.url}
+                              target={isExt ? '_blank' : undefined}
+                              rel={isExt ? 'noopener' : undefined}
+                              class="download-row download-row--link"
+                            >
+                              {(dl.typeLabel.zh || dl.typeLabel.en) && (
+                                <span class="type-tag">
+                                  <span class="i18n-zh">{dl.typeLabel.zh}</span>
+                                  <span class="i18n-en">{dl.typeLabel.en}</span>
+                                </span>
+                              )}
+                              <span class="download-label">
+                                <span class="i18n-zh">{dl.label.zh}</span>
+                                <span class="i18n-en">{dl.label.en}</span>
+                              </span>
+                              <span class="ext-arrow" aria-hidden="true">{isExt ? '↗' : '→'}</span>
+                            </a>
+                          ) : (
+                            <div class="download-row">
+                              {(dl.typeLabel.zh || dl.typeLabel.en) && (
+                                <span class="type-tag">
+                                  <span class="i18n-zh">{dl.typeLabel.zh}</span>
+                                  <span class="i18n-en">{dl.typeLabel.en}</span>
+                                </span>
+                              )}
+                              <span class="download-label">
+                                <span class="i18n-zh">{dl.label.zh}</span>
+                                <span class="i18n-en">{dl.label.en}</span>
+                              </span>
+                            </div>
+                          );
+                        })}
+                      </div>
+                    )}
+                  </div>
+                ))}
+              </div>
+            )}
+
+            {item.downloads.length > 0 && (
+              <div class="download-list">
+                {item.downloads.map((dl) => {
+                  const hasHref = Boolean(dl.url);
+                  const isExt = isExternalUrl(dl.url);
+                  return hasHref ? (
+                    <a
+                      href={dl.url}
+                      target={isExt ? '_blank' : undefined}
+                      rel={isExt ? 'noopener' : undefined}
+                      class="download-row download-row--link"
+                    >
+                      {(dl.typeLabel.zh || dl.typeLabel.en) && (
+                        <span class="type-tag">
+                          <span class="i18n-zh">{dl.typeLabel.zh}</span>
+                          <span class="i18n-en">{dl.typeLabel.en}</span>
+                        </span>
+                      )}
+                      <span class="download-label">
+                        <span class="i18n-zh">{dl.label.zh}</span>
+                        <span class="i18n-en">{dl.label.en}</span>
+                      </span>
+                      <span class="ext-arrow" aria-hidden="true">{isExt ? '↗' : '→'}</span>
+                    </a>
+                  ) : (
+                    <div class="download-row">
+                      {(dl.typeLabel.zh || dl.typeLabel.en) && (
+                        <span class="type-tag">
+                          <span class="i18n-zh">{dl.typeLabel.zh}</span>
+                          <span class="i18n-en">{dl.typeLabel.en}</span>
+                        </span>
+                      )}
+                      <span class="download-label">
+                        <span class="i18n-zh">{dl.label.zh}</span>
+                        <span class="i18n-en">{dl.label.en}</span>
+                      </span>
+                    </div>
+                  );
+                })}
+              </div>
+            )}
+          </div>
+        );
+      })}
+    </div>
+  </div>
+</section>
+
+<!-- 6. Mechatronics Guides -->
+<section
+  id={resource.mechatronicsGuides.anchor}
+  class="section resource-section resource-anchor-target"
+  aria-labelledby="mechatronics-guides-heading"
+>
+  <div class="container">
+    <SectionHeader
+      eyebrow={resource.mechatronicsGuides.eyebrow}
+      title={resource.mechatronicsGuides.title}
+      subtitle={resource.mechatronicsGuides.intro}
+      headingId="mechatronics-guides-heading"
+    />
+
+    <div class="mecha-grid">
+      {resource.mechatronicsGuides.items.map((item) => {
+        const hasDownloads = item.downloads.length > 0;
+        return (
+          <div class:list={['res-card', 'mecha-card', { 'mecha-card--wide': hasDownloads }]}>
+            <h3 class="res-card-title">
+              <span class="i18n-zh">{item.title.zh}</span>
+              <span class="i18n-en">{item.title.en}</span>
+            </h3>
+            {(item.text.zh || item.text.en) && (
+              <p class="res-card-text">
+                <span class="i18n-zh">{item.text.zh}</span>
+                <span class="i18n-en">{item.text.en}</span>
+              </p>
+            )}
+            {hasDownloads && (
+              <div class="download-list">
+                {item.downloads.map((dl) => {
+                  const hasHref = Boolean(dl.url);
+                  const isExt = isExternalUrl(dl.url);
+                  return hasHref ? (
+                    <a
+                      href={dl.url}
+                      target={isExt ? '_blank' : undefined}
+                      rel={isExt ? 'noopener' : undefined}
+                      class="download-row download-row--link"
+                    >
+                      {(dl.typeLabel.zh || dl.typeLabel.en) && (
+                        <span class="type-tag">
+                          <span class="i18n-zh">{dl.typeLabel.zh}</span>
+                          <span class="i18n-en">{dl.typeLabel.en}</span>
+                        </span>
+                      )}
+                      <span class="download-label">
+                        <span class="i18n-zh">{dl.label.zh}</span>
+                        <span class="i18n-en">{dl.label.en}</span>
+                      </span>
+                      <span class="ext-arrow" aria-hidden="true">{isExt ? '↗' : '→'}</span>
+                    </a>
+                  ) : (
+                    <div class="download-row">
+                      {(dl.typeLabel.zh || dl.typeLabel.en) && (
+                        <span class="type-tag">
+                          <span class="i18n-zh">{dl.typeLabel.zh}</span>
+                          <span class="i18n-en">{dl.typeLabel.en}</span>
+                        </span>
+                      )}
+                      <span class="download-label">
+                        <span class="i18n-zh">{dl.label.zh}</span>
+                        <span class="i18n-en">{dl.label.en}</span>
+                      </span>
+                    </div>
+                  );
+                })}
+              </div>
+            )}
+          </div>
+        );
+      })}
+    </div>
+  </div>
+</section>
+
+<!-- 7. STEAM Course Resources -->
+<section
+  id={resource.steamResources.anchor}
+  class="section resource-section resource-anchor-target"
+  aria-labelledby="steam-courses-heading"
+>
+  <div class="container">
+    <SectionHeader
+      eyebrow={resource.steamResources.eyebrow}
+      title={resource.steamResources.title}
+      subtitle={resource.steamResources.intro}
+      headingId="steam-courses-heading"
+    />
+
+    <div class="steam-grid">
+      {resource.steamResources.items.map((course) => (
+        <div class="res-card steam-card">
+          <h3 class="res-card-title">
+            <span class="i18n-zh">{course.title.zh}</span>
+            <span class="i18n-en">{course.title.en}</span>
+          </h3>
+          {(course.text.zh || course.text.en) && (
+            <p class="res-card-text">
+              <span class="i18n-zh">{course.text.zh}</span>
+              <span class="i18n-en">{course.text.en}</span>
+            </p>
+          )}
+          {course.downloads.length > 0 && (
+            <div class="download-list">
+              {course.downloads.map((dl) => {
+                const hasHref = Boolean(dl.url);
+                const isExt = isExternalUrl(dl.url);
+                return hasHref ? (
+                  <a
+                    href={dl.url}
+                    target={isExt ? '_blank' : undefined}
+                    rel={isExt ? 'noopener' : undefined}
+                    class="download-row download-row--link"
+                  >
+                    {(dl.typeLabel.zh || dl.typeLabel.en) && (
+                      <span class="type-tag">
+                        <span class="i18n-zh">{dl.typeLabel.zh}</span>
+                        <span class="i18n-en">{dl.typeLabel.en}</span>
+                      </span>
+                    )}
+                    <span class="download-label">
+                      <span class="i18n-zh">{dl.label.zh}</span>
+                      <span class="i18n-en">{dl.label.en}</span>
+                    </span>
+                    <span class="ext-arrow" aria-hidden="true">{isExt ? '↗' : '→'}</span>
+                  </a>
+                ) : (
+                  <div class="download-row">
+                    {(dl.typeLabel.zh || dl.typeLabel.en) && (
+                      <span class="type-tag">
+                        <span class="i18n-zh">{dl.typeLabel.zh}</span>
+                        <span class="i18n-en">{dl.typeLabel.en}</span>
+                      </span>
+                    )}
+                    <span class="download-label">
+                      <span class="i18n-zh">{dl.label.zh}</span>
+                      <span class="i18n-en">{dl.label.en}</span>
+                    </span>
+                  </div>
+                );
+              })}
+            </div>
+          )}
+        </div>
+      ))}
+    </div>
+
+    {resource.steamResources.kitLink.href && (
+      <div class="kit-banner">
+        <p class="kit-banner-text">
+          <span class="i18n-zh">{resource.steamResources.kitLink.text.zh}</span>
+          <span class="i18n-en">{resource.steamResources.kitLink.text.en}</span>
+        </p>
+        <a href={resource.steamResources.kitLink.href} class="text-action-link">
+          <span class="i18n-zh">{resource.steamResources.kitLink.label.zh}</span>
+          <span class="i18n-en">{resource.steamResources.kitLink.label.en}</span>
+          <span aria-hidden="true">→</span>
+        </a>
+      </div>
+    )}
+  </div>
+</section>
+
+<!-- 8. Closing Slogan CTA (matching TeamPage) -->
 <section class="section cta-section" aria-labelledby="resource-cta-heading">
   <div class="container">
-    <div class="glass-card resource-cta-box">
+    <div class="res-card resource-cta-box">
       <div class="resource-cta-text">
         <h2 id="resource-cta-heading" class="section-title athletic-heading resource-cta-title">
           <span class="i18n-en">{resource.cta.title}</span>
           <span class="i18n-zh">
             {ctaSloganParts.map((part) => (
-              <span class="slogan-line i18n-zh">{part}</span>
+              <span class="slogan-line">{part}</span>
             ))}
           </span>
         </h2>
@@ -280,17 +551,53 @@ const ctaSloganParts = splitSlogan(resource.cta.sloganZh);
   </div>
 </section>
 
+<script>
+  const anchorLinks = Array.from(
+    document.querySelectorAll<HTMLAnchorElement>('[data-anchor-link]')
+  );
+  if (anchorLinks.length > 0 && 'IntersectionObserver' in window) {
+    const linkMap = new Map<string, HTMLAnchorElement>();
+    const targets: HTMLElement[] = [];
+
+    for (const link of anchorLinks) {
+      const id = link.dataset.anchorLink;
+      if (!id) continue;
+      linkMap.set(id, link);
+      const el = document.getElementById(id);
+      if (el) targets.push(el);
+    }
+
+    const setActive = (id: string) => {
+      anchorLinks.forEach((l) => l.classList.toggle('is-active', l.dataset.anchorLink === id));
+    };
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const visible = entries
+          .filter((e) => e.isIntersecting)
+          .sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top);
+        if (visible.length > 0 && visible[0].target.id) {
+          setActive(visible[0].target.id);
+        }
+      },
+      { rootMargin: '-128px 0px -60% 0px', threshold: 0 }
+    );
+
+    targets.forEach((t) => observer.observe(t));
+  }
+</script>
+
 <style>
-  /* Hero — identical full-bleed photo hero & gradient masks as TeamPage */
+  /* 1. Hero — full-bleed photo hero matching TeamPage with v3 crop & gradient */
   .resource-hero {
     position: relative;
     width: 100%;
     height: 70svh;
-    min-height: 500px;
+    min-height: 480px;
     display: flex;
     align-items: flex-end;
     overflow: hidden;
-    background-color: #0d0d0d;
+    background-color: var(--color-nav);
   }
 
   .resource-hero-media {
@@ -303,22 +610,14 @@ const ctaSloganParts = splitSlogan(resource.cta.sloganZh);
     width: 100%;
     height: 100%;
     object-fit: cover;
-    object-position: center 45%;
+    object-position: 45% 30%;
     display: block;
   }
 
   .resource-hero-fallback {
     position: absolute;
     inset: 0;
-    background: linear-gradient(135deg, #141414 0%, #261810 100%);
-  }
-
-  .resource-hero-dim {
-    position: absolute;
-    inset: 0;
-    background: rgba(8, 8, 10, 0.35);
-    z-index: 1;
-    pointer-events: none;
+    background-color: var(--color-nav);
   }
 
   .resource-hero-top-gradient {
@@ -326,9 +625,9 @@ const ctaSloganParts = splitSlogan(resource.cta.sloganZh);
     top: 0;
     left: 0;
     right: 0;
-    height: 160px;
-    background: linear-gradient(to bottom, rgba(10, 10, 12, 0.72), transparent);
-    z-index: 2;
+    height: 144px;
+    background: linear-gradient(to bottom, rgba(0, 0, 0, 0.65), transparent);
+    z-index: 1;
     pointer-events: none;
   }
 
@@ -337,8 +636,8 @@ const ctaSloganParts = splitSlogan(resource.cta.sloganZh);
     left: 0;
     right: 0;
     bottom: 0;
-    height: 62%;
-    background: linear-gradient(to top, #111111 0%, rgba(17, 17, 17, 0.76) 45%, transparent 100%);
+    height: 70%;
+    background: linear-gradient(to top, rgba(0, 0, 0, 0.8) 0%, rgba(0, 0, 0, 0.65) 45%, transparent 100%);
     z-index: 2;
     pointer-events: none;
   }
@@ -346,7 +645,7 @@ const ctaSloganParts = splitSlogan(resource.cta.sloganZh);
   .resource-hero-inner {
     position: relative;
     z-index: 3;
-    padding-bottom: 56px;
+    padding-bottom: 48px;
     max-width: 860px;
   }
 
@@ -358,7 +657,7 @@ const ctaSloganParts = splitSlogan(resource.cta.sloganZh);
     letter-spacing: 0.2em;
     color: var(--color-accent);
     text-transform: uppercase;
-    margin-bottom: 10px;
+    margin-bottom: 8px;
   }
 
   .resource-hero-title {
@@ -368,257 +667,489 @@ const ctaSloganParts = splitSlogan(resource.cta.sloganZh);
     font-style: italic;
     line-height: 1.05;
     letter-spacing: -0.02em;
-    color: #ffffff;
-    margin-bottom: 14px;
+    color: var(--color-text);
+    margin-bottom: 16px;
   }
 
   .resource-hero-subtitle {
     font-size: clamp(1rem, 1.5vw, 1.18rem);
     line-height: 1.65;
-    color: rgba(255, 255, 255, 0.9);
+    color: var(--color-text);
     max-width: 680px;
     margin: 0;
   }
 
-  /* Shared section geometry & glass card */
-  .geo-section {
-    position: relative;
-    overflow: hidden;
+  /* 2. Sticky Anchor Bar — mobile-first horizontal scroll, 44px tabs, 16px side padding */
+  .anchor-bar {
+    position: sticky;
+    top: var(--nav-height);
+    z-index: 40;
+    background-color: var(--color-nav);
+    border-bottom: 1px solid var(--color-card-border);
   }
 
-  .geo-bg {
-    position: absolute;
-    inset: 0;
-    z-index: 0;
-    pointer-events: none;
+  .anchor-bar-inner {
+    max-width: var(--container-max);
+    margin: 0 auto;
+    padding: 8px 16px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    -ms-overflow-style: none;
   }
 
-  .geo-svg {
-    width: 100%;
-    height: 100%;
-    display: block;
+  .anchor-bar-inner::-webkit-scrollbar {
+    display: none;
   }
 
-  .geo-content {
-    position: relative;
-    z-index: 1;
+  .anchor-tab {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    height: 44px;
+    padding: 0 16px;
+    border-radius: var(--radius-sm);
+    font-family: var(--font-display);
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: var(--color-text-muted);
+    white-space: nowrap;
+    flex-shrink: 0;
+    border: 1px solid transparent;
+    transition:
+      color 200ms cubic-bezier(0.16, 1, 0.3, 1),
+      border-color 200ms cubic-bezier(0.16, 1, 0.3, 1),
+      background-color 200ms cubic-bezier(0.16, 1, 0.3, 1);
   }
 
-  .glass-card {
-    border-radius: 16px;
-    background-color: rgba(42, 42, 42, 0.85);
-    border: 1px solid rgba(242, 153, 68, 0.22);
-    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.32);
+  .anchor-tab:hover,
+  .anchor-tab.is-active {
+    color: var(--color-accent);
+    background-color: var(--color-card);
+    border-color: var(--color-accent);
   }
 
-  /* Interim section */
-  .interim-lead {
-    font-size: 1.08rem;
-    line-height: 1.8;
-    color: var(--color-text);
-    max-width: 720px;
-    margin: 0 0 32px;
+  .anchor-tab:focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 2px;
+    color: var(--color-accent);
   }
 
-  .interim-grid {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 20px;
+  /* Shared Section & Card Foundations (8pt grid, minimal borders, no heavy shadows) */
+  .resource-section {
+    padding: 48px 0;
   }
 
-  /* Reusing homepage .topic-card--text-only card style with hover & focus states */
-  .topic-card {
+  .resource-anchor-target {
+    scroll-margin-top: calc(var(--nav-height) + 64px);
+  }
+
+  .res-card {
+    background-color: var(--color-card);
+    border: 1px solid var(--color-card-border);
+    border-radius: var(--radius-md);
+    padding: 24px;
     display: flex;
     flex-direction: column;
-    height: 100%;
-    overflow: hidden;
-    transition: border-color var(--transition), transform var(--transition), background-color var(--transition);
+    gap: 12px;
   }
 
-  .topic-card:hover {
+  .res-card--link {
+    transition:
+      border-color 200ms cubic-bezier(0.16, 1, 0.3, 1),
+      transform 200ms cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  .res-card--link:hover {
     border-color: var(--color-accent);
-    transform: translateY(-3px);
+    transform: translateY(-2px);
   }
 
-  .topic-card:focus-visible {
+  .res-card--link:focus-visible {
     outline: 2px solid var(--color-accent);
     outline-offset: 3px;
     border-color: var(--color-accent);
-    transform: translateY(-3px);
   }
 
-  .topic-card-body {
-    padding: 22px;
+  .res-card-head {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px 12px;
+  }
+
+  .res-card-title {
+    font-family: var(--font-display);
+    font-size: 1.2rem;
+    font-weight: 700;
+    line-height: 1.3;
+    color: var(--color-text);
+    margin: 0;
+  }
+
+  .res-card-text {
+    font-size: 0.95rem;
+    line-height: 1.65;
+    color: var(--color-text-muted);
+    margin: 0;
+  }
+
+  .res-card-note {
+    font-size: 0.88rem;
+    font-weight: 500;
+    color: var(--color-accent);
+    margin: 0;
+  }
+
+  .ext-arrow {
+    font-family: var(--font-display);
+    font-weight: 700;
+    color: var(--color-accent);
+    flex-shrink: 0;
+    transition: transform 200ms cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  /* 3. Why We Share */
+  .why-card {
+    max-width: 78ch;
+  }
+
+  .why-prose p {
+    font-size: 1rem;
+    line-height: 1.8;
+    color: var(--color-text);
+    margin: 0 0 16px;
+  }
+
+  .why-prose p:last-child {
+    margin-bottom: 0;
+  }
+
+  /* 4. Open-Source Code */
+  .opensource-intro-row {
     display: flex;
     flex-direction: column;
+    align-items: flex-start;
+    gap: 16px;
+    margin-bottom: 24px;
+  }
+
+  .opensource-body {
+    font-size: 1rem;
+    line-height: 1.7;
+    color: var(--color-text-muted);
+    max-width: 64ch;
+    margin: 0;
+  }
+
+  .res-primary-btn {
+    min-height: 44px;
+    padding: 0 24px;
+    transition:
+      background-color 200ms cubic-bezier(0.16, 1, 0.3, 1),
+      transform 200ms cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  .res-primary-btn .ext-arrow {
+    color: var(--color-on-accent);
+  }
+
+  .res-primary-btn:hover .ext-arrow {
+    transform: translate(2px, -2px);
+  }
+
+  .res-primary-btn:focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 3px;
+  }
+
+  .repo-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 16px;
+  }
+
+  .repo-card {
+    height: 100%;
+  }
+
+  .repo-card-top {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  .repo-name {
+    font-family: var(--font-display);
+    font-size: 1.1rem;
+    font-weight: 700;
+    line-height: 1.35;
+    color: var(--color-text);
+    word-break: break-word;
+    margin: 0;
+  }
+
+  .res-card--link:hover .repo-name {
+    color: var(--color-accent);
+  }
+
+  .res-card--link:hover .repo-arrow {
+    transform: translate(2px, -2px);
+  }
+
+  .repo-desc {
     flex: 1;
   }
 
-  .topic-card-num {
+  .repo-meta {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 4px;
+  }
+
+  .lang-badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 2px 10px;
+    border-radius: 999px;
+    border: 1px solid var(--color-accent);
     font-family: var(--font-display);
     font-size: 0.78rem;
     font-weight: 700;
     color: var(--color-accent);
-    margin-bottom: 6px;
-  }
-
-  .topic-card-title {
-    font-family: var(--font-display);
-    font-size: 1.15rem;
-    font-weight: 700;
-    margin-bottom: 8px;
-  }
-
-  .topic-card-desc {
-    color: var(--color-text-muted);
-    font-size: 0.9rem;
     line-height: 1.5;
-    margin-bottom: 16px;
-    flex: 1;
   }
 
-  .topic-card-cta {
-    font-family: var(--font-display);
-    font-size: 0.85rem;
-    font-weight: 600;
-    color: var(--color-accent);
-    transition: color var(--transition);
-  }
-
-  .topic-card:hover .topic-card-cta,
-  .topic-card:focus-visible .topic-card-cta {
-    text-decoration: underline;
-    text-underline-offset: 4px;
-  }
-
-  @media (min-width: 641px) {
-    .topic-card--text-only .topic-card-body {
-      justify-content: center;
-    }
-
-    .topic-card--text-only .topic-card-desc {
-      flex: 0 0 auto;
-    }
-  }
-
-  /* Resource cards (rendered automatically once zh.md / en.md contain resources) */
-  .resource-grid {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 20px;
-  }
-
-  .resource-card {
-    padding: 26px;
-    display: flex;
-    flex-direction: column;
-    gap: 10px;
-  }
-
-  .resource-card-top {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    flex-wrap: wrap;
-  }
-
-  .card-num {
-    font-family: var(--font-display);
-    font-size: 1.4rem;
-    font-weight: 800;
-    font-style: italic;
-    color: var(--color-accent);
-    line-height: 1;
-  }
-
-  .resource-tag {
-    font-family: var(--font-display);
-    font-size: 0.76rem;
-    font-weight: 700;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-    color: var(--color-accent);
-  }
-
-  .resource-status {
-    font-size: 0.76rem;
-    font-weight: 600;
-    color: var(--color-text-muted);
-    padding: 2px 8px;
-    border-radius: 999px;
-    border: 1px solid rgba(255, 255, 255, 0.16);
-    background: rgba(10, 10, 10, 0.35);
-  }
-
-  .resource-status--inline {
-    margin-left: 8px;
-  }
-
-  .resource-card-title {
-    font-size: 1.2rem;
-    font-weight: 700;
-    color: #ffffff;
-    margin: 0;
-  }
-
-  .resource-card-desc {
-    font-size: 0.94rem;
-    color: var(--color-text-muted);
-    line-height: 1.65;
-    margin: 0;
-    flex: 1;
-  }
-
-  .resource-sublist {
-    margin: 6px 0 0;
-    padding-left: 18px;
-    color: var(--color-text);
-    font-size: 0.9rem;
-    line-height: 1.65;
-    display: flex;
-    flex-direction: column;
-    gap: 4px;
-  }
-
-  .resource-card-footer {
-    margin-top: 8px;
-  }
-
-  .resource-card-link {
+  .meta-tag {
     display: inline-flex;
     align-items: center;
-    min-height: 44px;
-    font-family: var(--font-display);
-    font-size: 0.88rem;
+    padding: 2px 10px;
+    border-radius: 999px;
+    border: 1px solid var(--color-card-border);
+    background-color: var(--color-bg);
+    font-size: 0.78rem;
     font-weight: 600;
-    color: var(--color-accent);
-    transition: color var(--transition);
+    color: var(--color-text-muted);
+    line-height: 1.5;
   }
 
-  .resource-card-link:hover {
+  .opensource-footer {
+    margin-top: 24px;
+  }
+
+  .text-action-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 44px;
+    font-family: var(--font-display);
+    font-size: 0.95rem;
+    font-weight: 700;
+    color: var(--color-accent);
+    transition: color 200ms cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  .text-action-link:hover {
     color: var(--color-accent-dark);
     text-decoration: underline;
     text-underline-offset: 4px;
   }
 
-  .resource-card-link:focus-visible,
-  .resource-cta-actions a:focus-visible {
-    outline: 2px solid var(--color-accent);
-    outline-offset: 3px;
+  .text-action-link:hover .ext-arrow {
+    transform: translate(2px, -2px);
   }
 
-  /* Closing CTA — matching TeamPage */
-  .resource-cta-box {
-    padding: 36px 40px;
+  .text-action-link:focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 3px;
+    border-radius: var(--radius-sm);
+  }
+
+  /* 5. Programming Tutorials */
+  .prog-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 16px;
+  }
+
+  .version-pill {
+    display: inline-flex;
+    align-items: center;
+    padding: 2px 10px;
+    border-radius: 999px;
+    border: 1px solid var(--color-accent);
+    font-family: var(--font-display);
+    font-size: 0.78rem;
+    font-weight: 700;
+    color: var(--color-accent);
+    line-height: 1.5;
+    white-space: nowrap;
+  }
+
+  .lesson-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-top: 4px;
+  }
+
+  .lesson-item {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 12px;
+    border-radius: var(--radius-sm);
+    background-color: var(--color-bg);
+    border: 1px solid var(--color-card-border);
+  }
+
+  .lesson-head {
+    display: flex;
+    align-items: baseline;
+    gap: 12px;
+  }
+
+  .lesson-num {
+    font-family: var(--font-display);
+    font-size: 0.85rem;
+    font-weight: 800;
+    color: var(--color-accent);
+    flex-shrink: 0;
+  }
+
+  .lesson-title {
+    font-size: 0.95rem;
+    font-weight: 600;
+    color: var(--color-text);
+  }
+
+  .lesson-downloads {
+    margin-top: 0;
+  }
+
+  /* Shared Download Rows (min-height 44px touch target) */
+  .download-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-top: auto;
+    padding-top: 4px;
+  }
+
+  .download-row {
     display: flex;
     align-items: center;
-    justify-content: space-between;
-    gap: 28px;
-    flex-wrap: wrap;
+    gap: 12px;
+    min-height: 44px;
+    padding: 8px 12px;
+    border-radius: var(--radius-sm);
+    background-color: var(--color-bg);
+    border: 1px solid var(--color-card-border);
+  }
+
+  .download-row--link {
+    transition:
+      border-color 200ms cubic-bezier(0.16, 1, 0.3, 1),
+      background-color 200ms cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  .download-row--link:hover {
+    border-color: var(--color-accent);
+    background-color: var(--color-nav);
+  }
+
+  .download-row--link:hover .download-label {
+    color: var(--color-accent);
+  }
+
+  .download-row--link:hover .ext-arrow {
+    transform: translate(2px, -2px);
+  }
+
+  .download-row--link:focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 2px;
+    border-color: var(--color-accent);
+  }
+
+  .type-tag {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 2px 8px;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--color-accent);
+    font-family: var(--font-display);
+    font-size: 0.74rem;
+    font-weight: 700;
+    color: var(--color-accent);
+    white-space: nowrap;
+    flex-shrink: 0;
+    line-height: 1.4;
+  }
+
+  .download-label {
+    flex: 1;
+    min-width: 0;
+    font-size: 0.9rem;
+    font-weight: 500;
+    line-height: 1.45;
+    color: var(--color-text);
+    transition: color 200ms cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  /* 6. Mechatronics Guides — mobile 1 col, desktop 3 cols */
+  .mecha-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 16px;
+  }
+
+  /* 7. STEAM Course Resources — auto-wrapping cards */
+  .steam-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 16px;
+  }
+
+  .steam-card {
+    height: 100%;
+  }
+
+  .kit-banner {
+    margin-top: 24px;
+    padding: 16px 24px;
+    border-radius: var(--radius-md);
+    background-color: var(--color-card);
+    border: 1px solid var(--color-card-border);
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+  }
+
+  .kit-banner-text {
+    font-size: 0.95rem;
+    color: var(--color-text-muted);
+    margin: 0;
+  }
+
+  /* 8. Closing CTA (matching TeamPage) */
+  .resource-cta-box {
+    padding: 24px;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 24px;
   }
 
   .resource-cta-text {
-    flex: 1 1 380px;
     min-width: 0;
   }
 
@@ -635,32 +1166,97 @@ const ctaSloganParts = splitSlogan(resource.cta.sloganZh);
 
   .resource-cta-actions .btn {
     min-height: 44px;
-    transition: background-color 220ms cubic-bezier(0.16, 1, 0.3, 1), color 220ms cubic-bezier(0.16, 1, 0.3, 1), transform 220ms cubic-bezier(0.16, 1, 0.3, 1);
+    transition:
+      background-color 200ms cubic-bezier(0.16, 1, 0.3, 1),
+      color 200ms cubic-bezier(0.16, 1, 0.3, 1),
+      border-color 200ms cubic-bezier(0.16, 1, 0.3, 1),
+      transform 200ms cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  .resource-cta-actions .btn:focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 3px;
   }
 
   .slogan-line {
-    display: inline;
+    display: block;
     white-space: nowrap;
   }
 
-  @media (max-width: 768px) {
-    .slogan-line {
-      display: block;
+  /* Responsive Breakpoints (Mobile-first) */
+  @media (min-width: 640px) {
+    .mecha-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
     }
 
-    .resource-grid {
-      grid-template-columns: 1fr;
+    .mecha-card--wide {
+      grid-column: 1 / -1;
+    }
+
+    .steam-grid {
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr));
+    }
+
+    .kit-banner {
+      flex-direction: row;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
     }
   }
 
-  @media (max-width: 640px) {
-    .interim-grid {
-      grid-template-columns: 1fr;
+  @media (min-width: 768px) {
+    .resource-hero-inner {
+      padding-bottom: 56px;
     }
 
-    .resource-cta-box,
-    .resource-card {
-      padding: 24px 20px;
+    .anchor-bar-inner {
+      padding: 8px 24px;
+      gap: 12px;
+    }
+
+    .resource-section {
+      padding: 64px 0;
+    }
+
+    .opensource-intro-row {
+      flex-direction: row;
+      align-items: center;
+      justify-content: space-between;
+      gap: 24px;
+    }
+
+    .repo-grid,
+    .prog-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 24px;
+    }
+
+    .mecha-grid,
+    .steam-grid {
+      gap: 24px;
+    }
+
+    .resource-cta-box {
+      padding: 32px 40px;
+      flex-direction: row;
+      align-items: center;
+      justify-content: space-between;
+      gap: 32px;
+    }
+
+    .resource-cta-text {
+      flex: 1 1 380px;
+    }
+
+    .slogan-line {
+      display: inline;
+    }
+  }
+
+  @media (min-width: 1024px) {
+    .mecha-grid {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
     }
   }
 </style>

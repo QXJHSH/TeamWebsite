@@ -4,32 +4,224 @@ subtitle: "把我們在自己的巢裡學會的程式、教學與 STEAM 課程�
 heroImage: "hero.jpg"
 slug: "resource"
 order: 3
-ctaSloganZh: "從一個巢出發，遍及整片森林"
 
 hero:
   eyebrow: "FRC 10114 · RESOURCE"
   title: "Resource"
   subtitle: "把我們在自己的巢裡學會的程式、教學與 STEAM 課程分享出去，幫助其他隊伍、學校和老師長出自己的巢，讓巢遍及整片森林。"
+  heroImage: "hero.jpg"
 
-interim:
-  description: "我們正在整理在自己的巢裡累積的程式、教學與課程，準備分享給更多隊伍與學校，讓巢遍及整片森林。在那之前，歡迎先看看這些內容。"
-  cards:
-    - title: "教育材料包"
-      description: "我們設計並帶進校園的 STEAM 教具與課程。"
-      href: "/impact/education-kits"
-    - title: "認識我們"
-      description: "看看我們的巢從哪裡開始。"
-      href: "/team"
+anchorNav:
+  - key: "openSource"
+    anchor: "#open-source"
+    label: "開源程式碼"
+  - key: "programmingTutorials"
+    anchor: "#programming-tutorials"
+    label: "程式教學"
+  - key: "mechatronicsGuides"
+    anchor: "#mechatronics-guides"
+    label: "機電知識"
+  - key: "steamResources"
+    anchor: "#steam-courses"
+    label: "STEAM 課程"
 
-# 之後把資源清單加到 resources（或 resourceSections），頁面會自動改顯示資源卡並取代過渡區塊
-resources: []
+whyShare:
+  eyebrow: "WHY WE SHARE"
+  title: "為什麼分享資源"
+  body: "我們從自己的巢出發，在設計、加工、寫程式和帶課程的過程中，一點一點孕育自己的能力。這些能力不只屬於我們，所以我們把學到的整理成教學、程式碼和課程資源，公開分享出去。\n\n我們希望其他隊伍、學校和老師不必從零開始，就能用這些資源踏出第一步，在自己的地方長出自己的巢，讓巢遍及整片森林。"
+
+openSource:
+  eyebrow: "OPEN-SOURCE CODE"
+  anchor: "open-source"
+  title: "開源程式碼"
+  body: "我們會實時開源我們的程式在 GitHub 上，希望可以通過開源的方式幫助到各隊伍學習！"
+  primaryButton:
+    label: "Visit Our GitHub"
+    href: "https://github.com/FRC-Team-10114"
+    external: true
+  featuredRepos:
+    - key: "motor-control-teach"
+      repo: "MotorControl_teach"
+      url: "https://github.com/FRC-Team-10114/MotorControl_teach"
+      language: "Java"
+      tag: "新手教學"
+      description: "給新手的馬達控制教學程式，示範四種常見馬達的宣告、設定（電流限制、coast 模式、轉向），以及輸出速度、電壓與停止，程式內附中文註解。"
+    - key: "2026-competition"
+      repo: "2026-Competition"
+      url: "https://github.com/FRC-Team-10114/2026-Competition"
+      language: "Java"
+      tag: "2026 賽季"
+      description: "2026 賽季比賽用機器人程式，包含 swerve 底盤、射擊、吸取、攀爬、儲球，以及視覺定位與自動路徑。"
+    - key: "houston-alphabot"
+      repo: "FRC-Team-10114-2026_Houston_AlphaBot"
+      url: "https://github.com/FRC-Team-10114/FRC-Team-10114-2026_Houston_AlphaBot"
+      language: "Java"
+      tag: "AlphaBot"
+      description: "2026 休士頓 AlphaBot 程式，包含 swerve 底盤、射擊、吸取、儲球輸送與視覺定位。"
+  allReposLink:
+    label: "查看全部 repo"
+    href: "https://github.com/FRC-Team-10114"
+    external: true
+
+programmingTutorials:
+  eyebrow: "PROGRAMMING TUTORIALS"
+  anchor: "programming-tutorials"
+  title: "程式教學"
+  intro: "從 Java 入門、開發環境安裝，到 FRC 機器人程式開發，一步一步建立完整的程式觀念。"
+  items:
+    - key: "java"
+      title: "Java 基礎教學"
+      text: "Java 是一種物件導向程式語言，也是 FRC 機器人競賽中官方主要支援的語言之一。我們推薦初學者使用 W3Schools 的 Java 教程，從 Java 入門一路學到 Java 繼承。"
+      status: "available"
+      downloads:
+        - label: "W3Schools Java 教程"
+          type: "external"
+          url: "https://www.w3schools.com/java/default.asp"
+    - key: "setup"
+      title: "環境安裝"
+      text: "安裝 FRC 程式開發需要的軟體：WPILib VS Code、FRC Game Tools、REV Hardware Client 2 與 Phoenix Tuner X。"
+      status: "available"
+      downloads: []
+    - key: "frc"
+      title: "FRC 程式教學"
+      text: "FRC 機器人程式開發的基礎教學，從認識程式架構，到馬達與底盤的運作控制。"
+      status: "available"
+      lessons:
+        - number: "00"
+          title: "認識程式架構"
+          status: "available"
+        - number: "01"
+          title: "馬達控制"
+          status: "available"
+          downloads:
+            - label: "教學程式 MotorControl_teach（GitHub）"
+              type: "github"
+              url: "https://github.com/FRC-Team-10114/MotorControl_teach"
+        - number: "02"
+          title: "底盤控制"
+          status: "available"
+    - key: "driver-simulator"
+      title: "Driver 操作模擬器（2025 版）"
+      version: "2025 版"
+      text: "MoSimulator by MoStudios。下載軟體自行練習，在遊戲中選擇喜歡的隊伍機型，把 Camera 調為 Driver Station，挑戰你的最佳分數！"
+      note: "2026 版即將推出"
+      downloads:
+        - label: "下載 MoSimulator"
+          type: "external"
+          url: "https://mostudios.itch.io/mosimulator"
+
+mechatronicsGuides:
+  eyebrow: "MECHATRONICS GUIDES"
+  anchor: "mechatronics-guides"
+  title: "機電知識"
+  intro: "整理機器人製造常用的工具、機具、材料、配電與電腦繪圖知識，讓剛起步的隊伍也能打好基礎。"
+  items:
+    - key: "hand-tools"
+      title: "基礎工具使用"
+      text: "認識手線鋸、手電鑽、銼刀、虎鉗等常用基礎工具，以及它們的功能與使用注意事項。"
+    - key: "power-tools"
+      title: "電動機具操作"
+      text: "認識鑽床、帶鋸機、砂帶機、圓鋸機、銑床、車床、雷切機、CNC 銑床與 3D 列印機，以及正確的操作方法與安全注意事項。"
+    - key: "cad"
+      title: "電腦繪圖"
+      text: "電腦繪圖（CAD）讓我們在建造實體機器人之前，先在虛擬世界中完整地設計、模擬和優化。我們團隊主要使用 Inventor 和 Rhino。"
+      downloads: []
+    - key: "inventor-tutorials"
+      title: "Inventor 教學影片"
+      text: "我們製作的 Inventor 教學影片，從教育帳號申請、軟體安裝、2D 草圖，到 3D 建模、組合檔與進階功能，分成基礎篇和進階篇兩個播放清單。"
+      downloads:
+        - label: "【Inventor 教學】基礎篇（YouTube 播放清單）"
+          type: "video"
+          url: "https://www.youtube.com/playlist?list=PL75CHmune7m1QR1OlRDni1sGmiq1lfKFl"
+        - label: "【Inventor 教學】進階篇（YouTube 播放清單）"
+          type: "video"
+          url: "https://www.youtube.com/playlist?list=PL75CHmune7m2JyD2uNR-rDIABpGiUO_3b"
+    - key: "open-cad"
+      title: "開源 CAD"
+      text: "分享我們設計的 CAD 檔案，讓其他隊伍可以直接參考、修改使用。"
+      downloads: []
+    - key: "materials"
+      title: "常用材料介紹"
+      text: "快速了解機器人製造中常見的金屬材料、塑膠材料、傳動系統零件與 3D 列印材料，以及它們的特性與應用。"
+    - key: "wiring"
+      title: "基本配電"
+      text: "機器人的配電系統負責把電池的能量送到每一個電子元件，也讓主控制器的指令準確、安全地傳達到馬達和感測器。良好的配電系統是機器人穩定運作的基石。"
+
+steamResources:
+  eyebrow: "STEAM COURSE RESOURCES"
+  anchor: "steam-courses"
+  title: "STEAM 課程資源"
+  intro: "除了機器人賽事，我們也把熱情傳遞給更多孩子，透過引導式的 STEAM 課程，從小培養解決問題、團隊合作與動手實作的能力。我們的課程整合了新北市錦和自造教育及科技中心的資源，希望和老師們一起為 STEAM 教育注入更多活力。"
+  items:
+    - key: "matrix"
+      title: "MATRIX 機器人"
+      text: "MATRIX 機器人系統是新手的教學入口，從硬體組裝、電子電路配置到程式編寫，一步步帶你踏入機器人世界。"
+      downloads:
+        - label: "00 下載 Matrixblock"
+          type: "external"
+          url: "https://www.matrixrobotics.com/matrixblock-software"
+        - label: "01 MATRIX 基礎介紹"
+          type: "pdf"
+          url: "https://drive.google.com/file/d/16Jjp79NoxDY46dxIVlH-5Xss0Fu3zRqn"
+        - label: "02 組裝遙控機器人－【基礎版】單伺服馬達（無抬升手臂）"
+          type: "pdf"
+          url: "https://drive.google.com/file/d/1Dw9aSrnp2PxV4zgmq-xavZ5AJ0S4gXbF"
+        - label: "02 組裝遙控機器人－【進階版】多伺服馬達（有抬升手臂）｜2025 太空能量保衛戰基本車 組裝圖"
+          type: "pdf"
+          url: "https://drive.google.com/file/d/1Zfubke7Wo6ZkiLAmBJjxJJqJ7Kx72Arx"
+        - label: "03 MATRIX 程式控制"
+          type: "pdf"
+          url: "https://drive.google.com/file/d/1mwdYCdBBC53ZcnGMhhcXYHi1PIQ2hfa-"
+        - label: "04 MATRIX R4 遙控＋自動階段控制"
+          type: "pdf"
+          url: "https://drive.google.com/file/d/1XwcbptAHeZITAAQ1nMPaHAqn6-YtPoMr"
+    - key: "flip-light"
+      title: "窗花翻轉燈"
+      text: "結合中華傳統窗花文化與現代科技的 STEAM 專案。學生親手製作翻轉燈，理解「電路通路與斷路」的概念，並透過設計窗花圖案，認識傳統工藝之美。"
+      downloads:
+        - label: "教學簡報（PDF）"
+          type: "pdf"
+          url: "https://drive.google.com/file/d/1lvNJYCgnmkMDmzGAUjTdwGPNsoddL5g4"
+        - label: "教學簡報（PowerPoint）"
+          type: "slides"
+          url: "https://docs.google.com/presentation/d/1ew3yewzwlHkzutmgfMhtn1fpPCAcNwP4"
+        - label: "雷切圖檔（資料夾）"
+          type: "laser-cut"
+          url: "https://drive.google.com/drive/folders/1Ml9NbV9HTcuir3Igjzo31PGjNhGYDwMh"
+    - key: "paper-circuit"
+      title: "紙電路設計－發光卡片"
+      text: "把基礎電學轉化為藝術創作媒材的 STEAM 專案。學生在鋪設導電膠帶、規劃電路路徑的過程中，把自己的繪畫與設計點亮成獨一無二的科技藝術品。"
+      downloads:
+        - label: "教學簡報（PDF）"
+          type: "pdf"
+          url: "https://drive.google.com/file/d/14UcZR33xFY3POh-M2eUZv1GaOMJh0ZeW"
+        - label: "雷切圖檔（資料夾）"
+          type: "laser-cut"
+          url: "https://drive.google.com/drive/folders/1IOb0qA5kkb2tV3Em0hXNmyMuhQ6Xo5wd"
+  kitLink:
+    text: "想申請實體教育材料包？"
+    label: "前往教育材料包"
+    href: "/impact/education-kits"
+
+downloadTypes:
+  slides: "簡報"
+  pdf: "PDF"
+  laser-cut: "雷切圖"
+  folder: "資料夾"
+  github: "GitHub"
+  external: "外部網站"
+  video: "影片"
 
 cta:
   title: "From One Nest to Many"
+  titleZh: "從一個巢出發，遍及整片森林"
   description: "資源分享出去，巢就能在更多地方長出來。歡迎看看我們走過的路，或與我們聯繫，一起讓巢遍及整片森林。"
   buttons:
     - label: "我們的影響力"
       href: "/impact"
     - label: "聯絡我們"
       href: "/contact-us"
+
+photos:
+  hero: "hero.jpg"
 ---

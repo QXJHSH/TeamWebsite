@@ -1307,48 +1307,111 @@ export function getStudentCampsZhData(): StudentCampsZhData {
   };
 }
 
-export interface ResourceCardItem {
-  category: { zh: string; en: string };
-  title: { zh: string; en: string };
-  description: { zh: string; en: string };
-  href: string;
-  linkLabel: { zh: string; en: string };
+export interface ResourceBiText {
+  zh: string;
+  en: string;
+}
+
+export interface ResourceAnchorItem {
+  key: string;
+  anchor: string;
+  label: ResourceBiText;
+}
+
+export interface ResourceDownloadItem {
+  label: ResourceBiText;
+  type: string;
+  typeLabel: ResourceBiText;
+  url: string;
+}
+
+export interface ResourceLessonItem {
+  number: string;
+  title: ResourceBiText;
   status: string;
-  subItems: Array<{ label: { zh: string; en: string }; status: string }>;
+  downloads: ResourceDownloadItem[];
 }
 
-export interface ResourceSection {
-  eyebrow: string;
-  title: { zh: string; en: string };
-  intro: { zh: string; en: string };
-  items: ResourceCardItem[];
+export interface ResourceFeaturedRepo {
+  key: string;
+  repo: string;
+  url: string;
+  language: string;
+  tag: ResourceBiText;
+  description: ResourceBiText;
 }
 
-export interface ResourceInterimCard {
-  title: { zh: string; en: string };
-  description: { zh: string; en: string };
+export interface ResourceLinkButton {
+  label: ResourceBiText;
   href: string;
+  external: boolean;
+}
+
+export interface ResourceCardItem {
+  key: string;
+  title: ResourceBiText;
+  version: ResourceBiText;
+  text: ResourceBiText;
+  note: ResourceBiText;
+  status: string;
+  downloads: ResourceDownloadItem[];
+  lessons: ResourceLessonItem[];
 }
 
 export interface ResourcePageData {
   hero: {
     eyebrow: string;
     title: string;
-    subtitle: { zh: string; en: string };
+    subtitle: ResourceBiText;
     photo: ImpactPhotoSlot;
   };
-  interim: {
-    description: { zh: string; en: string };
-    cards: ResourceInterimCard[];
+  anchorNav: ResourceAnchorItem[];
+  whyShare: {
+    eyebrow: string;
+    title: ResourceBiText;
+    body: ResourceBiText;
   };
-  resources: ResourceCardItem[];
-  sections: ResourceSection[];
-  hasResources: boolean;
+  openSource: {
+    eyebrow: string;
+    anchor: string;
+    title: ResourceBiText;
+    body: ResourceBiText;
+    primaryButton: ResourceLinkButton;
+    featuredRepos: ResourceFeaturedRepo[];
+    allReposLink: ResourceLinkButton;
+  };
+  programmingTutorials: {
+    eyebrow: string;
+    anchor: string;
+    title: ResourceBiText;
+    intro: ResourceBiText;
+    items: ResourceCardItem[];
+  };
+  mechatronicsGuides: {
+    eyebrow: string;
+    anchor: string;
+    title: ResourceBiText;
+    intro: ResourceBiText;
+    items: ResourceCardItem[];
+  };
+  steamResources: {
+    eyebrow: string;
+    anchor: string;
+    title: ResourceBiText;
+    intro: ResourceBiText;
+    items: ResourceCardItem[];
+    kitLink: {
+      text: ResourceBiText;
+      label: ResourceBiText;
+      href: string;
+    };
+  };
+  downloadTypes: Record<string, ResourceBiText>;
   cta: {
     title: string;
     sloganZh: string;
-    description: { zh: string; en: string };
-    buttons: Array<{ label: { zh: string; en: string }; href: string }>;
+    description: ResourceBiText;
+    buttons: Array<{ label: ResourceBiText; href: string }>;
   };
 }
 
@@ -1365,7 +1428,7 @@ export function getResourcePageData(): ResourcePageData {
   const zd = zhDoc.data;
   const ed = enDoc.data;
 
-  const bi = (zVal: unknown, eVal?: unknown): { zh: string; en: string } => {
+  const bi = (zVal: unknown, eVal?: unknown): ResourceBiText => {
     if (zVal && typeof zVal === 'object' && !Array.isArray(zVal)) {
       const rec = zVal as Record<string, unknown>;
       const zh = typeof rec.zh === 'string' ? rec.zh.trim() : '';
@@ -1378,52 +1441,86 @@ export function getResourcePageData(): ResourcePageData {
   };
 
   const heroFilename =
-    String(zd.photos?.hero ?? zd.heroImage ?? ed.heroImage ?? 'hero.jpg').trim() || 'hero.jpg';
-  const ownHeroImg = resolveImage(relFolder, heroFilename);
-  const heroPhoto: ImpactPhotoSlot = ownHeroImg
-    ? { filename: heroFilename, image: ownHeroImg }
-    : {
-        filename: '設備/02-laser-cutter.jpg',
-        image: resolveImage('02_Team', '設備/02-laser-cutter.jpg'),
-      };
+    String(
+      zd.photos?.hero ?? zd.hero?.heroImage ?? zd.heroImage ?? ed.heroImage ?? 'hero.jpg'
+    ).trim() || 'hero.jpg';
+  const heroPhoto: ImpactPhotoSlot = {
+    filename: heroFilename,
+    image: resolveImage(relFolder, heroFilename),
+  };
 
   const zHero = zd.hero ?? {};
   const eHero = ed.hero ?? {};
 
-  const parseSubItems = (zRaw: unknown, eRaw: unknown) => {
+  // Parse download type labels dictionary
+  const zDt = (zd.downloadTypes && typeof zd.downloadTypes === 'object'
+    ? zd.downloadTypes
+    : {}) as Record<string, unknown>;
+  const eDt = (ed.downloadTypes && typeof ed.downloadTypes === 'object'
+    ? ed.downloadTypes
+    : {}) as Record<string, unknown>;
+  const downloadTypes: Record<string, ResourceBiText> = {};
+  const dtKeys = new Set([...Object.keys(zDt), ...Object.keys(eDt)]);
+  for (const k of dtKeys) {
+    downloadTypes[k] = bi(zDt[k], eDt[k]);
+  }
+
+  const parseDownloads = (zRaw: unknown, eRaw: unknown): ResourceDownloadItem[] => {
     const zArr = Array.isArray(zRaw) ? zRaw : [];
     const eArr = Array.isArray(eRaw) ? eRaw : [];
     const len = Math.max(zArr.length, eArr.length);
-    const out: Array<{ label: { zh: string; en: string }; status: string }> = [];
+    const out: ResourceDownloadItem[] = [];
     for (let i = 0; i < len; i++) {
-      const zi = zArr[i];
-      const ei = eArr[i];
-      if (typeof zi === 'string' || typeof ei === 'string') {
-        const label = bi(zi, ei);
-        if (label.zh || label.en) out.push({ label, status: '' });
-      } else if ((zi && typeof zi === 'object') || (ei && typeof ei === 'object')) {
-        const zObj = (zi && typeof zi === 'object' ? zi : {}) as Record<string, unknown>;
-        const eObj = (ei && typeof ei === 'object' ? ei : {}) as Record<string, unknown>;
-        const num = String(zObj.number ?? eObj.number ?? '').trim();
-        const titleBi = bi(zObj.title ?? zObj.label ?? zObj.zh, eObj.title ?? eObj.label ?? eObj.en);
-        const label = num
-          ? {
-              zh: titleBi.zh ? `${num}. ${titleBi.zh}` : num,
-              en: titleBi.en ? `${num}. ${titleBi.en}` : num,
-            }
-          : titleBi;
-        const status = String(zObj.status ?? eObj.status ?? '').trim();
-        if (label.zh || label.en) out.push({ label, status });
-      }
+      const zObj = (zArr[i] && typeof zArr[i] === 'object' ? zArr[i] : {}) as Record<string, any>;
+      const eObj = (eArr[i] && typeof eArr[i] === 'object' ? eArr[i] : {}) as Record<string, any>;
+      const label = bi(zObj.label, eObj.label);
+      const url = String(zObj.url ?? eObj.url ?? zObj.href ?? eObj.href ?? '').trim();
+      const type = String(zObj.type ?? eObj.type ?? '').trim();
+      if (!label.zh && !label.en) continue;
+      const typeLabel = downloadTypes[type] ?? { zh: type, en: type };
+      out.push({ label, type, typeLabel, url });
     }
     return out;
   };
 
-  const parseResourceItems = (zRaw: unknown, eRaw: unknown): ResourceCardItem[] => {
+  const parseLessons = (zRaw: unknown, eRaw: unknown): ResourceLessonItem[] => {
     const zArr = Array.isArray(zRaw) ? zRaw : [];
     const eArr = Array.isArray(eRaw) ? eRaw : [];
     const len = Math.max(zArr.length, eArr.length);
-    const items: ResourceCardItem[] = [];
+    const out: ResourceLessonItem[] = [];
+    for (let i = 0; i < len; i++) {
+      const zObj = (zArr[i] && typeof zArr[i] === 'object' ? zArr[i] : {}) as Record<string, any>;
+      const eMatch =
+        zObj.number !== undefined &&
+        eArr.find(
+          (x: any) => x && typeof x === 'object' && String(x.number) === String(zObj.number)
+        );
+      const eObj = (
+        eMatch && typeof eMatch === 'object'
+          ? eMatch
+          : eArr[i] && typeof eArr[i] === 'object'
+            ? eArr[i]
+            : {}
+      ) as Record<string, any>;
+
+      const status = String(zObj.status ?? eObj.status ?? '').trim();
+      if (status === 'in-progress' || status === 'inProgress') continue;
+
+      const number = String(zObj.number ?? eObj.number ?? '').trim();
+      const title = bi(zObj.title, eObj.title);
+      if (!title.zh && !title.en) continue;
+
+      const downloads = parseDownloads(zObj.downloads, eObj.downloads);
+      out.push({ number, title, status, downloads });
+    }
+    return out;
+  };
+
+  const parseItems = (zRaw: unknown, eRaw: unknown): ResourceCardItem[] => {
+    const zArr = Array.isArray(zRaw) ? zRaw : [];
+    const eArr = Array.isArray(eRaw) ? eRaw : [];
+    const len = Math.max(zArr.length, eArr.length);
+    const out: ResourceCardItem[] = [];
     for (let i = 0; i < len; i++) {
       const zObj = (zArr[i] && typeof zArr[i] === 'object' ? zArr[i] : {}) as Record<string, any>;
       const eMatch =
@@ -1437,128 +1534,122 @@ export function getResourcePageData(): ResourcePageData {
       ) as Record<string, any>;
 
       const title = bi(zObj.title ?? zObj.name, eObj.title ?? eObj.name);
-      const description = bi(
-        zObj.description ?? zObj.text ?? zObj.body,
-        eObj.description ?? eObj.text ?? eObj.body
+      const text = bi(
+        zObj.text ?? zObj.description ?? zObj.body,
+        eObj.text ?? eObj.description ?? eObj.body
       );
-      if (!title.zh && !title.en && !description.zh && !description.en) continue;
+      if (!title.zh && !title.en && !text.zh && !text.en) continue;
 
-      const category = bi(zObj.category ?? zObj.tag, eObj.category ?? eObj.tag);
-      const href = String(zObj.href ?? eObj.href ?? zObj.url ?? eObj.url ?? zObj.link ?? eObj.link ?? '').trim();
-      const rawLinkLabel = bi(zObj.linkLabel ?? zObj.ctaLabel, eObj.linkLabel ?? eObj.ctaLabel);
-      const linkLabel = {
-        zh: rawLinkLabel.zh || '前往查看',
-        en: rawLinkLabel.en || 'View Resource',
-      };
-      const status = String(zObj.status ?? eObj.status ?? '').trim();
-      const subItems = parseSubItems(
-        zObj.lessons ?? zObj.topics ?? zObj.items,
-        eObj.lessons ?? eObj.topics ?? eObj.items
-      );
-
-      items.push({ category, title, description, href, linkLabel, status, subItems });
+      out.push({
+        key: String(zObj.key ?? eObj.key ?? `item-${i}`).trim(),
+        title,
+        version: bi(zObj.version, eObj.version),
+        text,
+        note: bi(zObj.note, eObj.note),
+        status: String(zObj.status ?? eObj.status ?? '').trim(),
+        downloads: parseDownloads(zObj.downloads, eObj.downloads),
+        lessons: parseLessons(zObj.lessons, eObj.lessons),
+      });
     }
-    return items;
+    return out;
   };
 
-  const resources = parseResourceItems(zd.resources, ed.resources);
-
-  const sections: ResourceSection[] = [];
-  const zRawSections = zd.resourceSections ?? zd.sections ?? zd.categories;
-  const eRawSections = ed.resourceSections ?? ed.sections ?? ed.categories;
-  if (Array.isArray(zRawSections) || Array.isArray(eRawSections)) {
-    const zSecArr = Array.isArray(zRawSections) ? zRawSections : [];
-    const eSecArr = Array.isArray(eRawSections) ? eRawSections : [];
-    const len = Math.max(zSecArr.length, eSecArr.length);
-    for (let i = 0; i < len; i++) {
-      const zs = (zSecArr[i] && typeof zSecArr[i] === 'object' ? zSecArr[i] : {}) as Record<string, any>;
-      const es = (eSecArr[i] && typeof eSecArr[i] === 'object' ? eSecArr[i] : {}) as Record<string, any>;
-      const items = parseResourceItems(zs.items ?? zs.resources, es.items ?? es.resources);
-      if (items.length === 0) continue;
-      sections.push({
-        eyebrow: String(es.eyebrow ?? zs.eyebrow ?? 'RESOURCE'),
-        title: bi(zs.title, es.title),
-        intro: bi(zs.intro ?? zs.description, es.intro ?? es.description),
-        items,
-      });
-    }
-  }
-
-  // Also support named resource section blocks (e.g. openSource, programmingTutorials, mechatronicsGuides, steamResources)
-  const namedSectionKeys = ['openSource', 'programmingTutorials', 'mechatronicsGuides', 'steamResources'] as const;
-  for (const key of namedSectionKeys) {
-    const zs = (zd[key] && typeof zd[key] === 'object' ? zd[key] : null) as Record<string, any> | null;
-    const es = (ed[key] && typeof ed[key] === 'object' ? ed[key] : null) as Record<string, any> | null;
-    if (!zs && !es) continue;
-
-    let items = parseResourceItems(zs?.items, es?.items);
-    if (items.length === 0 && (zs?.body || es?.body)) {
-      const firstBtnZ = Array.isArray(zs?.buttons) ? zs.buttons[0] : undefined;
-      const firstBtnE = Array.isArray(es?.buttons) ? es.buttons[0] : undefined;
-      const desc = bi(zs?.body, es?.body);
-      const note = bi(zs?.note, es?.note);
-      const combinedDesc = {
-        zh: [desc.zh, note.zh].filter(Boolean).join(' '),
-        en: [desc.en, note.en].filter(Boolean).join(' '),
+  // Anchor Nav
+  const zAnchorArr = Array.isArray(zd.anchorNav) ? zd.anchorNav : [];
+  const eAnchorArr = Array.isArray(ed.anchorNav) ? ed.anchorNav : [];
+  const anchorNav: ResourceAnchorItem[] = Array.from(
+    { length: Math.max(zAnchorArr.length, eAnchorArr.length) },
+    (_, i) => {
+      const zObj = (zAnchorArr[i] && typeof zAnchorArr[i] === 'object' ? zAnchorArr[i] : {}) as Record<string, any>;
+      const eMatch =
+        zObj.key && eAnchorArr.find((x: any) => x && typeof x === 'object' && x.key === zObj.key);
+      const eObj = (
+        eMatch && typeof eMatch === 'object'
+          ? eMatch
+          : eAnchorArr[i] && typeof eAnchorArr[i] === 'object'
+            ? eAnchorArr[i]
+            : {}
+      ) as Record<string, any>;
+      return {
+        key: String(zObj.key ?? eObj.key ?? `anchor-${i}`).trim(),
+        anchor: String(zObj.anchor ?? eObj.anchor ?? '').trim(),
+        label: bi(zObj.label, eObj.label),
       };
-      const btnLabel = bi(firstBtnZ?.label, firstBtnE?.label);
-      items = [
-        {
-          category: { zh: '', en: '' },
-          title: bi(zs?.title, es?.title),
-          description: combinedDesc,
-          href: String(firstBtnZ?.href ?? firstBtnE?.href ?? '').trim(),
-          linkLabel: {
-            zh: btnLabel.zh || '前往查看',
-            en: btnLabel.en || 'View Resource',
-          },
-          status: '',
-          subItems: [],
-        },
-      ];
     }
+  ).filter((item) => item.anchor && (item.label.zh || item.label.en));
 
-    if (items.length > 0) {
-      sections.push({
-        eyebrow: String(es?.eyebrow ?? zs?.eyebrow ?? 'RESOURCE'),
-        title: bi(zs?.title, es?.title),
-        intro: bi(zs?.intro, es?.intro),
-        items,
-      });
+  // Why We Share
+  const zWhy = zd.whyShare ?? {};
+  const eWhy = ed.whyShare ?? {};
+
+  // Open-Source Code
+  const zOs = zd.openSource ?? {};
+  const eOs = ed.openSource ?? {};
+  const zRepos = Array.isArray(zOs.featuredRepos) ? zOs.featuredRepos : [];
+  const eRepos = Array.isArray(eOs.featuredRepos) ? eOs.featuredRepos : [];
+  const featuredRepos: ResourceFeaturedRepo[] = Array.from(
+    { length: Math.max(zRepos.length, eRepos.length) },
+    (_, i) => {
+      const zObj = (zRepos[i] && typeof zRepos[i] === 'object' ? zRepos[i] : {}) as Record<string, any>;
+      const eMatch =
+        zObj.key && eRepos.find((x: any) => x && typeof x === 'object' && x.key === zObj.key);
+      const eObj = (
+        eMatch && typeof eMatch === 'object'
+          ? eMatch
+          : eRepos[i] && typeof eRepos[i] === 'object'
+            ? eRepos[i]
+            : {}
+      ) as Record<string, any>;
+      return {
+        key: String(zObj.key ?? eObj.key ?? `repo-${i}`).trim(),
+        repo: String(zObj.repo ?? eObj.repo ?? '').trim(),
+        url: String(zObj.url ?? eObj.url ?? '').trim(),
+        language: String(zObj.language ?? eObj.language ?? '').trim(),
+        tag: bi(zObj.tag, eObj.tag),
+        description: bi(zObj.description, eObj.description),
+      };
     }
-  }
+  ).filter((r) => r.repo.length > 0);
 
-  const zInterim = zd.interim ?? {};
-  const eInterim = ed.interim ?? {};
-  const zInterimCards = Array.isArray(zInterim.cards) ? zInterim.cards : [];
-  const eInterimCards = Array.isArray(eInterim.cards) ? eInterim.cards : [];
-  const defaultInterimCards: ResourceInterimCard[] = [
-    {
-      title: { zh: '教育材料包', en: 'Education Kits' },
-      description: {
-        zh: '我們設計並帶進校園的 STEAM 教具與課程。',
-        en: "STEAM kits and courses we've designed and brought into classrooms.",
-      },
-      href: '/impact/education-kits',
+  const zPrimaryBtn = zOs.primaryButton ?? {};
+  const ePrimaryBtn = eOs.primaryButton ?? {};
+  const primaryBtnLabel = bi(zPrimaryBtn.label, ePrimaryBtn.label);
+  const primaryButton: ResourceLinkButton = {
+    label: {
+      zh: primaryBtnLabel.zh || 'Visit Our GitHub',
+      en: primaryBtnLabel.en || 'Visit Our GitHub',
     },
-    {
-      title: { zh: '認識我們', en: 'Meet the Team' },
-      description: {
-        zh: '看看我們的巢從哪裡開始。',
-        en: 'See where our nest began.',
-      },
-      href: '/team',
-    },
-  ];
-  const interimCards: ResourceInterimCard[] =
-    zInterimCards.length > 0 || eInterimCards.length > 0
-      ? Array.from({ length: Math.max(zInterimCards.length, eInterimCards.length) }, (_, i) => ({
-          title: bi(zInterimCards[i]?.title, eInterimCards[i]?.title),
-          description: bi(zInterimCards[i]?.description, eInterimCards[i]?.description),
-          href: String(zInterimCards[i]?.href ?? eInterimCards[i]?.href ?? '/').trim(),
-        }))
-      : defaultInterimCards;
+    href: String(zPrimaryBtn.href ?? ePrimaryBtn.href ?? 'https://github.com/FRC-Team-10114').trim(),
+    external: zPrimaryBtn.external !== false,
+  };
 
+  const zAllLink = zOs.allReposLink ?? {};
+  const eAllLink = eOs.allReposLink ?? {};
+  const allLinkLabel = bi(zAllLink.label, eAllLink.label);
+  const allReposLink: ResourceLinkButton = {
+    label: {
+      zh: allLinkLabel.zh || '查看全部 repo',
+      en: allLinkLabel.en || 'View all repos',
+    },
+    href: String(zAllLink.href ?? eAllLink.href ?? 'https://github.com/FRC-Team-10114').trim(),
+    external: zAllLink.external !== false,
+  };
+
+  // Programming Tutorials
+  const zProg = zd.programmingTutorials ?? {};
+  const eProg = ed.programmingTutorials ?? {};
+
+  // Mechatronics Guides
+  const zMecha = zd.mechatronicsGuides ?? {};
+  const eMecha = ed.mechatronicsGuides ?? {};
+
+  // STEAM Course Resources
+  const zSteam = zd.steamResources ?? {};
+  const eSteam = ed.steamResources ?? {};
+  const zKit = zSteam.kitLink ?? {};
+  const eKit = eSteam.kitLink ?? {};
+
+  // Closing CTA
   const zCta = zd.cta ?? {};
   const eCta = ed.cta ?? {};
   const zBtns = Array.isArray(zCta.buttons) ? zCta.buttons : [];
@@ -1575,46 +1666,59 @@ export function getResourcePageData(): ResourcePageData {
         }))
       : defaultButtons;
 
-  const defaultSubtitleZh =
-    '把我們在自己的巢裡學會的程式、教學與 STEAM 課程分享出去，幫助其他隊伍、學校和老師長出自己的巢，讓巢遍及整片森林。';
-  const defaultSubtitleEn =
-    'We share the code, lessons, and STEAM courses we learned in our own nest, helping other teams, schools, and teachers grow nests of their own, so nests spread across the whole forest.';
-  const defaultInterimDescZh =
-    '我們正在整理在自己的巢裡累積的程式、教學與課程，準備分享給更多隊伍與學校，讓巢遍及整片森林。在那之前，歡迎先看看這些內容。';
-  const defaultInterimDescEn =
-    "We're organizing the code, tutorials, and courses we've built in our own nest to share with more teams and schools, so nests can spread across the whole forest. In the meantime, start here.";
-
   return {
     hero: {
       eyebrow: String(eHero.eyebrow ?? zHero.eyebrow ?? 'FRC 10114 · RESOURCE'),
       title: String(eHero.title ?? zHero.title ?? 'Resource'),
-      subtitle: {
-        zh: String(zHero.subtitle ?? zd.subtitle ?? defaultSubtitleZh).trim() || defaultSubtitleZh,
-        en: String(eHero.subtitle ?? ed.subtitle ?? defaultSubtitleEn).trim() || defaultSubtitleEn,
-      },
+      subtitle: bi(zHero.subtitle ?? zd.subtitle, eHero.subtitle ?? ed.subtitle),
       photo: heroPhoto,
     },
-    interim: {
-      description: {
-        zh: String(zInterim.description ?? defaultInterimDescZh).trim() || defaultInterimDescZh,
-        en: String(eInterim.description ?? defaultInterimDescEn).trim() || defaultInterimDescEn,
-      },
-      cards: interimCards,
+    anchorNav,
+    whyShare: {
+      eyebrow: String(eWhy.eyebrow ?? zWhy.eyebrow ?? 'WHY WE SHARE'),
+      title: bi(zWhy.title, eWhy.title),
+      body: bi(zWhy.body, eWhy.body),
     },
-    resources,
-    sections,
-    hasResources: resources.length > 0 || sections.some((s) => s.items.length > 0),
+    openSource: {
+      eyebrow: String(eOs.eyebrow ?? zOs.eyebrow ?? 'OPEN-SOURCE CODE'),
+      anchor: String(zOs.anchor ?? eOs.anchor ?? 'open-source').trim(),
+      title: bi(zOs.title, eOs.title),
+      body: bi(zOs.body, eOs.body),
+      primaryButton,
+      featuredRepos,
+      allReposLink,
+    },
+    programmingTutorials: {
+      eyebrow: String(eProg.eyebrow ?? zProg.eyebrow ?? 'PROGRAMMING TUTORIALS'),
+      anchor: String(zProg.anchor ?? eProg.anchor ?? 'programming-tutorials').trim(),
+      title: bi(zProg.title, eProg.title),
+      intro: bi(zProg.intro, eProg.intro),
+      items: parseItems(zProg.items, eProg.items),
+    },
+    mechatronicsGuides: {
+      eyebrow: String(eMecha.eyebrow ?? zMecha.eyebrow ?? 'MECHATRONICS GUIDES'),
+      anchor: String(zMecha.anchor ?? eMecha.anchor ?? 'mechatronics-guides').trim(),
+      title: bi(zMecha.title, eMecha.title),
+      intro: bi(zMecha.intro, eMecha.intro),
+      items: parseItems(zMecha.items, eMecha.items),
+    },
+    steamResources: {
+      eyebrow: String(eSteam.eyebrow ?? zSteam.eyebrow ?? 'STEAM COURSE RESOURCES'),
+      anchor: String(zSteam.anchor ?? eSteam.anchor ?? 'steam-courses').trim(),
+      title: bi(zSteam.title, eSteam.title),
+      intro: bi(zSteam.intro, eSteam.intro),
+      items: parseItems(zSteam.items, eSteam.items),
+      kitLink: {
+        text: bi(zKit.text, eKit.text),
+        label: bi(zKit.label, eKit.label),
+        href: String(zKit.href ?? eKit.href ?? '').trim(),
+      },
+    },
+    downloadTypes,
     cta: {
       title: String(eCta.title ?? zCta.title ?? 'From One Nest to Many'),
-      sloganZh: String(zd.ctaSloganZh ?? '從一個巢出發，遍及整片森林'),
-      description: {
-        zh:
-          String(zCta.description ?? '').trim() ||
-          '資源分享出去，巢就能在更多地方長出來。歡迎看看我們走過的路，或與我們聯繫，一起讓巢遍及整片森林。',
-        en:
-          String(eCta.description ?? '').trim() ||
-          'When resources are shared, nests can grow in more places. Explore our impact, or get in touch, and help us spread nests across the whole forest.',
-      },
+      sloganZh: String(zCta.titleZh ?? eCta.titleZh ?? zd.ctaSloganZh ?? '從一個巢出發，遍及整片森林'),
+      description: bi(zCta.description, eCta.description),
       buttons: ctaButtons,
     },
   };
