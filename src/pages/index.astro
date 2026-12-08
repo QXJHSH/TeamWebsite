@@ -36,6 +36,7 @@ const heroWidths = home.heroImage
     <div class="home-hero-gradient" aria-hidden="true"></div>
 
     <div class="container home-hero-content">
+      <span class="topic-hero-eyebrow">FROM ONE NEST TO MANY</span>
       <h1 class="home-hero-title">{home.title.en}</h1>
       <p class="home-hero-subtitle">
         <Bilingual text={home.subtitle} />
@@ -60,17 +61,21 @@ const heroWidths = home.heroImage
   <section id="topics" class="section topics-section">
     <div class="container">
       <div class="section-header">
-        <h2 class="section-title">Explore Phantom Talons</h2>
+        <h2 class="section-title">
+          <span class="i18n-en">Explore Phantom Talons</span>
+          <span class="i18n-zh">探索 Phantom Talons</span>
+        </h2>
         <p class="section-subtitle">
-          Discover our engineering sub-teams, community outreach, resources, and partnership opportunities.
+          <span class="i18n-en">Discover our engineering sub-teams, community outreach, resources, and partnership opportunities.</span>
+          <span class="i18n-zh">認識我們的工程小組、社區推廣、資源分享與合作機會。</span>
         </p>
       </div>
 
       <div class="topics-grid">
         {topics.map((topic, idx) => (
-          <a href={`/${topic.slug}`} class="card topic-card">
-            <div class="topic-card-media">
-              {topic.heroImage ? (
+          <a href={`/${topic.slug}`} class:list={['card', 'topic-card', { 'topic-card--text-only': !topic.heroImage }]}>
+            {topic.heroImage && (
+              <div class="topic-card-media">
                 <Image
                   src={topic.heroImage}
                   alt={topic.title.en}
@@ -80,12 +85,8 @@ const heroWidths = home.heroImage
                   loading="lazy"
                   class="topic-card-img"
                 />
-              ) : (
-                <div class="topic-card-placeholder" aria-hidden="true">
-                  <span>{String(idx + 1).padStart(2, '0')}</span>
-                </div>
-              )}
-            </div>
+              </div>
+            )}
             <div class="topic-card-body">
               <span class="topic-card-num">{String(idx + 1).padStart(2, '0')}</span>
               <h3 class="topic-card-title">
@@ -94,7 +95,10 @@ const heroWidths = home.heroImage
               <p class="topic-card-desc">
                 <Bilingual text={topic.subtitle} />
               </p>
-              <span class="topic-card-cta">View Section &rarr;</span>
+              <span class="topic-card-cta">
+                <span class="i18n-en">View Section &rarr;</span>
+                <span class="i18n-zh">進入頁面 &rarr;</span>
+              </span>
             </div>
           </a>
         ))}
@@ -126,6 +130,7 @@ const heroWidths = home.heroImage
     width: 100%;
     height: 100%;
     object-fit: cover;
+    object-position: center 35%;
   }
 
   .home-hero-fallback {
@@ -197,6 +202,17 @@ const heroWidths = home.heroImage
       rgba(0, 0, 0, 0) 74%
     );
     pointer-events: none;
+  }
+
+  .topic-hero-eyebrow {
+    display: inline-block;
+    font-family: var(--font-display);
+    font-size: 0.8rem;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--color-accent);
+    margin-bottom: 12px;
   }
 
   .home-hero-title {
@@ -287,6 +303,7 @@ const heroWidths = home.heroImage
   .topic-card {
     display: flex;
     flex-direction: column;
+    height: 100%;
     overflow: hidden;
   }
 
@@ -305,19 +322,6 @@ const heroWidths = home.heroImage
 
   .topic-card:hover .topic-card-img {
     transform: scale(1.04);
-  }
-
-  .topic-card-placeholder {
-    width: 100%;
-    height: 100%;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    background: linear-gradient(135deg, #171717 0%, #241912 100%);
-    font-family: var(--font-display);
-    font-size: 2rem;
-    font-weight: 800;
-    color: rgba(255, 255, 255, 0.14);
   }
 
   .topic-card-body {
