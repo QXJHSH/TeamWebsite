@@ -221,7 +221,7 @@ function loadPageFolder(relativeFolderPath: string, folderName: string): PageCon
   const zhHtmlRaw = zhDoc.content ? String(marked.parse(zhDoc.content)) : '';
 
   const comingSoonZhMap: Record<string, { title: string; subtitle: string }> = {
-    team: { title: '團隊', subtitle: '認識 FRC 10114 幻影神爪的學生、導師與團隊精神。' },
+    team: { title: '團隊', subtitle: '認識 FRC 10114 Phantom Talons 的學生、導師與團隊精神。' },
     sponsor: { title: '贊助我們', subtitle: '與 FRC 10114 一起投資未來的工程師與 STEM 人才。' },
     mechatronics: { title: '機構與電控', subtitle: '精準設計、加工與配線，打造上得了賽場的機器人。' },
     'programming-controls': { title: '程式與控制', subtitle: '自動程序、電腦視覺與靈敏的機器人控制系統。' },

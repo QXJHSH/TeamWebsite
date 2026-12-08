@@ -1,13 +1,13 @@
 ---
 title: "贊助支持"
-subtitle: "與 FRC 10114 幻影神爪一起，從一個巢出發，培育更多未來的工程師與 STEM 實踐者。"
+subtitle: "與 FRC 10114 Phantom Talons 一起，從一個巢出發，培育更多未來的工程師與 STEM 實踐者。"
 heroImage: "hero.jpg"
 slug: "sponsor"
 order: 7
 eyebrow: "SUPPORT US"
 heroTitle: "Help Us Build More Nests"
 heroSubtitle:
-  zh: "與 FRC 10114 幻影神爪一起，從一個巢出發，培育更多未來的工程師與 STEM 實踐者。"
+  zh: "與 FRC 10114 Phantom Talons 一起，從一個巢出發，培育更多未來的工程師與 STEM 實踐者。"
   en: "Partner with FRC Team 10114 Phantom Talons to empower future engineers and build more STEM nests."
 
 whySection:
