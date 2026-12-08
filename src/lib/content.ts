@@ -226,7 +226,7 @@ function loadPageFolder(relativeFolderPath: string, folderName: string): PageCon
     mechatronics: { title: '機構與電控', subtitle: '精準設計、加工與配線，打造上得了賽場的機器人。' },
     'programming-controls': { title: '程式與控制', subtitle: '自動程序、電腦視覺與靈敏的機器人控制系統。' },
     'marketing-management': { title: '行銷與管理', subtitle: '品牌故事、贊助關係、影音製作與團隊營運。' },
-    resource: { title: '資源分享', subtitle: '開源 CAD、程式碼、手冊與 STEM 教學資源。' },
+    resource: { title: '資源分享', subtitle: '把我們在自己的巢裡學會的程式、教學與 STEAM 課程分享出去，幫助其他隊伍、學校和老師長出自己的巢，讓巢遍及整片森林。' },
     'contact-us': { title: '聯絡我們', subtitle: 'STEM 推廣合作、贊助洽詢與團隊交流，歡迎與我們聯繫。' },
   };
   const fallbackZh = comingSoonZhMap[slug];
@@ -1304,5 +1304,318 @@ export function getStudentCampsZhData(): StudentCampsZhData {
       photos: a.photos,
       placeholderLabel: `${a.folderName}/照片/01.jpg`,
     })),
+  };
+}
+
+export interface ResourceCardItem {
+  category: { zh: string; en: string };
+  title: { zh: string; en: string };
+  description: { zh: string; en: string };
+  href: string;
+  linkLabel: { zh: string; en: string };
+  status: string;
+  subItems: Array<{ label: { zh: string; en: string }; status: string }>;
+}
+
+export interface ResourceSection {
+  eyebrow: string;
+  title: { zh: string; en: string };
+  intro: { zh: string; en: string };
+  items: ResourceCardItem[];
+}
+
+export interface ResourceInterimCard {
+  title: { zh: string; en: string };
+  description: { zh: string; en: string };
+  href: string;
+}
+
+export interface ResourcePageData {
+  hero: {
+    eyebrow: string;
+    title: string;
+    subtitle: { zh: string; en: string };
+    photo: ImpactPhotoSlot;
+  };
+  interim: {
+    description: { zh: string; en: string };
+    cards: ResourceInterimCard[];
+  };
+  resources: ResourceCardItem[];
+  sections: ResourceSection[];
+  hasResources: boolean;
+  cta: {
+    title: string;
+    sloganZh: string;
+    description: { zh: string; en: string };
+    buttons: Array<{ label: { zh: string; en: string }; href: string }>;
+  };
+}
+
+export function getResourcePageData(): ResourcePageData {
+  const relFolder = '03_Resource';
+  const zhDoc = readMarkdownFile(path.join(CONTENT_ROOT, relFolder, 'zh.md')) ?? {
+    data: {},
+    content: '',
+  };
+  const enDoc = readMarkdownFile(path.join(CONTENT_ROOT, relFolder, 'en.md')) ?? {
+    data: {},
+    content: '',
+  };
+  const zd = zhDoc.data;
+  const ed = enDoc.data;
+
+  const bi = (zVal: unknown, eVal?: unknown): { zh: string; en: string } => {
+    if (zVal && typeof zVal === 'object' && !Array.isArray(zVal)) {
+      const rec = zVal as Record<string, unknown>;
+      const zh = typeof rec.zh === 'string' ? rec.zh.trim() : '';
+      const en = typeof rec.en === 'string' ? rec.en.trim() : '';
+      return { zh: zh || en, en: en || zh };
+    }
+    const zh = typeof zVal === 'string' ? zVal.trim() : '';
+    const en = typeof eVal === 'string' ? eVal.trim() : '';
+    return { zh: zh || en, en: en || zh };
+  };
+
+  const heroFilename =
+    String(zd.photos?.hero ?? zd.heroImage ?? ed.heroImage ?? 'hero.jpg').trim() || 'hero.jpg';
+  const ownHeroImg = resolveImage(relFolder, heroFilename);
+  const heroPhoto: ImpactPhotoSlot = ownHeroImg
+    ? { filename: heroFilename, image: ownHeroImg }
+    : {
+        filename: '設備/02-laser-cutter.jpg',
+        image: resolveImage('02_Team', '設備/02-laser-cutter.jpg'),
+      };
+
+  const zHero = zd.hero ?? {};
+  const eHero = ed.hero ?? {};
+
+  const parseSubItems = (zRaw: unknown, eRaw: unknown) => {
+    const zArr = Array.isArray(zRaw) ? zRaw : [];
+    const eArr = Array.isArray(eRaw) ? eRaw : [];
+    const len = Math.max(zArr.length, eArr.length);
+    const out: Array<{ label: { zh: string; en: string }; status: string }> = [];
+    for (let i = 0; i < len; i++) {
+      const zi = zArr[i];
+      const ei = eArr[i];
+      if (typeof zi === 'string' || typeof ei === 'string') {
+        const label = bi(zi, ei);
+        if (label.zh || label.en) out.push({ label, status: '' });
+      } else if ((zi && typeof zi === 'object') || (ei && typeof ei === 'object')) {
+        const zObj = (zi && typeof zi === 'object' ? zi : {}) as Record<string, unknown>;
+        const eObj = (ei && typeof ei === 'object' ? ei : {}) as Record<string, unknown>;
+        const num = String(zObj.number ?? eObj.number ?? '').trim();
+        const titleBi = bi(zObj.title ?? zObj.label ?? zObj.zh, eObj.title ?? eObj.label ?? eObj.en);
+        const label = num
+          ? {
+              zh: titleBi.zh ? `${num}. ${titleBi.zh}` : num,
+              en: titleBi.en ? `${num}. ${titleBi.en}` : num,
+            }
+          : titleBi;
+        const status = String(zObj.status ?? eObj.status ?? '').trim();
+        if (label.zh || label.en) out.push({ label, status });
+      }
+    }
+    return out;
+  };
+
+  const parseResourceItems = (zRaw: unknown, eRaw: unknown): ResourceCardItem[] => {
+    const zArr = Array.isArray(zRaw) ? zRaw : [];
+    const eArr = Array.isArray(eRaw) ? eRaw : [];
+    const len = Math.max(zArr.length, eArr.length);
+    const items: ResourceCardItem[] = [];
+    for (let i = 0; i < len; i++) {
+      const zObj = (zArr[i] && typeof zArr[i] === 'object' ? zArr[i] : {}) as Record<string, any>;
+      const eMatch =
+        zObj.key && eArr.find((x: any) => x && typeof x === 'object' && x.key === zObj.key);
+      const eObj = (
+        eMatch && typeof eMatch === 'object'
+          ? eMatch
+          : eArr[i] && typeof eArr[i] === 'object'
+            ? eArr[i]
+            : {}
+      ) as Record<string, any>;
+
+      const title = bi(zObj.title ?? zObj.name, eObj.title ?? eObj.name);
+      const description = bi(
+        zObj.description ?? zObj.text ?? zObj.body,
+        eObj.description ?? eObj.text ?? eObj.body
+      );
+      if (!title.zh && !title.en && !description.zh && !description.en) continue;
+
+      const category = bi(zObj.category ?? zObj.tag, eObj.category ?? eObj.tag);
+      const href = String(zObj.href ?? eObj.href ?? zObj.url ?? eObj.url ?? zObj.link ?? eObj.link ?? '').trim();
+      const rawLinkLabel = bi(zObj.linkLabel ?? zObj.ctaLabel, eObj.linkLabel ?? eObj.ctaLabel);
+      const linkLabel = {
+        zh: rawLinkLabel.zh || '前往查看',
+        en: rawLinkLabel.en || 'View Resource',
+      };
+      const status = String(zObj.status ?? eObj.status ?? '').trim();
+      const subItems = parseSubItems(
+        zObj.lessons ?? zObj.topics ?? zObj.items,
+        eObj.lessons ?? eObj.topics ?? eObj.items
+      );
+
+      items.push({ category, title, description, href, linkLabel, status, subItems });
+    }
+    return items;
+  };
+
+  const resources = parseResourceItems(zd.resources, ed.resources);
+
+  const sections: ResourceSection[] = [];
+  const zRawSections = zd.resourceSections ?? zd.sections ?? zd.categories;
+  const eRawSections = ed.resourceSections ?? ed.sections ?? ed.categories;
+  if (Array.isArray(zRawSections) || Array.isArray(eRawSections)) {
+    const zSecArr = Array.isArray(zRawSections) ? zRawSections : [];
+    const eSecArr = Array.isArray(eRawSections) ? eRawSections : [];
+    const len = Math.max(zSecArr.length, eSecArr.length);
+    for (let i = 0; i < len; i++) {
+      const zs = (zSecArr[i] && typeof zSecArr[i] === 'object' ? zSecArr[i] : {}) as Record<string, any>;
+      const es = (eSecArr[i] && typeof eSecArr[i] === 'object' ? eSecArr[i] : {}) as Record<string, any>;
+      const items = parseResourceItems(zs.items ?? zs.resources, es.items ?? es.resources);
+      if (items.length === 0) continue;
+      sections.push({
+        eyebrow: String(es.eyebrow ?? zs.eyebrow ?? 'RESOURCE'),
+        title: bi(zs.title, es.title),
+        intro: bi(zs.intro ?? zs.description, es.intro ?? es.description),
+        items,
+      });
+    }
+  }
+
+  // Also support named resource section blocks (e.g. openSource, programmingTutorials, mechatronicsGuides, steamResources)
+  const namedSectionKeys = ['openSource', 'programmingTutorials', 'mechatronicsGuides', 'steamResources'] as const;
+  for (const key of namedSectionKeys) {
+    const zs = (zd[key] && typeof zd[key] === 'object' ? zd[key] : null) as Record<string, any> | null;
+    const es = (ed[key] && typeof ed[key] === 'object' ? ed[key] : null) as Record<string, any> | null;
+    if (!zs && !es) continue;
+
+    let items = parseResourceItems(zs?.items, es?.items);
+    if (items.length === 0 && (zs?.body || es?.body)) {
+      const firstBtnZ = Array.isArray(zs?.buttons) ? zs.buttons[0] : undefined;
+      const firstBtnE = Array.isArray(es?.buttons) ? es.buttons[0] : undefined;
+      const desc = bi(zs?.body, es?.body);
+      const note = bi(zs?.note, es?.note);
+      const combinedDesc = {
+        zh: [desc.zh, note.zh].filter(Boolean).join(' '),
+        en: [desc.en, note.en].filter(Boolean).join(' '),
+      };
+      const btnLabel = bi(firstBtnZ?.label, firstBtnE?.label);
+      items = [
+        {
+          category: { zh: '', en: '' },
+          title: bi(zs?.title, es?.title),
+          description: combinedDesc,
+          href: String(firstBtnZ?.href ?? firstBtnE?.href ?? '').trim(),
+          linkLabel: {
+            zh: btnLabel.zh || '前往查看',
+            en: btnLabel.en || 'View Resource',
+          },
+          status: '',
+          subItems: [],
+        },
+      ];
+    }
+
+    if (items.length > 0) {
+      sections.push({
+        eyebrow: String(es?.eyebrow ?? zs?.eyebrow ?? 'RESOURCE'),
+        title: bi(zs?.title, es?.title),
+        intro: bi(zs?.intro, es?.intro),
+        items,
+      });
+    }
+  }
+
+  const zInterim = zd.interim ?? {};
+  const eInterim = ed.interim ?? {};
+  const zInterimCards = Array.isArray(zInterim.cards) ? zInterim.cards : [];
+  const eInterimCards = Array.isArray(eInterim.cards) ? eInterim.cards : [];
+  const defaultInterimCards: ResourceInterimCard[] = [
+    {
+      title: { zh: '教育材料包', en: 'Education Kits' },
+      description: {
+        zh: '我們設計並帶進校園的 STEAM 教具與課程。',
+        en: "STEAM kits and courses we've designed and brought into classrooms.",
+      },
+      href: '/impact/education-kits',
+    },
+    {
+      title: { zh: '認識我們', en: 'Meet the Team' },
+      description: {
+        zh: '看看我們的巢從哪裡開始。',
+        en: 'See where our nest began.',
+      },
+      href: '/team',
+    },
+  ];
+  const interimCards: ResourceInterimCard[] =
+    zInterimCards.length > 0 || eInterimCards.length > 0
+      ? Array.from({ length: Math.max(zInterimCards.length, eInterimCards.length) }, (_, i) => ({
+          title: bi(zInterimCards[i]?.title, eInterimCards[i]?.title),
+          description: bi(zInterimCards[i]?.description, eInterimCards[i]?.description),
+          href: String(zInterimCards[i]?.href ?? eInterimCards[i]?.href ?? '/').trim(),
+        }))
+      : defaultInterimCards;
+
+  const zCta = zd.cta ?? {};
+  const eCta = ed.cta ?? {};
+  const zBtns = Array.isArray(zCta.buttons) ? zCta.buttons : [];
+  const eBtns = Array.isArray(eCta.buttons) ? eCta.buttons : [];
+  const defaultButtons = [
+    { label: { zh: '我們的影響力', en: 'Our Impact' }, href: '/impact' },
+    { label: { zh: '聯絡我們', en: 'Contact Us' }, href: '/contact-us' },
+  ];
+  const ctaButtons =
+    zBtns.length > 0 || eBtns.length > 0
+      ? Array.from({ length: Math.max(zBtns.length, eBtns.length) }, (_, i) => ({
+          label: bi(zBtns[i]?.label, eBtns[i]?.label),
+          href: String(zBtns[i]?.href ?? eBtns[i]?.href ?? '/').trim(),
+        }))
+      : defaultButtons;
+
+  const defaultSubtitleZh =
+    '把我們在自己的巢裡學會的程式、教學與 STEAM 課程分享出去，幫助其他隊伍、學校和老師長出自己的巢，讓巢遍及整片森林。';
+  const defaultSubtitleEn =
+    'We share the code, lessons, and STEAM courses we learned in our own nest, helping other teams, schools, and teachers grow nests of their own, so nests spread across the whole forest.';
+  const defaultInterimDescZh =
+    '我們正在整理在自己的巢裡累積的程式、教學與課程，準備分享給更多隊伍與學校，讓巢遍及整片森林。在那之前，歡迎先看看這些內容。';
+  const defaultInterimDescEn =
+    "We're organizing the code, tutorials, and courses we've built in our own nest to share with more teams and schools, so nests can spread across the whole forest. In the meantime, start here.";
+
+  return {
+    hero: {
+      eyebrow: String(eHero.eyebrow ?? zHero.eyebrow ?? 'FRC 10114 · RESOURCE'),
+      title: String(eHero.title ?? zHero.title ?? 'Resource'),
+      subtitle: {
+        zh: String(zHero.subtitle ?? zd.subtitle ?? defaultSubtitleZh).trim() || defaultSubtitleZh,
+        en: String(eHero.subtitle ?? ed.subtitle ?? defaultSubtitleEn).trim() || defaultSubtitleEn,
+      },
+      photo: heroPhoto,
+    },
+    interim: {
+      description: {
+        zh: String(zInterim.description ?? defaultInterimDescZh).trim() || defaultInterimDescZh,
+        en: String(eInterim.description ?? defaultInterimDescEn).trim() || defaultInterimDescEn,
+      },
+      cards: interimCards,
+    },
+    resources,
+    sections,
+    hasResources: resources.length > 0 || sections.some((s) => s.items.length > 0),
+    cta: {
+      title: String(eCta.title ?? zCta.title ?? 'From One Nest to Many'),
+      sloganZh: String(zd.ctaSloganZh ?? '從一個巢出發，遍及整片森林'),
+      description: {
+        zh:
+          String(zCta.description ?? '').trim() ||
+          '資源分享出去，巢就能在更多地方長出來。歡迎看看我們走過的路，或與我們聯繫，一起讓巢遍及整片森林。',
+        en:
+          String(eCta.description ?? '').trim() ||
+          'When resources are shared, nests can grow in more places. Explore our impact, or get in touch, and help us spread nests across the whole forest.',
+      },
+      buttons: ctaButtons,
+    },
   };
 }

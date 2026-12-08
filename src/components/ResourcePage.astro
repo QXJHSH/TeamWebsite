@@ -1,0 +1,666 @@
+---
+import { getResourcePageData } from '../lib/content';
+import OverviewPhoto from './OverviewPhoto.astro';
+import SectionHeader from './SectionHeader.astro';
+
+const resource = getResourcePageData();
+
+const splitSlogan = (text: string): string[] => {
+  const idx = text.indexOf('，');
+  if (idx === -1) return [text];
+  return [text.slice(0, idx + 1), text.slice(idx + 1)];
+};
+const ctaSloganParts = splitSlogan(resource.cta.sloganZh);
+---
+
+<!-- 1. Hero (70svh, matching Team page) -->
+<section class="resource-hero" data-hero-full>
+  <div class="resource-hero-media">
+    {resource.hero.photo.image ? (
+      <OverviewPhoto
+        photo={resource.hero.photo}
+        alt={resource.hero.title}
+        widths={[640, 1024, 1440, 1920, 2560, 3200]}
+        sizes="100vw"
+        quality={85}
+        eager={true}
+        className="resource-hero-img"
+      />
+    ) : (
+      <div class="resource-hero-fallback" aria-hidden="true"></div>
+    )}
+  </div>
+  <div class="resource-hero-dim" aria-hidden="true"></div>
+  <div class="resource-hero-top-gradient" aria-hidden="true"></div>
+  <div class="resource-hero-gradient" aria-hidden="true"></div>
+
+  <div class="container resource-hero-inner">
+    <span class="resource-eyebrow">{resource.hero.eyebrow}</span>
+    <h1 class="resource-hero-title">{resource.hero.title}</h1>
+    <p class="resource-hero-subtitle">
+      <span class="i18n-zh">{resource.hero.subtitle.zh}</span>
+      <span class="i18n-en">{resource.hero.subtitle.en}</span>
+    </p>
+  </div>
+</section>
+
+<!-- 2. Resource Cards (auto-rendered once resources exist) OR Interim Section -->
+{resource.hasResources ? (
+  <>
+    {resource.sections.map((sec, secIdx) => (
+      <section class="section geo-section" aria-labelledby={`resource-section-${secIdx}`}>
+        {secIdx === 0 && (
+          <div class="geo-bg" aria-hidden="true">
+            <svg class="geo-svg" viewBox="0 0 1440 400" preserveAspectRatio="xMidYMid slice">
+              <polygon points="1160,0 1440,0 1320,400 1040,400" fill="rgba(242,153,68,0.06)" />
+              <polyline points="-40,300 220,120 460,120" fill="none" stroke="rgba(242,153,68,0.09)" stroke-width="2" />
+            </svg>
+          </div>
+        )}
+        <div class="container geo-content">
+          <SectionHeader
+            eyebrow={sec.eyebrow}
+            title={sec.title}
+            subtitle={sec.intro.zh || sec.intro.en ? sec.intro : undefined}
+            headingId={`resource-section-${secIdx}`}
+          />
+          <div class="resource-grid">
+            {sec.items.map((item, idx) => {
+              const isExternal = /^https?:\/\//i.test(item.href);
+              const isInProgress = item.status === 'in-progress';
+              return (
+                <article class="glass-card resource-card">
+                  <div class="resource-card-top">
+                    <span class="card-num" aria-hidden="true">{String(idx + 1).padStart(2, '0')}</span>
+                    {(item.category.zh || item.category.en) && (
+                      <span class="resource-tag">
+                        <span class="i18n-zh">{item.category.zh}</span>
+                        <span class="i18n-en">{item.category.en}</span>
+                      </span>
+                    )}
+                    {isInProgress && (
+                      <span class="resource-status">
+                        <span class="i18n-zh">內容建置中</span>
+                        <span class="i18n-en">In progress</span>
+                      </span>
+                    )}
+                  </div>
+                  <h3 class="resource-card-title">
+                    <span class="i18n-zh">{item.title.zh}</span>
+                    <span class="i18n-en">{item.title.en}</span>
+                  </h3>
+                  {(item.description.zh || item.description.en) && (
+                    <p class="resource-card-desc">
+                      <span class="i18n-zh">{item.description.zh}</span>
+                      <span class="i18n-en">{item.description.en}</span>
+                    </p>
+                  )}
+                  {item.subItems.length > 0 && (
+                    <ul class="resource-sublist">
+                      {item.subItems.map((sub) => (
+                        <li>
+                          <span class="i18n-zh">{sub.label.zh}</span>
+                          <span class="i18n-en">{sub.label.en}</span>
+                          {sub.status === 'in-progress' && (
+                            <span class="resource-status resource-status--inline">
+                              <span class="i18n-zh">內容建置中</span>
+                              <span class="i18n-en">In progress</span>
+                            </span>
+                          )}
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                  {item.href && (
+                    <div class="resource-card-footer">
+                      <a
+                        href={item.href}
+                        target={isExternal ? '_blank' : undefined}
+                        rel={isExternal ? 'noopener noreferrer' : undefined}
+                        class="resource-card-link"
+                      >
+                        <span class="i18n-zh">{item.linkLabel.zh} &rarr;</span>
+                        <span class="i18n-en">{item.linkLabel.en} &rarr;</span>
+                      </a>
+                    </div>
+                  )}
+                </article>
+              );
+            })}
+          </div>
+        </div>
+      </section>
+    ))}
+
+    {resource.resources.length > 0 && (
+      <section class="section geo-section" aria-label="Resources">
+        {resource.sections.length === 0 && (
+          <div class="geo-bg" aria-hidden="true">
+            <svg class="geo-svg" viewBox="0 0 1440 400" preserveAspectRatio="xMidYMid slice">
+              <polygon points="1160,0 1440,0 1320,400 1040,400" fill="rgba(242,153,68,0.06)" />
+              <polyline points="-40,300 220,120 460,120" fill="none" stroke="rgba(242,153,68,0.09)" stroke-width="2" />
+            </svg>
+          </div>
+        )}
+        <div class="container geo-content">
+          <div class="resource-grid">
+            {resource.resources.map((item, idx) => {
+              const isExternal = /^https?:\/\//i.test(item.href);
+              const isInProgress = item.status === 'in-progress';
+              return (
+                <article class="glass-card resource-card">
+                  <div class="resource-card-top">
+                    <span class="card-num" aria-hidden="true">{String(idx + 1).padStart(2, '0')}</span>
+                    {(item.category.zh || item.category.en) && (
+                      <span class="resource-tag">
+                        <span class="i18n-zh">{item.category.zh}</span>
+                        <span class="i18n-en">{item.category.en}</span>
+                      </span>
+                    )}
+                    {isInProgress && (
+                      <span class="resource-status">
+                        <span class="i18n-zh">內容建置中</span>
+                        <span class="i18n-en">In progress</span>
+                      </span>
+                    )}
+                  </div>
+                  <h2 class="resource-card-title">
+                    <span class="i18n-zh">{item.title.zh}</span>
+                    <span class="i18n-en">{item.title.en}</span>
+                  </h2>
+                  {(item.description.zh || item.description.en) && (
+                    <p class="resource-card-desc">
+                      <span class="i18n-zh">{item.description.zh}</span>
+                      <span class="i18n-en">{item.description.en}</span>
+                    </p>
+                  )}
+                  {item.subItems.length > 0 && (
+                    <ul class="resource-sublist">
+                      {item.subItems.map((sub) => (
+                        <li>
+                          <span class="i18n-zh">{sub.label.zh}</span>
+                          <span class="i18n-en">{sub.label.en}</span>
+                          {sub.status === 'in-progress' && (
+                            <span class="resource-status resource-status--inline">
+                              <span class="i18n-zh">內容建置中</span>
+                              <span class="i18n-en">In progress</span>
+                            </span>
+                          )}
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                  {item.href && (
+                    <div class="resource-card-footer">
+                      <a
+                        href={item.href}
+                        target={isExternal ? '_blank' : undefined}
+                        rel={isExternal ? 'noopener noreferrer' : undefined}
+                        class="resource-card-link"
+                      >
+                        <span class="i18n-zh">{item.linkLabel.zh} &rarr;</span>
+                        <span class="i18n-en">{item.linkLabel.en} &rarr;</span>
+                      </a>
+                    </div>
+                  )}
+                </article>
+              );
+            })}
+          </div>
+        </div>
+      </section>
+    )}
+  </>
+) : (
+  <section class="section geo-section" aria-label="Resource overview">
+    <div class="geo-bg" aria-hidden="true">
+      <svg class="geo-svg" viewBox="0 0 1440 400" preserveAspectRatio="xMidYMid slice">
+        <polygon points="1160,0 1440,0 1320,400 1040,400" fill="rgba(242,153,68,0.06)" />
+        <polyline points="-40,300 220,120 460,120" fill="none" stroke="rgba(242,153,68,0.09)" stroke-width="2" />
+      </svg>
+    </div>
+    <div class="container geo-content">
+      <p class="interim-lead">
+        <span class="i18n-zh">{resource.interim.description.zh}</span>
+        <span class="i18n-en">{resource.interim.description.en}</span>
+      </p>
+
+      <div class="interim-grid">
+        {resource.interim.cards.map((card, idx) => (
+          <a href={card.href} class="card topic-card topic-card--text-only">
+            <div class="topic-card-body">
+              <span class="topic-card-num">{String(idx + 1).padStart(2, '0')}</span>
+              <h2 class="topic-card-title">
+                <span class="i18n-zh">{card.title.zh}</span>
+                <span class="i18n-en">{card.title.en}</span>
+              </h2>
+              <p class="topic-card-desc">
+                <span class="i18n-zh">{card.description.zh}</span>
+                <span class="i18n-en">{card.description.en}</span>
+              </p>
+              <span class="topic-card-cta">
+                <span class="i18n-en">View Section &rarr;</span>
+                <span class="i18n-zh">進入頁面 &rarr;</span>
+              </span>
+            </div>
+          </a>
+        ))}
+      </div>
+    </div>
+  </section>
+)}
+
+<!-- 3. Closing Slogan CTA (matching Team page) -->
+<section class="section cta-section" aria-labelledby="resource-cta-heading">
+  <div class="container">
+    <div class="glass-card resource-cta-box">
+      <div class="resource-cta-text">
+        <h2 id="resource-cta-heading" class="section-title athletic-heading resource-cta-title">
+          <span class="i18n-en">{resource.cta.title}</span>
+          <span class="i18n-zh">
+            {ctaSloganParts.map((part) => (
+              <span class="slogan-line i18n-zh">{part}</span>
+            ))}
+          </span>
+        </h2>
+        <p class="section-subtitle resource-cta-desc">
+          <span class="i18n-zh">{resource.cta.description.zh}</span>
+          <span class="i18n-en">{resource.cta.description.en}</span>
+        </p>
+      </div>
+      <div class="resource-cta-actions">
+        {resource.cta.buttons.map((btn, idx) => (
+          <a href={btn.href} class:list={['btn', idx === 0 ? 'btn-primary' : 'btn-outline']}>
+            <span class="i18n-zh">{btn.label.zh}</span>
+            <span class="i18n-en">{btn.label.en}</span>
+          </a>
+        ))}
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  /* Hero — identical full-bleed photo hero & gradient masks as TeamPage */
+  .resource-hero {
+    position: relative;
+    width: 100%;
+    height: 70svh;
+    min-height: 500px;
+    display: flex;
+    align-items: flex-end;
+    overflow: hidden;
+    background-color: #0d0d0d;
+  }
+
+  .resource-hero-media {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+  }
+
+  .resource-hero-media :global(.resource-hero-img) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center 45%;
+    display: block;
+  }
+
+  .resource-hero-fallback {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(135deg, #141414 0%, #261810 100%);
+  }
+
+  .resource-hero-dim {
+    position: absolute;
+    inset: 0;
+    background: rgba(8, 8, 10, 0.35);
+    z-index: 1;
+    pointer-events: none;
+  }
+
+  .resource-hero-top-gradient {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 160px;
+    background: linear-gradient(to bottom, rgba(10, 10, 12, 0.72), transparent);
+    z-index: 2;
+    pointer-events: none;
+  }
+
+  .resource-hero-gradient {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 62%;
+    background: linear-gradient(to top, #111111 0%, rgba(17, 17, 17, 0.76) 45%, transparent 100%);
+    z-index: 2;
+    pointer-events: none;
+  }
+
+  .resource-hero-inner {
+    position: relative;
+    z-index: 3;
+    padding-bottom: 56px;
+    max-width: 860px;
+  }
+
+  .resource-eyebrow {
+    display: inline-block;
+    font-family: var(--font-display);
+    font-size: 0.85rem;
+    font-weight: 700;
+    letter-spacing: 0.2em;
+    color: var(--color-accent);
+    text-transform: uppercase;
+    margin-bottom: 10px;
+  }
+
+  .resource-hero-title {
+    font-family: var(--font-display);
+    font-size: clamp(2.5rem, 6vw, 4.5rem);
+    font-weight: 800;
+    font-style: italic;
+    line-height: 1.05;
+    letter-spacing: -0.02em;
+    color: #ffffff;
+    margin-bottom: 14px;
+  }
+
+  .resource-hero-subtitle {
+    font-size: clamp(1rem, 1.5vw, 1.18rem);
+    line-height: 1.65;
+    color: rgba(255, 255, 255, 0.9);
+    max-width: 680px;
+    margin: 0;
+  }
+
+  /* Shared section geometry & glass card */
+  .geo-section {
+    position: relative;
+    overflow: hidden;
+  }
+
+  .geo-bg {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+  }
+
+  .geo-svg {
+    width: 100%;
+    height: 100%;
+    display: block;
+  }
+
+  .geo-content {
+    position: relative;
+    z-index: 1;
+  }
+
+  .glass-card {
+    border-radius: 16px;
+    background-color: rgba(42, 42, 42, 0.85);
+    border: 1px solid rgba(242, 153, 68, 0.22);
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.32);
+  }
+
+  /* Interim section */
+  .interim-lead {
+    font-size: 1.08rem;
+    line-height: 1.8;
+    color: var(--color-text);
+    max-width: 720px;
+    margin: 0 0 32px;
+  }
+
+  .interim-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px;
+  }
+
+  /* Reusing homepage .topic-card--text-only card style with hover & focus states */
+  .topic-card {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    overflow: hidden;
+    transition: border-color var(--transition), transform var(--transition), background-color var(--transition);
+  }
+
+  .topic-card:hover {
+    border-color: var(--color-accent);
+    transform: translateY(-3px);
+  }
+
+  .topic-card:focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 3px;
+    border-color: var(--color-accent);
+    transform: translateY(-3px);
+  }
+
+  .topic-card-body {
+    padding: 22px;
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+  }
+
+  .topic-card-num {
+    font-family: var(--font-display);
+    font-size: 0.78rem;
+    font-weight: 700;
+    color: var(--color-accent);
+    margin-bottom: 6px;
+  }
+
+  .topic-card-title {
+    font-family: var(--font-display);
+    font-size: 1.15rem;
+    font-weight: 700;
+    margin-bottom: 8px;
+  }
+
+  .topic-card-desc {
+    color: var(--color-text-muted);
+    font-size: 0.9rem;
+    line-height: 1.5;
+    margin-bottom: 16px;
+    flex: 1;
+  }
+
+  .topic-card-cta {
+    font-family: var(--font-display);
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: var(--color-accent);
+    transition: color var(--transition);
+  }
+
+  .topic-card:hover .topic-card-cta,
+  .topic-card:focus-visible .topic-card-cta {
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+
+  @media (min-width: 641px) {
+    .topic-card--text-only .topic-card-body {
+      justify-content: center;
+    }
+
+    .topic-card--text-only .topic-card-desc {
+      flex: 0 0 auto;
+    }
+  }
+
+  /* Resource cards (rendered automatically once zh.md / en.md contain resources) */
+  .resource-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px;
+  }
+
+  .resource-card {
+    padding: 26px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .resource-card-top {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+
+  .card-num {
+    font-family: var(--font-display);
+    font-size: 1.4rem;
+    font-weight: 800;
+    font-style: italic;
+    color: var(--color-accent);
+    line-height: 1;
+  }
+
+  .resource-tag {
+    font-family: var(--font-display);
+    font-size: 0.76rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--color-accent);
+  }
+
+  .resource-status {
+    font-size: 0.76rem;
+    font-weight: 600;
+    color: var(--color-text-muted);
+    padding: 2px 8px;
+    border-radius: 999px;
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    background: rgba(10, 10, 10, 0.35);
+  }
+
+  .resource-status--inline {
+    margin-left: 8px;
+  }
+
+  .resource-card-title {
+    font-size: 1.2rem;
+    font-weight: 700;
+    color: #ffffff;
+    margin: 0;
+  }
+
+  .resource-card-desc {
+    font-size: 0.94rem;
+    color: var(--color-text-muted);
+    line-height: 1.65;
+    margin: 0;
+    flex: 1;
+  }
+
+  .resource-sublist {
+    margin: 6px 0 0;
+    padding-left: 18px;
+    color: var(--color-text);
+    font-size: 0.9rem;
+    line-height: 1.65;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .resource-card-footer {
+    margin-top: 8px;
+  }
+
+  .resource-card-link {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    font-family: var(--font-display);
+    font-size: 0.88rem;
+    font-weight: 600;
+    color: var(--color-accent);
+    transition: color var(--transition);
+  }
+
+  .resource-card-link:hover {
+    color: var(--color-accent-dark);
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+
+  .resource-card-link:focus-visible,
+  .resource-cta-actions a:focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 3px;
+  }
+
+  /* Closing CTA — matching TeamPage */
+  .resource-cta-box {
+    padding: 36px 40px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 28px;
+    flex-wrap: wrap;
+  }
+
+  .resource-cta-text {
+    flex: 1 1 380px;
+    min-width: 0;
+  }
+
+  .resource-cta-desc {
+    margin-top: 12px;
+    margin-bottom: 0;
+  }
+
+  .resource-cta-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+
+  .resource-cta-actions .btn {
+    min-height: 44px;
+    transition: background-color 220ms cubic-bezier(0.16, 1, 0.3, 1), color 220ms cubic-bezier(0.16, 1, 0.3, 1), transform 220ms cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  .slogan-line {
+    display: inline;
+    white-space: nowrap;
+  }
+
+  @media (max-width: 768px) {
+    .slogan-line {
+      display: block;
+    }
+
+    .resource-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  @media (max-width: 640px) {
+    .interim-grid {
+      grid-template-columns: 1fr;
+    }
+
+    .resource-cta-box,
+    .resource-card {
+      padding: 24px 20px;
+    }
+  }
+</style>
