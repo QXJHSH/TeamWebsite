@@ -158,12 +158,6 @@ wireSection:
   postOfficeValue:
     zh: "中和中正路郵局（代碼：700）"
     en: "Zhonghe Zhongzheng Rd. Post Office (Bank Code: 700)"
-  accountNameLabel:
-    zh: "戶名"
-    en: "Account Name"
-  accountNameValue:
-    zh: "新北市立錦和高中家長會田靜怡"
-    en: "New Taipei Municipal Jinhe High School Parents' Association (Tian Jing-Yi)"
   accountNumberLabel:
     zh: "帳號"
     en: "Account Number"

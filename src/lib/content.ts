@@ -886,8 +886,6 @@ export interface SponsorPageData {
     title: { zh: string; en: string };
     postOfficeLabel: { zh: string; en: string };
     postOfficeValue: { zh: string; en: string };
-    accountNameLabel: { zh: string; en: string };
-    accountNameValue: { zh: string; en: string };
     accountNumberLabel: { zh: string; en: string };
     accountNumberValue: string;
     copyLabel: { zh: string; en: string };
@@ -980,8 +978,6 @@ export function getSponsorPageData(): SponsorPageData {
       title: readBiText(wire.title),
       postOfficeLabel: readBiText(wire.postOfficeLabel),
       postOfficeValue: readBiText(wire.postOfficeValue),
-      accountNameLabel: readBiText(wire.accountNameLabel),
-      accountNameValue: readBiText(wire.accountNameValue),
       accountNumberLabel: readBiText(wire.accountNumberLabel),
       accountNumberValue: String(wire.accountNumberValue ?? ''),
       copyLabel: readBiText(wire.copyLabel, '複製帳號'),
