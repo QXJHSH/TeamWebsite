@@ -20,7 +20,6 @@ const {
   fallbackHtml = '',
 } = Astro.props;
 
-const titleText = typeof title === 'string' ? title : title.zh;
 const hasAboutContent = cards.length > 0 || Boolean(fallbackHtml.trim());
 ---
 
@@ -40,7 +39,7 @@ const hasAboutContent = cards.length > 0 || Boolean(fallbackHtml.trim());
   </div>
 
   <div class="container geo-content">
-    <SectionHeader eyebrow={eyebrow} title={titleText} headingId={headingId} />
+    <SectionHeader eyebrow={eyebrow} title={title} headingId={headingId} />
     {cards.length > 0 ? (
       <div class="about-cards-list">
         {cards.map((card, idx) => {

@@ -81,7 +81,10 @@ const hasCarousel = data.heroPhotos.length > 1;
     </svg>
   </div>
   <div class="container geo-content">
-    <h2 id="metrics-heading" class="sr-only">{data.metricsSectionTitle}</h2>
+    <h2 id="metrics-heading" class="sr-only">
+      <span class="i18n-zh">{data.metricsSectionTitle}</span>
+      <span class="i18n-en">{data.metricsSectionTitleEn}</span>
+    </h2>
     <div class="metrics-grid">
       {data.metrics.map((m) => (
         <div class="metric-card" tabindex="0">
@@ -92,7 +95,10 @@ const hasCarousel = data.heroPhotos.length > 1;
           >
             {m.value.toLocaleString('en-US')}{m.suffix}
           </div>
-          <div class="metric-label">{m.label}</div>
+          <div class="metric-label">
+            <span class="i18n-zh">{m.label}</span>
+            <span class="i18n-en">{m.labelEn}</span>
+          </div>
         </div>
       ))}
     </div>
@@ -119,8 +125,8 @@ const hasCarousel = data.heroPhotos.length > 1;
   <div class="container geo-content">
     <SectionHeader
       eyebrow={data.stagesSectionEyebrow}
-      title={data.stagesSectionTitle}
-      subtitle={data.stagesSectionSubtitle}
+      title={{ zh: data.stagesSectionTitle, en: data.stagesSectionTitleEn }}
+      subtitle={{ zh: data.stagesSectionSubtitle, en: data.stagesSectionSubtitleEn }}
       headingId="stages-heading"
     />
 
@@ -135,7 +141,8 @@ const hasCarousel = data.heroPhotos.length > 1;
                 <h3 class="stage-en-title">{stage.enTitle}</h3>
               </div>
               <span class="stage-zh-tag">
-                <span>{stage.zhTag}</span>
+                <span class="i18n-zh">{stage.zhTag}</span>
+                <span class="i18n-en">{stage.zhTagEn}</span>
               </span>
             </header>
 
@@ -165,9 +172,12 @@ const hasCarousel = data.heroPhotos.length > 1;
                     <div class="subitem-title-line">
                       <StageIcon name={item.icon} />
                       <span class="subitem-en">{item.enTitle}</span>
-                      <span class="subitem-zh">{item.zhTitle}</span>
+                      <span class="subitem-zh i18n-zh">{item.zhTitle}</span>
                     </div>
-                    <p class="subitem-desc">{item.description}</p>
+                    <p class="subitem-desc">
+                      <span class="i18n-zh">{item.description}</span>
+                      <span class="i18n-en">{item.descriptionEn}</span>
+                    </p>
                   </div>
                 </li>
               ))}
@@ -176,7 +186,8 @@ const hasCarousel = data.heroPhotos.length > 1;
             <!-- Stage Bottom Summary Slash Bar -->
             <footer class="stage-footer">
               <div class="stage-summary-bar">
-                <span>{stage.summary}</span>
+                <span class="i18n-zh">{stage.summary}</span>
+                <span class="i18n-en">{stage.summaryEn}</span>
               </div>
             </footer>
           </article>
@@ -210,8 +221,8 @@ const hasCarousel = data.heroPhotos.length > 1;
   <div class="container geo-content">
     <SectionHeader
       eyebrow={data.programsSectionEyebrow}
-      title={data.programsSectionTitle}
-      subtitle={data.programsSectionSubtitle}
+      title={{ zh: data.programsSectionTitle, en: data.programsSectionTitleEn }}
+      subtitle={{ zh: data.programsSectionSubtitle, en: data.programsSectionSubtitleEn }}
       headingId="programs-heading"
     />
 
@@ -222,10 +233,18 @@ const hasCarousel = data.heroPhotos.length > 1;
             <span class="program-num">{String(idx + 1).padStart(2, '0')}</span>
             <span class="program-en">{prog.enTitle}</span>
           </div>
-          <h3 class="program-title">{prog.title}</h3>
-          <p class="program-desc">{prog.description}</p>
+          <h3 class="program-title">
+            <span class="i18n-zh">{prog.title}</span>
+            <span class="i18n-en">{prog.enTitle}</span>
+          </h3>
+          <p class="program-desc">
+            <span class="i18n-zh">{prog.description}</span>
+            <span class="i18n-en">{prog.descriptionEn}</span>
+          </p>
           <span class="program-cta">
-            {data.programsCtaLabel} <span aria-hidden="true">&rarr;</span>
+            <span class="i18n-zh">{data.programsCtaLabel}</span>
+            <span class="i18n-en">{data.programsCtaLabelEn}</span>
+            <span aria-hidden="true">&rarr;</span>
           </span>
         </a>
       ))}

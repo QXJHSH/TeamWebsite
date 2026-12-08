@@ -387,6 +387,7 @@ export interface ImpactStageSubItem {
   enTitle: string;
   zhTitle: string;
   description: string;
+  descriptionEn: string;
   icon: string;
   photo: ImpactPhotoSlot;
 }
@@ -395,7 +396,9 @@ export interface ImpactStage {
   number: string;
   enTitle: string;
   zhTag: string;
+  zhTagEn: string;
   summary: string;
+  summaryEn: string;
   photo: ImpactPhotoSlot;
   items: ImpactStageSubItem[];
 }
@@ -405,10 +408,12 @@ export interface ImpactProgramCard {
   title: string;
   enTitle: string;
   description: string;
+  descriptionEn: string;
 }
 
 export interface ImpactMetricZh {
   label: string;
+  labelEn: string;
   value: number;
   suffix: string;
 }
@@ -421,15 +426,21 @@ export interface ImpactOverviewZhData {
   heroPhoto: ImpactPhotoSlot;
   heroPhotos: ImpactPhotoSlot[];
   metricsSectionTitle: string;
+  metricsSectionTitleEn: string;
   metrics: ImpactMetricZh[];
   stagesSectionEyebrow: string;
   stagesSectionTitle: string;
+  stagesSectionTitleEn: string;
   stagesSectionSubtitle: string;
+  stagesSectionSubtitleEn: string;
   stages: ImpactStage[];
   programsSectionEyebrow: string;
   programsSectionTitle: string;
+  programsSectionTitleEn: string;
   programsSectionSubtitle: string;
+  programsSectionSubtitleEn: string;
   programsCtaLabel: string;
+  programsCtaLabelEn: string;
   programs: ImpactProgramCard[];
 }
 
@@ -463,6 +474,7 @@ export function getImpactOverviewZhData(): ImpactOverviewZhData {
   const metrics: ImpactMetricZh[] = Array.isArray(d.metrics)
     ? d.metrics.map((m: any) => ({
         label: String(m?.label ?? ''),
+        labelEn: String(m?.labelEn ?? m?.label ?? ''),
         value: Number(m?.value ?? 0),
         suffix: typeof m?.suffix === 'string' ? m.suffix : '',
       }))
@@ -473,13 +485,16 @@ export function getImpactOverviewZhData(): ImpactOverviewZhData {
         number: String(s?.number ?? ''),
         enTitle: String(s?.enTitle ?? ''),
         zhTag: String(s?.zhTag ?? ''),
+        zhTagEn: String(s?.zhTagEn ?? s?.zhTag ?? ''),
         summary: String(s?.summary ?? ''),
+        summaryEn: String(s?.summaryEn ?? s?.summary ?? ''),
         photo: resolveSlot(s?.image),
         items: Array.isArray(s?.items)
           ? s.items.map((item: any) => ({
               enTitle: String(item?.enTitle ?? ''),
               zhTitle: String(item?.zhTitle ?? ''),
               description: String(item?.description ?? ''),
+              descriptionEn: String(item?.descriptionEn ?? item?.description ?? ''),
               icon: String(item?.icon ?? 'spark'),
               photo: resolveSlot(item?.image),
             }))
@@ -493,6 +508,7 @@ export function getImpactOverviewZhData(): ImpactOverviewZhData {
         title: String(p?.title ?? ''),
         enTitle: String(p?.enTitle ?? ''),
         description: String(p?.description ?? ''),
+        descriptionEn: String(p?.descriptionEn ?? p?.description ?? ''),
       }))
     : [];
 
@@ -504,15 +520,21 @@ export function getImpactOverviewZhData(): ImpactOverviewZhData {
     heroPhoto: resolveSlot(d.heroImage ?? 'hero.jpg'),
     heroPhotos,
     metricsSectionTitle: String(d.metricsSectionTitle ?? ''),
+    metricsSectionTitleEn: String(d.metricsSectionTitleEn ?? d.metricsSectionTitle ?? ''),
     metrics,
     stagesSectionEyebrow: String(d.stagesSectionEyebrow ?? ''),
     stagesSectionTitle: String(d.stagesSectionTitle ?? ''),
+    stagesSectionTitleEn: String(d.stagesSectionTitleEn ?? d.stagesSectionTitle ?? ''),
     stagesSectionSubtitle: String(d.stagesSectionSubtitle ?? ''),
+    stagesSectionSubtitleEn: String(d.stagesSectionSubtitleEn ?? d.stagesSectionSubtitle ?? ''),
     stages,
     programsSectionEyebrow: String(d.programsSectionEyebrow ?? ''),
     programsSectionTitle: String(d.programsSectionTitle ?? ''),
+    programsSectionTitleEn: String(d.programsSectionTitleEn ?? d.programsSectionTitle ?? ''),
     programsSectionSubtitle: String(d.programsSectionSubtitle ?? ''),
+    programsSectionSubtitleEn: String(d.programsSectionSubtitleEn ?? d.programsSectionSubtitle ?? ''),
     programsCtaLabel: String(d.programsCtaLabel ?? ''),
+    programsCtaLabelEn: String(d.programsCtaLabelEn ?? d.programsCtaLabel ?? ''),
     programs,
   };
 }
@@ -799,7 +821,7 @@ export function getProgramPageData(kind: ProgramKind): ProgramPageData {
     heroPhotos,
     sessions,
     sessionsSuffix: readBiText(d.sessionsSuffix, '+'),
-    sessionsLabel: readBiText(d.sessions_label ?? d.sessionsLabel),
+    sessionsLabel: readBiText(d.sessionsLabel ?? d.sessions_label),
     introTitle: readBiText(d.introTitle, cfg.defaultIntroTitle),
     introHtml: zhDoc.content ? String(marked.parse(zhDoc.content)) : '',
     aboutCards: readAboutCards(d.aboutCards),

@@ -43,8 +43,8 @@ const ctaId = `cta-${kind}`;
   sectionId={galleryId}
   headingId={`gallery-heading-${kind}`}
   eyebrow={data.galleryTitle}
-  title={data.gallerySubtitle.zh}
-  emptyText={data.emptyGalleryText.zh}
+  title={data.gallerySubtitle}
+  emptyText={data.emptyGalleryText}
   items={data.albums}
 />
 
@@ -59,11 +59,11 @@ const ctaId = `cta-${kind}`;
 
 <InquiryCTA
   sectionId={ctaId}
-  ctaText={data.ctaText.zh}
+  ctaText={data.ctaText}
   ctaLink={data.ctaLink}
-  buttonText={data.ctaButtonText.zh || undefined}
-  subtitle={data.ctaSubtitle.zh || undefined}
+  buttonText={data.ctaButtonText}
+  subtitle={data.ctaSubtitle}
   applicationOpen={data.applicationOpen}
-  pausedButtonText={data.ctaPausedButtonText.zh || undefined}
-  pausedNote={data.ctaPausedNote.zh || undefined}
+  pausedButtonText={data.ctaPausedButtonText}
+  pausedNote={data.ctaPausedNote}
 />

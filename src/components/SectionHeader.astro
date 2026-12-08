@@ -1,12 +1,14 @@
 ---
 interface Props {
   eyebrow: string;
-  title: string;
-  subtitle?: string;
+  title: string | { zh: string; en: string };
+  subtitle?: string | { zh: string; en: string };
   headingId?: string;
 }
 
 const { eyebrow, title, subtitle, headingId } = Astro.props;
+const titleIsObj = typeof title !== 'string';
+const subIsObj = subtitle !== undefined && typeof subtitle !== 'string';
 ---
 
 <div class="section-header">
@@ -14,8 +16,28 @@ const { eyebrow, title, subtitle, headingId } = Astro.props;
     <span class="skew-bar" aria-hidden="true"></span>
     <span class="section-eyebrow">{eyebrow}</span>
   </div>
-  <h2 id={headingId} class="section-title athletic-heading">{title}</h2>
-  {subtitle && <p class="section-subtitle">{subtitle}</p>}
+  <h2 id={headingId} class="section-title athletic-heading">
+    {titleIsObj ? (
+      <>
+        <span class="i18n-zh">{title.zh}</span>
+        <span class="i18n-en">{title.en || title.zh}</span>
+      </>
+    ) : (
+      title
+    )}
+  </h2>
+  {subtitle && (
+    <p class="section-subtitle">
+      {subIsObj ? (
+        <>
+          <span class="i18n-zh">{subtitle.zh}</span>
+          <span class="i18n-en">{subtitle.en || subtitle.zh}</span>
+        </>
+      ) : (
+        subtitle
+      )}
+    </p>
+  )}
 </div>
 
 <style>

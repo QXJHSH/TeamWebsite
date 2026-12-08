@@ -19,8 +19,8 @@ interface Props {
   sectionId?: string;
   headingId?: string;
   eyebrow?: string;
-  title?: string;
-  emptyText: string;
+  title?: string | { zh: string; en: string };
+  emptyText: string | { zh: string; en: string };
   items: AlbumItem[];
 }
 
@@ -32,6 +32,11 @@ const {
   emptyText,
   items,
 } = Astro.props;
+
+const emptyBi =
+  typeof emptyText === 'string'
+    ? { zh: emptyText, en: emptyText }
+    : { zh: emptyText.zh, en: emptyText.en || emptyText.zh };
 
 const serializedItems = await Promise.all(
   items.map(async (item) => {
@@ -78,7 +83,10 @@ const serializedItems = await Promise.all(
     <SectionHeader eyebrow={eyebrow} title={title} headingId={headingId} />
 
     {items.length === 0 ? (
-      <div class="glass-card empty-box">{emptyText}</div>
+      <div class="glass-card empty-box">
+        <span class="i18n-zh">{emptyBi.zh}</span>
+        <span class="i18n-en">{emptyBi.en}</span>
+      </div>
     ) : (
       <div class="activities-grid">
         {items.map((item, idx) => {

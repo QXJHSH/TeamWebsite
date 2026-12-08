@@ -1,45 +1,96 @@
 ---
+export interface BilingualText {
+  zh: string;
+  en: string;
+}
+
 interface Props {
   sectionId?: string;
-  ctaText: string;
+  ctaText: string | BilingualText;
   ctaLink: string;
-  buttonText?: string;
-  subtitle?: string;
+  buttonText?: string | BilingualText;
+  subtitle?: string | BilingualText;
   applicationOpen?: boolean;
-  pausedButtonText?: string;
-  pausedNote?: string;
+  pausedButtonText?: string | BilingualText;
+  pausedNote?: string | BilingualText;
 }
+
+const DEFAULT_SUBTITLE: BilingualText = {
+  zh: '歡迎各級學校與教育單位與 Phantom Talons 10114 聯繫合作。',
+  en: 'Schools and education organizations at every level are welcome to partner with Phantom Talons 10114.',
+};
+
+const DEFAULT_PAUSED_BTN: BilingualText = {
+  zh: '申請暫停中',
+  en: 'Applications Paused',
+};
+
+const normalizeBi = (
+  val: string | BilingualText | undefined,
+  fallback: BilingualText = { zh: '', en: '' }
+): BilingualText => {
+  if (!val) return fallback;
+  if (typeof val === 'string') {
+    const t = val.trim();
+    return t ? { zh: t, en: t } : fallback;
+  }
+  const zh = val.zh?.trim() ?? '';
+  const en = val.en?.trim() ?? '';
+  if (!zh && !en) return fallback;
+  return { zh: zh || fallback.zh, en: en || zh || fallback.en };
+};
 
 const {
   sectionId = 'cta-program',
   ctaText,
   ctaLink,
   buttonText,
-  subtitle = '歡迎各級學校與教育單位與 Phantom Talons 10114 聯繫合作。',
+  subtitle,
   applicationOpen = true,
-  pausedButtonText = '申請暫停中',
-  pausedNote = '',
+  pausedButtonText,
+  pausedNote,
 } = Astro.props;
+
+const ctaTextBi = normalizeBi(ctaText);
+const hasCta = Boolean(ctaTextBi.zh || ctaTextBi.en);
+const subtitleBi = normalizeBi(subtitle, DEFAULT_SUBTITLE);
+const buttonBi = normalizeBi(buttonText, ctaTextBi);
+const pausedBtnBi = normalizeBi(pausedButtonText, DEFAULT_PAUSED_BTN);
+const pausedNoteBi = normalizeBi(pausedNote);
+const hasPausedNote = Boolean(pausedNoteBi.zh || pausedNoteBi.en);
 ---
 
-{ctaText && (
+{hasCta && (
   <section id={sectionId} class="section cta-section">
     <div class="container">
       <div class="glass-card cta-box">
         <div class="cta-main">
-          <h2 class="section-title athletic-heading">{ctaText}</h2>
-          <p class="section-subtitle">{subtitle}</p>
+          <h2 class="section-title athletic-heading">
+            <span class="i18n-zh">{ctaTextBi.zh}</span>
+            <span class="i18n-en">{ctaTextBi.en}</span>
+          </h2>
+          <p class="section-subtitle">
+            <span class="i18n-zh">{subtitleBi.zh}</span>
+            <span class="i18n-en">{subtitleBi.en}</span>
+          </p>
         </div>
         <div class="cta-action">
           {applicationOpen ? (
-            <a href={ctaLink} class="btn btn-primary">{buttonText || ctaText}</a>
+            <a href={ctaLink} class="btn btn-primary">
+              <span class="i18n-zh">{buttonBi.zh}</span>
+              <span class="i18n-en">{buttonBi.en}</span>
+            </a>
           ) : (
             <button type="button" class="btn btn-disabled" disabled>
-              {pausedButtonText}
+              <span class="i18n-zh">{pausedBtnBi.zh}</span>
+              <span class="i18n-en">{pausedBtnBi.en}</span>
             </button>
           )}
-          {!applicationOpen && pausedNote && (
-            <p class="cta-paused-note">{pausedNote}</p>
+          {!applicationOpen && hasPausedNote && (
+            <p class="cta-paused-note">
+              <span class="i18n-zh">{pausedNoteBi.zh}</span>
+              <span class="i18n-en">{pausedNoteBi.en}</span>
+            </p>
           )}
         </div>
       </div>
