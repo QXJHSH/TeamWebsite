@@ -13,10 +13,10 @@ heroSubtitle:
 whySection:
   eyebrow: "WHY SUPPORT US"
   title:
-    zh: "點亮學子的夢想，從一個巢到更多的巢"
+    zh: "點亮學子的夢想，從一個巢出發，遍及整片森林"
     en: "Lighting Up Students' Dreams: From One Nest to Many"
   body:
-    zh: "在 FRC 的旅程中，我們不僅是建造機器人，更是透過跨領域學習與團隊合作，培養未來的科技人才。我們從新北市立錦和高中出發，把在賽場上累積的工程知識帶進各地國小教室、教師研習與教育材料包，實現「From One Nest to Many（從一個巢，到更多的巢）」的願景。這段旅程充滿挑戰，沒有社會各界的支持，我們難以走得更遠；每一份贊助，都是對學生夢想與 STEM 教育最堅實的肯定。"
+    zh: "在 FRC 的旅程中，我們不僅是建造機器人，更是透過跨領域學習與團隊合作，培養未來的科技人才。我們從新北市立錦和高中出發，把在賽場上累積的工程知識帶進各地國小教室、教師研習與教育材料包，實現「From One Nest to Many（從一個巢出發，遍及整片森林）」的願景。這段旅程充滿挑戰，沒有社會各界的支持，我們難以走得更遠；每一份贊助，都是對學生夢想與 STEM 教育最堅實的肯定。"
     en: "On our FRC journey, we do more than build robots—we cultivate future engineers and innovators through interdisciplinary learning and teamwork. Starting from New Taipei Municipal Jinhe High School, we bring the engineering skills we gain on the field into elementary classrooms, teacher workshops, and reusable STEM kits—bringing our vision of \"From One Nest to Many\" to life. Without support from partners like you, we could not go this far. Every sponsorship is a direct investment in students' dreams and accessible STEM education."
 
 fundingSection:

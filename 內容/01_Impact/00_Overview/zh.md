@@ -1,7 +1,7 @@
 ---
 eyebrow: "FRC 10114 Phantom Talons｜Impact"
 title: "From One Nest to Many."
-subtitle: "從一個巢，到更多的巢"
+subtitle: "從一個巢出發，遍及整片森林"
 bottomMotto: "Teach One. Reach Many.／教一個人，影響更多人"
 heroImage: "hero.jpg"
 slug: "overview"
