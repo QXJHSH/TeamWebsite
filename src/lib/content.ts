@@ -220,6 +220,21 @@ function loadPageFolder(relativeFolderPath: string, folderName: string): PageCon
   const enHtml = enDoc.content ? String(marked.parse(enDoc.content)) : '';
   const zhHtmlRaw = zhDoc.content ? String(marked.parse(zhDoc.content)) : '';
 
+  const comingSoonZhMap: Record<string, { title: string; subtitle: string }> = {
+    team: { title: '團隊', subtitle: '認識 FRC 10114 幻影神爪的學生、導師與團隊精神。' },
+    sponsor: { title: '贊助我們', subtitle: '與 FRC 10114 一起投資未來的工程師與 STEM 人才。' },
+    mechatronics: { title: '機構與電控', subtitle: '精準設計、加工與配線，打造上得了賽場的機器人。' },
+    'programming-controls': { title: '程式與控制', subtitle: '自動程序、電腦視覺與靈敏的機器人控制系統。' },
+    'marketing-management': { title: '行銷與管理', subtitle: '品牌故事、贊助關係、影音製作與團隊營運。' },
+    resource: { title: '資源分享', subtitle: '開源 CAD、程式碼、手冊與 STEM 教學資源。' },
+    'contact-us': { title: '聯絡我們', subtitle: 'STEM 推廣合作、贊助洽詢與團隊交流，歡迎與我們聯繫。' },
+  };
+  const fallbackZh = comingSoonZhMap[slug];
+  const resolvedZhTitle = zhData.title || fallbackZh?.title;
+  const resolvedZhSubtitle = zhData.subtitle || fallbackZh?.subtitle;
+  const resolvedZhHtml =
+    zhHtmlRaw || (enDoc.content.includes('Content coming soon.') ? '<p>內容整理中，敬請期待。</p>' : '');
+
   const isTemplateOnly =
     enDoc.content.includes('Content coming soon.') && !heroImage;
 
@@ -227,10 +242,13 @@ function loadPageFolder(relativeFolderPath: string, folderName: string): PageCon
     folderName,
     order,
     slug,
-    title: makeBilingual(enData.title || stripOrderPrefix(folderName), zhData.title),
-    subtitle: makeBilingual(enData.subtitle || '', zhData.subtitle),
-    cardDescription: makeBilingual(enData.cardDescription || enData.subtitle || '', zhData.cardDescription),
-    bodyHtml: makeBilingual(enHtml, zhHtmlRaw),
+    title: makeBilingual(enData.title || stripOrderPrefix(folderName), resolvedZhTitle),
+    subtitle: makeBilingual(enData.subtitle || '', resolvedZhSubtitle),
+    cardDescription: makeBilingual(
+      enData.cardDescription || enData.subtitle || '',
+      zhData.cardDescription || resolvedZhSubtitle
+    ),
+    bodyHtml: makeBilingual(enHtml, resolvedZhHtml),
     heroImage,
     galleryImages,
     metrics: mapMetrics(enData.metrics, zhData.metrics),
