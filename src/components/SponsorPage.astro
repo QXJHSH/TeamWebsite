@@ -1,0 +1,798 @@
+---
+import { getImpactOverviewZhData, getSponsorPageData } from '../lib/content';
+import OverviewPhoto from './OverviewPhoto.astro';
+import SectionHeader from './SectionHeader.astro';
+
+const sponsor = getSponsorPageData();
+const impact = getImpactOverviewZhData();
+---
+
+<!-- 1. Full-Bleed Hero -->
+<section class="sponsor-hero" data-hero-full>
+  <div class="sponsor-hero-media">
+    <OverviewPhoto
+      photo={sponsor.heroPhoto}
+      alt={sponsor.heroTitle}
+      widths={[640, 1024, 1440, 1920, 2560, 3200]}
+      sizes="100vw"
+      quality={85}
+      eager={true}
+      className="sponsor-hero-img"
+    />
+  </div>
+  <div class="sponsor-hero-dim" aria-hidden="true"></div>
+  <div class="sponsor-hero-top-gradient" aria-hidden="true"></div>
+  <div class="sponsor-hero-gradient" aria-hidden="true"></div>
+
+  <div class="container sponsor-hero-inner">
+    <span class="sponsor-eyebrow">{sponsor.eyebrow}</span>
+    <h1 class="sponsor-hero-title">{sponsor.heroTitle}</h1>
+    <p class="sponsor-hero-subtitle">
+      <span class="i18n-zh">{sponsor.heroSubtitle.zh}</span>
+      <span class="i18n-en">{sponsor.heroSubtitle.en}</span>
+    </p>
+  </div>
+
+  <a href="#why-support" class="scroll-cue" aria-label="Scroll down to sponsorship details">
+    <span class="scroll-cue-text">scroll down</span>
+    <span class="scroll-cue-line" aria-hidden="true"></span>
+  </a>
+</section>
+
+<!-- 2. Why Support Us -->
+<section id="why-support" class="section geo-section" aria-labelledby="why-heading">
+  <div class="geo-bg" aria-hidden="true">
+    <svg class="geo-svg" viewBox="0 0 1440 360" preserveAspectRatio="xMidYMid slice">
+      <polygon points="1160,0 1440,0 1320,360 1040,360" fill="rgba(242,153,68,0.06)" />
+      <polyline points="-40,280 220,110 460,110" fill="none" stroke="rgba(242,153,68,0.1)" stroke-width="2" />
+    </svg>
+  </div>
+  <div class="container geo-content">
+    <SectionHeader
+      eyebrow={sponsor.whySection.eyebrow}
+      title={sponsor.whySection.title}
+      headingId="why-heading"
+    />
+    <div class="glass-card why-card">
+      <p class="why-body">
+        <span class="i18n-zh">{sponsor.whySection.body.zh}</span>
+        <span class="i18n-en">{sponsor.whySection.body.en}</span>
+      </p>
+    </div>
+  </div>
+</section>
+
+<!-- 3. Where Your Support Goes -->
+<section class="section geo-section" aria-labelledby="funding-heading">
+  <div class="container geo-content">
+    <SectionHeader
+      eyebrow={sponsor.fundingSection.eyebrow}
+      title={sponsor.fundingSection.title}
+      headingId="funding-heading"
+    />
+    <div class="cards-grid-3">
+      {sponsor.fundingSection.cards.map((card, idx) => (
+        <article class="glass-card info-card">
+          <span class="card-num" aria-hidden="true">{String(idx + 1).padStart(2, '0')}</span>
+          <h3 class="info-card-title">
+            <span class="i18n-zh">{card.title.zh}</span>
+            <span class="i18n-en">{card.title.en}</span>
+          </h3>
+          <p class="info-card-body">
+            <span class="i18n-zh">{card.body.zh}</span>
+            <span class="i18n-en">{card.body.en}</span>
+          </p>
+        </article>
+      ))}
+    </div>
+  </div>
+</section>
+
+<!-- 4. Proven Impact (Reads live from Impact overview metrics) -->
+<section class="section geo-section metrics-section" aria-labelledby="impact-proof-heading">
+  <div class="container geo-content">
+    <SectionHeader
+      eyebrow={sponsor.impactSection.eyebrow}
+      title={sponsor.impactSection.title}
+      headingId="impact-proof-heading"
+    />
+    <div class="metrics-grid">
+      {impact.metrics.map((m) => (
+        <div class="metric-card" tabindex="0">
+          <div class="metric-value">
+            {m.value.toLocaleString('en-US')}{m.suffix}
+          </div>
+          <div class="metric-label">
+            <span class="i18n-zh">{m.label}</span>
+            <span class="i18n-en">{m.labelEn}</span>
+          </div>
+        </div>
+      ))}
+    </div>
+    <div class="impact-cta-wrap">
+      <a href="/impact" class="btn btn-outline">
+        <span class="i18n-zh">{sponsor.impactSection.ctaLabel.zh}</span>
+        <span class="i18n-en">{sponsor.impactSection.ctaLabel.en}</span>
+        <span aria-hidden="true">&rarr;</span>
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- 5. Sponsorship Benefits -->
+<section class="section geo-section" aria-labelledby="benefits-heading">
+  <div class="container geo-content">
+    <SectionHeader
+      eyebrow={sponsor.benefitsSection.eyebrow}
+      title={sponsor.benefitsSection.title}
+      subtitle={sponsor.benefitsSection.subtitle}
+      headingId="benefits-heading"
+    />
+    <div class="cards-grid-3">
+      {sponsor.benefitsSection.cards.map((card, idx) => (
+        <article class="glass-card info-card">
+          <span class="card-num" aria-hidden="true">{String(idx + 1).padStart(2, '0')}</span>
+          <h3 class="info-card-title">
+            <span class="i18n-zh">{card.title.zh}</span>
+            <span class="i18n-en">{card.title.en}</span>
+          </h3>
+          <p class="info-card-body">
+            <span class="i18n-zh">{card.body.zh}</span>
+            <span class="i18n-en">{card.body.en}</span>
+          </p>
+        </article>
+      ))}
+    </div>
+  </div>
+</section>
+
+<!-- 6. Past & Current Sponsors (2026 / 2025 Logo Wall) -->
+<section class="section geo-section" aria-labelledby="sponsors-wall-heading">
+  <div class="container geo-content">
+    <SectionHeader
+      eyebrow={sponsor.sponsorsSection.eyebrow}
+      title={sponsor.sponsorsSection.title}
+      subtitle={sponsor.sponsorsSection.subtitle}
+      headingId="sponsors-wall-heading"
+    />
+    <div class="sponsor-years">
+      {sponsor.sponsorsSection.groups.map((group) => (
+        <div class="sponsor-year-block">
+          <h3 class="sponsor-year-heading">
+            <span class="year-accent">{group.year}</span>
+            <span class="i18n-zh"> 贊助商</span>
+            <span class="i18n-en"> Sponsors</span>
+          </h3>
+          <div class="sponsor-logo-grid">
+            {group.items.map((item) => (
+              <div class="sponsor-logo-card">
+                <div class="sponsor-logo-frame">
+                  <img
+                    src={item.logo}
+                    alt={item.name.en || item.name.zh}
+                    loading="lazy"
+                    decoding="async"
+                    class="sponsor-logo-img"
+                  />
+                </div>
+                <p class="sponsor-logo-name">
+                  <span class="i18n-zh">{item.name.zh}</span>
+                  <span class="i18n-en">{item.name.en}</span>
+                </p>
+              </div>
+            ))}
+          </div>
+        </div>
+      ))}
+    </div>
+  </div>
+</section>
+
+<!-- 7. Wire Transfer Card -->
+<section class="section geo-section" aria-labelledby="wire-heading">
+  <div class="container geo-content">
+    <SectionHeader
+      eyebrow={sponsor.wireSection.eyebrow}
+      title={sponsor.wireSection.title}
+      headingId="wire-heading"
+    />
+    <div class="glass-card wire-card">
+      <dl class="wire-list">
+        <div class="wire-row">
+          <dt class="wire-label">
+            <span class="i18n-zh">{sponsor.wireSection.postOfficeLabel.zh}</span>
+            <span class="i18n-en">{sponsor.wireSection.postOfficeLabel.en}</span>
+          </dt>
+          <dd class="wire-val">
+            <span class="i18n-zh">{sponsor.wireSection.postOfficeValue.zh}</span>
+            <span class="i18n-en">{sponsor.wireSection.postOfficeValue.en}</span>
+          </dd>
+        </div>
+        <div class="wire-row">
+          <dt class="wire-label">
+            <span class="i18n-zh">{sponsor.wireSection.accountNameLabel.zh}</span>
+            <span class="i18n-en">{sponsor.wireSection.accountNameLabel.en}</span>
+          </dt>
+          <dd class="wire-val">
+            <span class="i18n-zh">{sponsor.wireSection.accountNameValue.zh}</span>
+            <span class="i18n-en">{sponsor.wireSection.accountNameValue.en}</span>
+          </dd>
+        </div>
+        <div class="wire-row">
+          <dt class="wire-label">
+            <span class="i18n-zh">{sponsor.wireSection.accountNumberLabel.zh}</span>
+            <span class="i18n-en">{sponsor.wireSection.accountNumberLabel.en}</span>
+          </dt>
+          <dd class="wire-val wire-account-row">
+            <code class="wire-account-num" id="wire-account-number">{sponsor.wireSection.accountNumberValue}</code>
+            <button
+              type="button"
+              class="copy-btn"
+              data-copy-target={sponsor.wireSection.accountNumberValue}
+            >
+              <span class="copy-default">
+                <span class="i18n-zh">{sponsor.wireSection.copyLabel.zh}</span>
+                <span class="i18n-en">{sponsor.wireSection.copyLabel.en}</span>
+              </span>
+              <span class="copy-done" hidden>
+                <span class="i18n-zh">{sponsor.wireSection.copiedLabel.zh}</span>
+                <span class="i18n-en">{sponsor.wireSection.copiedLabel.en}</span>
+              </span>
+            </button>
+          </dd>
+        </div>
+        <div class="wire-row">
+          <dt class="wire-label">
+            <span class="i18n-zh">{sponsor.wireSection.noteLabel.zh}</span>
+            <span class="i18n-en">{sponsor.wireSection.noteLabel.en}</span>
+          </dt>
+          <dd class="wire-val wire-note">
+            <span class="i18n-zh">{sponsor.wireSection.noteText.zh}</span>
+            <span class="i18n-en">{sponsor.wireSection.noteText.en}</span>
+          </dd>
+        </div>
+      </dl>
+
+      {sponsor.wireSection.formUrl && (
+        <div class="wire-form-action">
+          <a
+            href={sponsor.wireSection.formUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            class="btn btn-primary"
+          >
+            <span class="i18n-zh">{sponsor.wireSection.formLabel.zh}</span>
+            <span class="i18n-en">{sponsor.wireSection.formLabel.en}</span>
+            <span aria-hidden="true">&rarr;</span>
+          </a>
+        </div>
+      )}
+    </div>
+  </div>
+</section>
+
+<!-- 8. Call to Action -->
+<section class="section cta-section" aria-labelledby="sponsor-cta-heading">
+  <div class="container">
+    <div class="glass-card sponsor-cta-box">
+      <div class="sponsor-cta-text">
+        <span class="sponsor-cta-eyebrow">{sponsor.ctaSection.eyebrow}</span>
+        <h2 id="sponsor-cta-heading" class="section-title athletic-heading">
+          <span class="i18n-zh">{sponsor.ctaSection.title.zh}</span>
+          <span class="i18n-en">{sponsor.ctaSection.title.en}</span>
+        </h2>
+        <p class="section-subtitle sponsor-cta-body">
+          <span class="i18n-zh">{sponsor.ctaSection.body.zh}</span>
+          <span class="i18n-en">{sponsor.ctaSection.body.en}</span>
+        </p>
+      </div>
+      <div class="sponsor-cta-actions">
+        <a href={`mailto:${sponsor.ctaSection.email}`} class="btn btn-primary btn-lg">
+          <span class="i18n-zh">{sponsor.ctaSection.emailButtonLabel.zh}</span>
+          <span class="i18n-en">{sponsor.ctaSection.emailButtonLabel.en}</span>
+        </a>
+        {sponsor.ctaSection.hasProposalPdf && (
+          <a href="/files/sponsor-proposal.pdf" target="_blank" rel="noopener noreferrer" class="btn btn-outline">
+            <span class="i18n-zh">{sponsor.ctaSection.pdfButtonLabel.zh}</span>
+            <span class="i18n-en">{sponsor.ctaSection.pdfButtonLabel.en}</span>
+          </a>
+        )}
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+  const copyBtn = document.querySelector<HTMLButtonElement>('[data-copy-target]');
+  if (copyBtn) {
+    copyBtn.addEventListener('click', async () => {
+      const value = copyBtn.dataset.copyTarget ?? '';
+      if (!value) return;
+      try {
+        await navigator.clipboard.writeText(value);
+        const def = copyBtn.querySelector<HTMLElement>('.copy-default');
+        const done = copyBtn.querySelector<HTMLElement>('.copy-done');
+        if (def && done) {
+          def.hidden = true;
+          done.hidden = false;
+          window.setTimeout(() => {
+            def.hidden = false;
+            done.hidden = true;
+          }, 2000);
+        }
+      } catch {
+        // Ignore clipboard errors in restricted contexts
+      }
+    });
+  }
+</script>
+
+<style>
+  .sponsor-hero {
+    position: relative;
+    width: 100%;
+    height: 100vh;
+    height: 100svh;
+    min-height: 620px;
+    max-height: 1040px;
+    display: flex;
+    align-items: flex-end;
+    overflow: hidden;
+    background-color: #0d0d0d;
+  }
+
+  .sponsor-hero-media {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+  }
+
+  .sponsor-hero-media :global(.sponsor-hero-img) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center 35%;
+    display: block;
+  }
+
+  .sponsor-hero-dim {
+    position: absolute;
+    inset: 0;
+    background: rgba(8, 8, 10, 0.42);
+    z-index: 1;
+  }
+
+  .sponsor-hero-top-gradient {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 180px;
+    background: linear-gradient(to bottom, rgba(10, 10, 12, 0.72), transparent);
+    z-index: 2;
+  }
+
+  .sponsor-hero-gradient {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 60%;
+    background: linear-gradient(to top, #111111 0%, rgba(17, 17, 17, 0.72) 45%, transparent 100%);
+    z-index: 2;
+  }
+
+  .sponsor-hero-inner {
+    position: relative;
+    z-index: 3;
+    padding-bottom: 92px;
+    max-width: 900px;
+  }
+
+  .sponsor-eyebrow {
+    display: inline-block;
+    font-family: var(--font-display);
+    font-size: 0.85rem;
+    font-weight: 700;
+    letter-spacing: 0.2em;
+    color: var(--color-accent);
+    text-transform: uppercase;
+    margin-bottom: 12px;
+  }
+
+  .sponsor-hero-title {
+    font-family: var(--font-display);
+    font-size: clamp(2.5rem, 6vw, 4.75rem);
+    font-weight: 800;
+    font-style: italic;
+    line-height: 1.05;
+    letter-spacing: -0.02em;
+    color: #ffffff;
+    margin-bottom: 16px;
+  }
+
+  .sponsor-hero-subtitle {
+    font-size: clamp(1rem, 1.5vw, 1.2rem);
+    line-height: 1.65;
+    color: rgba(255, 255, 255, 0.86);
+    max-width: 680px;
+    margin: 0;
+  }
+
+  .scroll-cue {
+    position: absolute;
+    right: clamp(20px, 4vw, 52px);
+    bottom: 28px;
+    z-index: 3;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    color: rgba(255, 255, 255, 0.65);
+    text-decoration: none;
+    font-size: 0.72rem;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+  }
+
+  .scroll-cue-line {
+    width: 1px;
+    height: 34px;
+    background: linear-gradient(to bottom, var(--color-accent), transparent);
+  }
+
+  .geo-section {
+    position: relative;
+    overflow: hidden;
+  }
+
+  .geo-bg {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+  }
+
+  .geo-svg {
+    width: 100%;
+    height: 100%;
+    display: block;
+  }
+
+  .geo-content {
+    position: relative;
+    z-index: 1;
+  }
+
+  .glass-card {
+    position: relative;
+    border-radius: 16px;
+    background-color: rgba(42, 42, 42, 0.82);
+    border: 1px solid rgba(242, 153, 68, 0.22);
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.32);
+  }
+
+  .why-card {
+    padding: 32px 36px;
+  }
+
+  .why-body {
+    font-size: 1.05rem;
+    line-height: 1.85;
+    color: var(--color-text);
+    margin: 0;
+  }
+
+  .cards-grid-3 {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 20px;
+  }
+
+  .info-card {
+    padding: 28px 26px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .card-num {
+    font-family: var(--font-display);
+    font-size: 1.5rem;
+    font-weight: 800;
+    font-style: italic;
+    color: var(--color-accent);
+    line-height: 1;
+  }
+
+  .info-card-title {
+    font-size: 1.15rem;
+    font-weight: 700;
+    color: #ffffff;
+    margin: 0;
+  }
+
+  .info-card-body {
+    font-size: 0.95rem;
+    line-height: 1.75;
+    color: var(--color-text-muted);
+    margin: 0;
+  }
+
+  .metrics-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 18px;
+  }
+
+  .metric-card {
+    padding: 26px 20px;
+    border-radius: 14px;
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    text-align: center;
+  }
+
+  .metric-value {
+    font-family: var(--font-display);
+    font-size: clamp(2rem, 3.6vw, 2.8rem);
+    font-weight: 800;
+    font-style: italic;
+    color: var(--color-accent);
+    line-height: 1.1;
+    margin-bottom: 8px;
+  }
+
+  .metric-label {
+    font-size: 0.92rem;
+    color: var(--color-text);
+    font-weight: 500;
+  }
+
+  .impact-cta-wrap {
+    margin-top: 24px;
+    display: flex;
+    justify-content: flex-start;
+  }
+
+  .btn-outline {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 12px 22px;
+    border-radius: 8px;
+    border: 1px solid var(--color-accent);
+    color: var(--color-accent);
+    font-weight: 600;
+    text-decoration: none;
+    transition: background-color 0.2s ease, color 0.2s ease;
+  }
+
+  .btn-outline:hover {
+    background-color: var(--color-accent);
+    color: #111111;
+  }
+
+  .sponsor-years {
+    display: flex;
+    flex-direction: column;
+    gap: 36px;
+  }
+
+  .sponsor-year-heading {
+    font-family: var(--font-display);
+    font-size: 1.4rem;
+    font-weight: 800;
+    font-style: italic;
+    color: #ffffff;
+    margin: 0 0 18px;
+  }
+
+  .year-accent {
+    color: var(--color-accent);
+  }
+
+  .sponsor-logo-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 18px;
+  }
+
+  .sponsor-logo-card {
+    border-radius: 14px;
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid rgba(255, 255, 255, 0.09);
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .sponsor-logo-frame {
+    width: 100%;
+    height: 112px;
+    background: #ffffff;
+    border-radius: 10px;
+    padding: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .sponsor-logo-img {
+    max-width: 100%;
+    max-height: 100%;
+    object-fit: contain;
+    display: block;
+  }
+
+  .sponsor-logo-name {
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: var(--color-text);
+    text-align: center;
+    margin: 0;
+  }
+
+  .wire-card {
+    padding: 32px 36px;
+  }
+
+  .wire-list {
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+  }
+
+  .wire-row {
+    display: grid;
+    grid-template-columns: 150px 1fr;
+    gap: 16px;
+    align-items: baseline;
+    padding-bottom: 16px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  }
+
+  .wire-row:last-child {
+    border-bottom: none;
+    padding-bottom: 0;
+  }
+
+  .wire-label {
+    font-weight: 700;
+    color: var(--color-accent);
+    font-size: 0.95rem;
+  }
+
+  .wire-val {
+    margin: 0;
+    color: #ffffff;
+    font-size: 1rem;
+    line-height: 1.7;
+  }
+
+  .wire-account-row {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+
+  .wire-account-num {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    font-size: 1.15rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    color: #ffffff;
+    background: rgba(255, 255, 255, 0.08);
+    padding: 4px 12px;
+    border-radius: 6px;
+  }
+
+  .copy-btn {
+    border: 1px solid rgba(242, 153, 68, 0.55);
+    background: rgba(242, 153, 68, 0.14);
+    color: var(--color-accent);
+    padding: 5px 14px;
+    border-radius: 6px;
+    font-size: 0.85rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color 0.2s ease, color 0.2s ease;
+  }
+
+  .copy-btn:hover {
+    background: var(--color-accent);
+    color: #111111;
+  }
+
+  .wire-note {
+    color: var(--color-text);
+  }
+
+  .wire-form-action {
+    margin-top: 24px;
+  }
+
+  .sponsor-cta-box {
+    padding: 36px 40px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 28px;
+    flex-wrap: wrap;
+  }
+
+  .sponsor-cta-text {
+    flex: 1 1 360px;
+    min-width: 0;
+  }
+
+  .sponsor-cta-eyebrow {
+    display: inline-block;
+    font-family: var(--font-display);
+    font-size: 0.78rem;
+    font-weight: 700;
+    letter-spacing: 0.18em;
+    color: var(--color-accent);
+    margin-bottom: 8px;
+  }
+
+  .sponsor-cta-body {
+    margin-top: 10px;
+    margin-bottom: 0;
+  }
+
+  .sponsor-cta-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+
+  .btn-lg {
+    padding: 14px 26px;
+    font-size: 1rem;
+  }
+
+  @media (max-width: 1024px) {
+    .cards-grid-3 {
+      grid-template-columns: 1fr;
+    }
+
+    .metrics-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .sponsor-logo-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (max-width: 640px) {
+    .sponsor-hero {
+      height: 76vh;
+      min-height: 480px;
+    }
+
+    .sponsor-hero-inner {
+      padding-bottom: 64px;
+    }
+
+    .why-card,
+    .wire-card,
+    .sponsor-cta-box {
+      padding: 24px 20px;
+    }
+
+    .wire-row {
+      grid-template-columns: 1fr;
+      gap: 6px;
+    }
+
+    .sponsor-logo-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

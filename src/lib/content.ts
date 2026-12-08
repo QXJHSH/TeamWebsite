@@ -839,6 +839,170 @@ export function getProgramPageData(kind: ProgramKind): ProgramPageData {
   };
 }
 
+export interface SponsorLogoItem {
+  name: { zh: string; en: string };
+  logo: string;
+}
+
+export interface SponsorYearGroup {
+  year: string;
+  items: SponsorLogoItem[];
+}
+
+export interface SponsorPageData {
+  eyebrow: string;
+  heroTitle: string;
+  heroSubtitle: { zh: string; en: string };
+  heroPhoto: ImpactPhotoSlot;
+  whySection: {
+    eyebrow: string;
+    title: { zh: string; en: string };
+    body: { zh: string; en: string };
+  };
+  fundingSection: {
+    eyebrow: string;
+    title: { zh: string; en: string };
+    cards: AboutCardItem[];
+  };
+  impactSection: {
+    eyebrow: string;
+    title: { zh: string; en: string };
+    ctaLabel: { zh: string; en: string };
+  };
+  benefitsSection: {
+    eyebrow: string;
+    title: { zh: string; en: string };
+    subtitle: { zh: string; en: string };
+    cards: AboutCardItem[];
+  };
+  sponsorsSection: {
+    eyebrow: string;
+    title: { zh: string; en: string };
+    subtitle: { zh: string; en: string };
+    groups: SponsorYearGroup[];
+  };
+  wireSection: {
+    eyebrow: string;
+    title: { zh: string; en: string };
+    postOfficeLabel: { zh: string; en: string };
+    postOfficeValue: { zh: string; en: string };
+    accountNameLabel: { zh: string; en: string };
+    accountNameValue: { zh: string; en: string };
+    accountNumberLabel: { zh: string; en: string };
+    accountNumberValue: string;
+    copyLabel: { zh: string; en: string };
+    copiedLabel: { zh: string; en: string };
+    noteLabel: { zh: string; en: string };
+    noteText: { zh: string; en: string };
+    formUrl: string;
+    formLabel: { zh: string; en: string };
+  };
+  ctaSection: {
+    eyebrow: string;
+    title: { zh: string; en: string };
+    body: { zh: string; en: string };
+    email: string;
+    emailButtonLabel: { zh: string; en: string };
+    pdfButtonLabel: { zh: string; en: string };
+    hasProposalPdf: boolean;
+  };
+}
+
+export function getSponsorPageData(): SponsorPageData {
+  const relFolder = '07_Sponsor';
+  const zhDoc = readMarkdownFile(path.join(CONTENT_ROOT, relFolder, 'zh.md')) ?? {
+    data: {},
+    content: '',
+  };
+  const d = zhDoc.data;
+  const heroFilename = String(d.heroImage ?? 'hero.jpg').trim() || 'hero.jpg';
+  const heroPhoto: ImpactPhotoSlot = {
+    filename: heroFilename,
+    image: resolveImage(relFolder, heroFilename),
+  };
+
+  const why = d.whySection ?? {};
+  const funding = d.fundingSection ?? {};
+  const impact = d.impactSection ?? {};
+  const benefits = d.benefitsSection ?? {};
+  const sponsors = d.sponsorsSection ?? {};
+  const wire = d.wireSection ?? {};
+  const cta = d.ctaSection ?? {};
+
+  const groups: SponsorYearGroup[] = Array.isArray(sponsors.groups)
+    ? sponsors.groups.map((g: any) => ({
+        year: String(g?.year ?? ''),
+        items: Array.isArray(g?.items)
+          ? g.items.map((item: any) => ({
+              name: readBiText(item?.name),
+              logo: String(item?.logo ?? ''),
+            }))
+          : [],
+      }))
+    : [];
+
+  const pdfPath = path.resolve(process.cwd(), 'public/files/sponsor-proposal.pdf');
+
+  return {
+    eyebrow: String(d.eyebrow ?? 'SUPPORT US'),
+    heroTitle: String(d.heroTitle ?? 'Help Us Build More Nests'),
+    heroSubtitle: readBiText(d.heroSubtitle),
+    heroPhoto,
+    whySection: {
+      eyebrow: String(why.eyebrow ?? 'WHY SUPPORT US'),
+      title: readBiText(why.title),
+      body: readBiText(why.body),
+    },
+    fundingSection: {
+      eyebrow: String(funding.eyebrow ?? 'WHERE FUNDING GOES'),
+      title: readBiText(funding.title),
+      cards: readAboutCards(funding.cards),
+    },
+    impactSection: {
+      eyebrow: String(impact.eyebrow ?? 'PROVEN IMPACT'),
+      title: readBiText(impact.title),
+      ctaLabel: readBiText(impact.ctaLabel),
+    },
+    benefitsSection: {
+      eyebrow: String(benefits.eyebrow ?? 'SPONSORSHIP BENEFITS'),
+      title: readBiText(benefits.title),
+      subtitle: readBiText(benefits.subtitle),
+      cards: readAboutCards(benefits.cards),
+    },
+    sponsorsSection: {
+      eyebrow: String(sponsors.eyebrow ?? 'PAST & CURRENT SPONSORS'),
+      title: readBiText(sponsors.title),
+      subtitle: readBiText(sponsors.subtitle),
+      groups,
+    },
+    wireSection: {
+      eyebrow: String(wire.eyebrow ?? 'HOW TO DONATE'),
+      title: readBiText(wire.title),
+      postOfficeLabel: readBiText(wire.postOfficeLabel),
+      postOfficeValue: readBiText(wire.postOfficeValue),
+      accountNameLabel: readBiText(wire.accountNameLabel),
+      accountNameValue: readBiText(wire.accountNameValue),
+      accountNumberLabel: readBiText(wire.accountNumberLabel),
+      accountNumberValue: String(wire.accountNumberValue ?? ''),
+      copyLabel: readBiText(wire.copyLabel, '複製帳號'),
+      copiedLabel: readBiText(wire.copiedLabel, '已複製'),
+      noteLabel: readBiText(wire.noteLabel),
+      noteText: readBiText(wire.noteText),
+      formUrl: String(wire.formUrl ?? ''),
+      formLabel: readBiText(wire.formLabel),
+    },
+    ctaSection: {
+      eyebrow: String(cta.eyebrow ?? 'PARTNER WITH US'),
+      title: readBiText(cta.title),
+      body: readBiText(cta.body),
+      email: String(cta.email ?? ''),
+      emailButtonLabel: readBiText(cta.emailButtonLabel),
+      pdfButtonLabel: readBiText(cta.pdfButtonLabel),
+      hasProposalPdf: fs.existsSync(pdfPath),
+    },
+  };
+}
+
 export function getStudentCampsZhData(): StudentCampsZhData {
   const p = getProgramPageData('student-camps');
   return {
