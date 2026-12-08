@@ -73,7 +73,7 @@ benefitsSection:
         en: "Appreciation Certificate & Donation Receipt"
       body:
         zh: "核對匯款資料後，將由新北市立錦和高中家長會開立正式捐款收據，並寄送團隊感謝狀。"
-        en: "Upon verification, we provide an official donation receipt issued through the Jinhe High School Parents' Association along with a formal certificate of appreciation."
+        en: "Upon verification, we provide an official donation receipt issued through the New Taipei Municipal Jinhe High School Parents' Association along with a formal certificate of appreciation."
     - title:
         zh: "投資未來人才與合作交流"
         en: "Investing in Future Talent"
@@ -114,7 +114,7 @@ sponsorsSection:
           logo: "/images/sponsors/2026-bearvfx.png"
         - name:
             zh: "錦和高中文教基金會"
-            en: "Jinhe High School Cultural & Educational Foundation"
+            en: "New Taipei Municipal Jinhe High School Cultural & Educational Foundation"
           logo: "/images/sponsors/2026-jinhe-foundation.png"
         - name:
             zh: "國際獅子會 300B 2 區"

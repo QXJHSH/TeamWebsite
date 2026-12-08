@@ -56,5 +56,5 @@ aboutCards:
       en: "Inquiries and Invitations Welcome"
     body:
       zh: "研習由設在錦和高中的錦和自造教育及科技中心辦理。如果貴校想邀請老師參加，或希望我們到校辦理，歡迎與我們聯繫，一起把科技教學帶進更多課堂。"
-      en: "Our workshops are run by the Jinhe Maker Education and Technology Center at Jinhe High School. If your school would like to send teachers or host a workshop on-site, please get in touch. Let's bring technology teaching into more classrooms together."
+      en: "Our workshops are run by the Jinhe Maker Education and Technology Center at New Taipei Municipal Jinhe High School. If your school would like to send teachers or host a workshop on-site, please get in touch. Let's bring technology teaching into more classrooms together."
 ---
