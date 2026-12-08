@@ -6,6 +6,9 @@ import { getHomeContent, getAllTopics } from '../lib/content';
 
 const home = getHomeContent();
 const topics = getAllTopics();
+const heroWidths = home.heroImage
+  ? [640, 1024, 1440, 1920, 2560, 3200].filter((w) => w <= home.heroImage!.width)
+  : [640, 1024, 1440, 1920, 2560, 3200];
 ---
 
 <BaseLayout title={home.title.en} description={home.subtitle.en} currentPath="/" isHome={true}>
@@ -15,8 +18,9 @@ const topics = getAllTopics();
       <Image
         src={home.heroImage}
         alt={home.title.en}
-        widths={[640, 1024, 1440, 1920]}
+        widths={heroWidths.length > 0 ? heroWidths : [home.heroImage.width]}
         sizes="100vw"
+        quality={85}
         format="webp"
         loading="eager"
         fetchpriority="high"

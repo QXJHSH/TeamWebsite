@@ -7,6 +7,7 @@ interface Props {
   alt: string;
   widths?: number[];
   sizes?: string;
+  quality?: number;
   eager?: boolean;
   className?: string;
 }
@@ -16,17 +17,29 @@ const {
   alt,
   widths = [480, 960],
   sizes = '(max-width: 768px) 100vw, 33vw',
+  quality,
   eager = false,
   className = '',
 } = Astro.props;
+
+const effectiveWidths = photo.image
+  ? widths.filter((w) => w <= photo.image!.width)
+  : widths;
+const finalWidths =
+  effectiveWidths.length > 0
+    ? effectiveWidths
+    : photo.image
+      ? [photo.image.width]
+      : widths;
 ---
 
 {photo.image ? (
   <Image
     src={photo.image}
     alt={alt}
-    widths={widths}
+    widths={finalWidths}
     sizes={sizes}
+    quality={quality}
     format="webp"
     loading={eager ? 'eager' : 'lazy'}
     fetchpriority={eager ? 'high' : undefined}
