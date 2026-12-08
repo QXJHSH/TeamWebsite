@@ -1,0 +1,1105 @@
+---
+import { Image } from 'astro:assets';
+import { getTeamPageData } from '../lib/content';
+import OverviewPhoto from './OverviewPhoto.astro';
+import SectionHeader from './SectionHeader.astro';
+
+const team = getTeamPageData();
+const storyParasZh = team.story.body.zh.split(/\n\s*\n/).filter(Boolean);
+const storyParasEn = team.story.body.en.split(/\n\s*\n/).filter(Boolean);
+const frcParasZh = team.whatIsFRC.body.zh.split(/\n\s*\n/).filter(Boolean);
+const frcParasEn = team.whatIsFRC.body.en.split(/\n\s*\n/).filter(Boolean);
+
+const splitSlogan = (text: string): string[] => {
+  const idx = text.indexOf('，');
+  if (idx === -1) return [text];
+  return [text.slice(0, idx + 1), text.slice(idx + 1)];
+};
+const ctaSloganParts = splitSlogan(team.cta.sloganZh);
+---
+
+<!-- 1. Hero (70svh) -->
+<section class="team-hero" data-hero-full>
+  <div class="team-hero-media">
+    {team.hero.photo.image ? (
+      <OverviewPhoto
+        photo={team.hero.photo}
+        alt={team.hero.title}
+        widths={[640, 1024, 1440, 1920, 2560, 3200]}
+        sizes="100vw"
+        quality={85}
+        eager={true}
+        className="team-hero-img"
+      />
+    ) : (
+      <div class="team-photo-placeholder team-hero-placeholder" role="img" aria-label={team.hero.title}>
+        <span class="i18n-zh">照片即將更新</span>
+        <span class="i18n-en">Photo coming soon</span>
+      </div>
+    )}
+  </div>
+  <div class="team-hero-dim" aria-hidden="true"></div>
+  <div class="team-hero-top-gradient" aria-hidden="true"></div>
+  <div class="team-hero-gradient" aria-hidden="true"></div>
+
+  <div class="container team-hero-inner">
+    <span class="team-eyebrow">{team.hero.eyebrow}</span>
+    <h1 class="team-hero-title">{team.hero.title}</h1>
+    <p class="team-hero-subtitle">
+      <span class="i18n-zh">{team.hero.subtitle.zh}</span>
+      <span class="i18n-en">{team.hero.subtitle.en}</span>
+    </p>
+  </div>
+</section>
+
+<!-- 2. Story + Three Subteam Cards -->
+<section class="section geo-section" aria-labelledby="team-story-heading">
+  <div class="geo-bg" aria-hidden="true">
+    <svg class="geo-svg" viewBox="0 0 1440 400" preserveAspectRatio="xMidYMid slice">
+      <polygon points="1160,0 1440,0 1320,400 1040,400" fill="rgba(242,153,68,0.06)" />
+      <polyline points="-40,300 220,120 460,120" fill="none" stroke="rgba(242,153,68,0.09)" stroke-width="2" />
+    </svg>
+  </div>
+  <div class="container geo-content">
+    <SectionHeader
+      eyebrow={team.story.eyebrow}
+      title={team.story.title}
+      headingId="team-story-heading"
+    />
+
+    <div class="story-grid">
+      <div class="glass-card story-card">
+        <div class="i18n-zh story-prose">
+          {storyParasZh.map((p) => (
+            <p>{p}</p>
+          ))}
+        </div>
+        <div class="i18n-en story-prose">
+          {storyParasEn.map((p) => (
+            <p>{p}</p>
+          ))}
+        </div>
+      </div>
+
+      <div class="story-photo-wrap">
+        {team.story.groupPhoto.image ? (
+          <OverviewPhoto
+            photo={team.story.groupPhoto}
+            alt="FRC 10114 Phantom Talons"
+            widths={[640, 1024, 1440, 1920, 2560, 3200]}
+            sizes="(max-width: 960px) 100vw, 45vw"
+            quality={85}
+            className="story-group-img"
+          />
+        ) : (
+          <div class="team-photo-placeholder story-group-placeholder" role="img" aria-label="Team group photo coming soon">
+            <span class="i18n-zh">照片即將更新</span>
+            <span class="i18n-en">Photo coming soon</span>
+          </div>
+        )}
+      </div>
+    </div>
+
+    <div class="subteams-block">
+      <SectionHeader
+        eyebrow={team.story.teamStructure.eyebrow}
+        title={team.story.teamStructure.title}
+        subtitle={team.story.teamStructure.intro}
+        headingId="subteams-heading"
+      />
+      <div class="subteams-grid">
+        {team.subteams.map((sub, idx) => (
+          <article class="glass-card subteam-card">
+            <div class="subteam-media">
+              {sub.photo.image ? (
+                <OverviewPhoto
+                  photo={sub.photo}
+                  alt={sub.name.en}
+                  widths={[480, 960]}
+                  sizes="(max-width: 960px) 100vw, 33vw"
+                  quality={85}
+                  className="subteam-img"
+                />
+              ) : (
+                <div class="team-photo-placeholder subteam-placeholder" role="img" aria-label={`${sub.name.en} photo coming soon`}>
+                  <span class="i18n-zh">照片即將更新</span>
+                  <span class="i18n-en">Photo coming soon</span>
+                </div>
+              )}
+            </div>
+            <div class="subteam-body">
+              <span class="card-num" aria-hidden="true">{String(idx + 1).padStart(2, '0')}</span>
+              <h3 class="subteam-name">
+                <span class="i18n-zh">{sub.name.zh}</span>
+                <span class="i18n-en">{sub.name.en}</span>
+              </h3>
+              <p class="subteam-intro">
+                <span class="i18n-zh">{sub.intro.zh}</span>
+                <span class="i18n-en">{sub.intro.en}</span>
+              </p>
+              <ul class="subteam-points">
+                {sub.points.map((pt) => (
+                  <li>
+                    <span class="i18n-zh">{pt.zh}</span>
+                    <span class="i18n-en">{pt.en}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </article>
+        ))}
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 3. Weekly Routine Banner + Three-Phase Timeline -->
+<section class="section geo-section" aria-labelledby="timeline-heading">
+  <div class="container geo-content">
+    <SectionHeader
+      eyebrow={team.seasonTimeline.eyebrow}
+      title={team.seasonTimeline.title}
+      subtitle={team.seasonTimeline.intro}
+      headingId="timeline-heading"
+    />
+
+    <div class="glass-card weekly-banner">
+      <div class="weekly-header">
+        <h3 class="weekly-title">
+          <span class="i18n-zh">{team.seasonTimeline.weekly.title.zh}</span>
+          <span class="i18n-en">{team.seasonTimeline.weekly.title.en}</span>
+        </h3>
+        <p class="weekly-desc">
+          <span class="i18n-zh">{team.seasonTimeline.weekly.description.zh}</span>
+          <span class="i18n-en">{team.seasonTimeline.weekly.description.en}</span>
+        </p>
+      </div>
+      <div class="weekly-items">
+        {team.seasonTimeline.weekly.items.map((item, idx) => (
+          <div class="weekly-item">
+            <span class="weekly-num">{String(idx + 1).padStart(2, '0')}</span>
+            <div>
+              <h4 class="weekly-item-title">
+                <span class="i18n-zh">{item.title.zh}</span>
+                <span class="i18n-en">{item.title.en}</span>
+              </h4>
+              <p class="weekly-item-text">
+                <span class="i18n-zh">{item.text.zh}</span>
+                <span class="i18n-en">{item.text.en}</span>
+              </p>
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+
+    <div class="phases-grid">
+      {team.seasonTimeline.phases.map((phase) => (
+        <article class="glass-card phase-card">
+          <span class="phase-months">
+            <span class="i18n-zh">{phase.months.zh}</span>
+            <span class="i18n-en">{phase.months.en}</span>
+          </span>
+          <h3 class="phase-title">
+            <span class="i18n-zh">{phase.title.zh}</span>
+            <span class="i18n-en">{phase.title.en}</span>
+          </h3>
+          <p class="phase-desc">
+            <span class="i18n-zh">{phase.description.zh}</span>
+            <span class="i18n-en">{phase.description.en}</span>
+          </p>
+          <ul class="phase-bullets">
+            {phase.bullets.map((b) => (
+              <li>
+                <span class="i18n-zh">{b.zh}</span>
+                <span class="i18n-en">{b.en}</span>
+              </li>
+            ))}
+          </ul>
+        </article>
+      ))}
+    </div>
+  </div>
+</section>
+
+<!-- 4. Environment Overview + 8 Equipment Photos -->
+<section class="section geo-section" aria-labelledby="facility-heading">
+  <div class="container geo-content">
+    <SectionHeader
+      eyebrow={team.facility.eyebrow}
+      title={team.facility.title}
+      subtitle={team.facility.intro}
+      headingId="facility-heading"
+    />
+
+    <div class="areas-grid">
+      {team.facility.areas.map((area, idx) => (
+        <article class="glass-card area-card">
+          <span class="card-num" aria-hidden="true">{String(idx + 1).padStart(2, '0')}</span>
+          <h3 class="area-title">
+            <span class="i18n-zh">{area.title.zh}</span>
+            <span class="i18n-en">{area.title.en}</span>
+          </h3>
+          <p class="area-text">
+            <span class="i18n-zh">{area.text.zh}</span>
+            <span class="i18n-en">{area.text.en}</span>
+          </p>
+        </article>
+      ))}
+    </div>
+
+    <div class="equip-grid">
+      {team.facility.photos.map((p) => {
+        const hasCategory = Boolean(p.category.zh || p.category.en);
+        return (
+          <figure class="equip-card">
+            <div class="equip-media">
+              {p.slot.image ? (
+                <Image
+                  src={p.slot.image}
+                  alt={p.caption.en || p.caption.zh}
+                  widths={[480, 960]}
+                  sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
+                  format="webp"
+                  loading="lazy"
+                  class="equip-img"
+                />
+              ) : (
+                <div class="team-photo-placeholder equip-placeholder" role="img" aria-label={p.caption.en}>
+                  <span class="i18n-zh">照片即將更新</span>
+                  <span class="i18n-en">Photo coming soon</span>
+                </div>
+              )}
+            </div>
+            <figcaption class="equip-caption">
+              {hasCategory && (
+                <span class="equip-cat">
+                  <span class="i18n-zh">{p.category.zh}</span>
+                  <span class="i18n-en">{p.category.en}</span>
+                </span>
+              )}
+              <span class="equip-name">
+                <span class="i18n-zh">{p.caption.zh}</span>
+                <span class="i18n-en">{p.caption.en}</span>
+              </span>
+            </figcaption>
+          </figure>
+        );
+      })}
+    </div>
+  </div>
+</section>
+
+<!-- 5. Student Leadership & Succession -->
+<section class="section geo-section" aria-labelledby="leadership-heading">
+  <div class="container geo-content">
+    <SectionHeader
+      eyebrow={team.leadership.eyebrow}
+      title={team.leadership.title}
+      subtitle={team.leadership.intro}
+      headingId="leadership-heading"
+    />
+
+    <div class="leadership-grid">
+      {team.leadership.groups.map((grp) => {
+        const hasRole = Boolean(grp.role.zh || grp.role.en);
+        const hasTraining = Boolean(grp.training.zh || grp.training.en);
+        if (!hasRole && !hasTraining) return null;
+        return (
+          <article class="glass-card leadership-card">
+            <h3 class="leadership-name">
+              <span class="i18n-zh">{grp.name.zh}</span>
+              <span class="i18n-en">{grp.name.en}</span>
+            </h3>
+            {hasRole && (
+              <p class="leadership-role">
+                <span class="i18n-zh">{grp.role.zh}</span>
+                <span class="i18n-en">{grp.role.en}</span>
+              </p>
+            )}
+            {hasTraining && (
+              <p class="leadership-training">
+                <span class="i18n-zh">{grp.training.zh}</span>
+                <span class="i18n-en">{grp.training.en}</span>
+              </p>
+            )}
+          </article>
+        );
+      })}
+    </div>
+  </div>
+</section>
+
+<!-- 6. Competition History -->
+<section class="section geo-section" aria-labelledby="competition-heading">
+  <div class="container geo-content">
+    <SectionHeader
+      eyebrow={team.competitionHistory.eyebrow}
+      title={team.competitionHistory.title}
+      subtitle={team.competitionHistory.intro}
+      headingId="competition-heading"
+    />
+
+    <div class="comp-grid">
+      {team.competitionHistory.rows.map((row) => {
+        const hasEvents = Boolean(row.events.zh || row.events.en);
+        return (
+          <article class="glass-card comp-card">
+            <div class="comp-media">
+              {row.photo.image ? (
+                <OverviewPhoto
+                  photo={row.photo}
+                  alt={`${row.year} Competition`}
+                  widths={[640, 1024, 1440]}
+                  sizes="(max-width: 768px) 100vw, 50vw"
+                  quality={85}
+                  className="comp-img"
+                />
+              ) : (
+                <div class="team-photo-placeholder comp-placeholder" role="img" aria-label={`${row.year} photo coming soon`}>
+                  <span class="i18n-zh">照片即將更新</span>
+                  <span class="i18n-en">Photo coming soon</span>
+                </div>
+              )}
+            </div>
+            <div class="comp-body">
+              <span class="comp-year">{row.year}</span>
+              {hasEvents ? (
+                <p class="comp-events">
+                  <span class="i18n-zh">{row.events.zh}</span>
+                  <span class="i18n-en">{row.events.en}</span>
+                </p>
+              ) : (
+                <p class="comp-coming-soon">
+                  <span class="i18n-zh">即將公布</span>
+                  <span class="i18n-en">Coming soon</span>
+                </p>
+              )}
+            </div>
+          </article>
+        );
+      })}
+    </div>
+  </div>
+</section>
+
+<!-- 7. What Is FRC (YouTube Facade with youtube-nocookie) -->
+<section class="section geo-section" aria-labelledby="what-is-frc-heading">
+  <div class="container geo-content">
+    <SectionHeader
+      eyebrow={team.whatIsFRC.eyebrow}
+      title={team.whatIsFRC.title}
+      headingId="what-is-frc-heading"
+    />
+
+    <div class="frc-grid">
+      <div class="glass-card frc-card">
+        <div class="i18n-zh story-prose">
+          {frcParasZh.map((p) => (
+            <p>{p}</p>
+          ))}
+        </div>
+        <div class="i18n-en story-prose">
+          {frcParasEn.map((p) => (
+            <p>{p}</p>
+          ))}
+        </div>
+      </div>
+
+      <div class="frc-video-col">
+        <p class="frc-video-caption">
+          <span class="i18n-zh">{team.whatIsFRC.videoCaption.zh}</span>
+          <span class="i18n-en">{team.whatIsFRC.videoCaption.en}</span>
+        </p>
+        <div class="yt-facade" data-yt-id={team.whatIsFRC.videoId}>
+          <img
+            src={`https://i.ytimg.com/vi/${team.whatIsFRC.videoId}/hqdefault.jpg`}
+            alt="What Is FRC Video Thumbnail"
+            loading="lazy"
+            class="yt-thumb"
+          />
+          <button
+            type="button"
+            class="yt-play-btn"
+            aria-label="Play What Is FRC video"
+          >
+            <svg viewBox="0 0 24 24" width="28" height="28" fill="currentColor" aria-hidden="true">
+              <polygon points="6,4 20,12 6,20" />
+            </svg>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 8. Closing CTA -->
+<section class="section cta-section" aria-labelledby="team-cta-heading">
+  <div class="container">
+    <div class="glass-card team-cta-box">
+      <div class="team-cta-text">
+        <h2 id="team-cta-heading" class="section-title athletic-heading team-cta-title">
+          <span class="i18n-en">{team.cta.title}</span>
+          <span class="i18n-zh">
+            {ctaSloganParts.map((part) => (
+              <span class="slogan-line">{part}</span>
+            ))}
+          </span>
+        </h2>
+        <p class="section-subtitle team-cta-desc">
+          <span class="i18n-zh">{team.cta.description.zh}</span>
+          <span class="i18n-en">{team.cta.description.en}</span>
+        </p>
+      </div>
+      <div class="team-cta-actions">
+        {team.cta.buttons.map((btn, idx) => (
+          <a href={btn.href} class:list={['btn', idx === 0 ? 'btn-primary' : 'btn-outline']}>
+            <span class="i18n-zh">{btn.label.zh}</span>
+            <span class="i18n-en">{btn.label.en}</span>
+          </a>
+        ))}
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+  document.querySelectorAll<HTMLElement>('.yt-facade[data-yt-id]').forEach((box) => {
+    const btn = box.querySelector<HTMLButtonElement>('.yt-play-btn');
+    const ytId = box.dataset.ytId;
+    if (!btn || !ytId) return;
+    btn.addEventListener('click', () => {
+      const iframe = document.createElement('iframe');
+      iframe.src = `https://www.youtube-nocookie.com/embed/${encodeURIComponent(ytId)}?autoplay=1`;
+      iframe.title = 'What Is FRC';
+      iframe.allow = 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture';
+      iframe.allowFullscreen = true;
+      iframe.className = 'yt-iframe';
+      box.replaceChildren(iframe);
+    });
+  });
+</script>
+
+<style>
+  .team-hero {
+    position: relative;
+    width: 100%;
+    height: 70svh;
+    min-height: 500px;
+    display: flex;
+    align-items: flex-end;
+    overflow: hidden;
+    background-color: #0d0d0d;
+  }
+
+  .team-hero-media {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+  }
+
+  .team-hero-media :global(.team-hero-img) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center 45%;
+    display: block;
+  }
+
+  .team-hero-dim {
+    position: absolute;
+    inset: 0;
+    background: rgba(8, 8, 10, 0.35);
+    z-index: 1;
+    pointer-events: none;
+  }
+
+  .team-hero-top-gradient {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 160px;
+    background: linear-gradient(to bottom, rgba(10, 10, 12, 0.72), transparent);
+    z-index: 2;
+    pointer-events: none;
+  }
+
+  .team-hero-gradient {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 62%;
+    background: linear-gradient(to top, #111111 0%, rgba(17, 17, 17, 0.76) 45%, transparent 100%);
+    z-index: 2;
+    pointer-events: none;
+  }
+
+  .team-hero-inner {
+    position: relative;
+    z-index: 3;
+    padding-bottom: 56px;
+    max-width: 860px;
+  }
+
+  .team-eyebrow {
+    display: inline-block;
+    font-family: var(--font-display);
+    font-size: 0.85rem;
+    font-weight: 700;
+    letter-spacing: 0.2em;
+    color: var(--color-accent);
+    text-transform: uppercase;
+    margin-bottom: 10px;
+  }
+
+  .team-hero-title {
+    font-family: var(--font-display);
+    font-size: clamp(2.5rem, 6vw, 4.5rem);
+    font-weight: 800;
+    font-style: italic;
+    line-height: 1.05;
+    letter-spacing: -0.02em;
+    color: #ffffff;
+    margin-bottom: 14px;
+  }
+
+  .team-hero-subtitle {
+    font-size: clamp(1rem, 1.5vw, 1.18rem);
+    line-height: 1.65;
+    color: rgba(255, 255, 255, 0.9);
+    max-width: 680px;
+    margin: 0;
+  }
+
+  .geo-section {
+    position: relative;
+    overflow: hidden;
+  }
+
+  .geo-bg {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+  }
+
+  .geo-svg {
+    width: 100%;
+    height: 100%;
+    display: block;
+  }
+
+  .geo-content {
+    position: relative;
+    z-index: 1;
+  }
+
+  .glass-card {
+    border-radius: 16px;
+    background-color: rgba(42, 42, 42, 0.85);
+    border: 1px solid rgba(242, 153, 68, 0.22);
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.32);
+  }
+
+  .team-photo-placeholder {
+    width: 100%;
+    height: 100%;
+    min-height: 180px;
+    background: #1b1b1e;
+    border: 1px dashed rgba(255, 255, 255, 0.16);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--color-text-muted);
+    font-size: 0.9rem;
+    letter-spacing: 0.04em;
+    padding: 16px;
+    text-align: center;
+  }
+
+  .story-grid {
+    display: grid;
+    grid-template-columns: 1.2fr 1fr;
+    gap: 24px;
+    align-items: stretch;
+  }
+
+  .story-card {
+    padding: 32px;
+  }
+
+  .story-prose p {
+    font-size: 1.02rem;
+    line-height: 1.85;
+    color: var(--color-text);
+    margin: 0 0 16px;
+  }
+
+  .story-prose p:last-child {
+    margin-bottom: 0;
+  }
+
+  .story-photo-wrap {
+    border-radius: 16px;
+    overflow: hidden;
+    aspect-ratio: 3 / 2;
+  }
+
+  .story-photo-wrap :global(.story-group-img) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .subteams-block {
+    margin-top: 56px;
+  }
+
+  .subteams-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 20px;
+  }
+
+  .subteam-card {
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .subteam-media {
+    aspect-ratio: 16 / 10;
+    overflow: hidden;
+  }
+
+  .subteam-body {
+    padding: 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    flex: 1;
+  }
+
+  .card-num {
+    font-family: var(--font-display);
+    font-size: 1.4rem;
+    font-weight: 800;
+    font-style: italic;
+    color: var(--color-accent);
+    line-height: 1;
+  }
+
+  .subteam-name {
+    font-size: 1.2rem;
+    font-weight: 700;
+    color: #ffffff;
+    margin: 0;
+  }
+
+  .subteam-intro {
+    font-size: 0.95rem;
+    color: var(--color-text);
+    margin: 0;
+  }
+
+  .subteam-points {
+    margin: 6px 0 0;
+    padding-left: 18px;
+    color: var(--color-text-muted);
+    font-size: 0.9rem;
+    line-height: 1.65;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .weekly-banner {
+    padding: 28px 32px;
+    margin-bottom: 24px;
+  }
+
+  .weekly-title {
+    font-size: 1.25rem;
+    font-weight: 700;
+    color: var(--color-accent);
+    margin: 0 0 8px;
+  }
+
+  .weekly-desc {
+    color: var(--color-text);
+    margin: 0 0 20px;
+  }
+
+  .weekly-items {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 18px;
+  }
+
+  .weekly-item {
+    display: flex;
+    gap: 12px;
+    align-items: flex-start;
+    padding: 14px;
+    border-radius: 10px;
+    background: rgba(10, 10, 10, 0.35);
+    border: 1px solid rgba(255, 255, 255, 0.06);
+  }
+
+  .weekly-num {
+    font-family: var(--font-display);
+    font-weight: 800;
+    font-style: italic;
+    color: var(--color-accent);
+  }
+
+  .weekly-item-title {
+    font-size: 1rem;
+    font-weight: 700;
+    margin: 0 0 4px;
+  }
+
+  .weekly-item-text {
+    font-size: 0.9rem;
+    color: var(--color-text-muted);
+    margin: 0;
+    line-height: 1.55;
+  }
+
+  .phases-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 20px;
+  }
+
+  .phase-card {
+    padding: 26px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .phase-months {
+    font-family: var(--font-display);
+    font-size: 0.85rem;
+    font-weight: 700;
+    color: var(--color-accent);
+    letter-spacing: 0.08em;
+  }
+
+  .phase-title {
+    font-size: 1.2rem;
+    font-weight: 700;
+    margin: 0;
+  }
+
+  .phase-desc {
+    font-size: 0.94rem;
+    color: var(--color-text-muted);
+    line-height: 1.65;
+    margin: 0;
+  }
+
+  .phase-bullets {
+    margin: 6px 0 0;
+    padding-left: 18px;
+    font-size: 0.9rem;
+    color: var(--color-text);
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .areas-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 18px;
+    margin-bottom: 32px;
+  }
+
+  .area-card {
+    padding: 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .area-title {
+    font-size: 1.08rem;
+    font-weight: 700;
+    margin: 0;
+  }
+
+  .area-text {
+    font-size: 0.92rem;
+    color: var(--color-text-muted);
+    line-height: 1.65;
+    margin: 0;
+  }
+
+  .equip-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 18px;
+  }
+
+  .equip-card {
+    margin: 0;
+    border-radius: 12px;
+    overflow: hidden;
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+  }
+
+  .equip-media {
+    aspect-ratio: 4 / 3;
+    overflow: hidden;
+    background: #161618;
+  }
+
+  .equip-img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+    transition: transform 240ms cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  .equip-card:hover .equip-img {
+    transform: scale(1.04);
+  }
+
+  .equip-caption {
+    padding: 12px 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .equip-cat {
+    font-size: 0.75rem;
+    font-weight: 700;
+    color: var(--color-accent);
+  }
+
+  .equip-name {
+    font-size: 0.92rem;
+    font-weight: 600;
+    color: #ffffff;
+  }
+
+  .leadership-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px;
+  }
+
+  .leadership-card {
+    padding: 26px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .leadership-name {
+    font-size: 1.15rem;
+    font-weight: 700;
+    color: var(--color-accent);
+    margin: 0;
+  }
+
+  .leadership-role {
+    font-size: 0.95rem;
+    font-weight: 600;
+    margin: 0;
+  }
+
+  .leadership-training {
+    font-size: 0.94rem;
+    color: var(--color-text);
+    line-height: 1.7;
+    margin: 0;
+  }
+
+  .comp-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px;
+  }
+
+  .comp-card {
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .comp-media {
+    aspect-ratio: 16 / 9;
+    overflow: hidden;
+  }
+
+  .comp-body {
+    padding: 22px 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .comp-year {
+    font-family: var(--font-display);
+    font-size: 1.5rem;
+    font-weight: 800;
+    font-style: italic;
+    color: var(--color-accent);
+    line-height: 1;
+  }
+
+  .comp-events,
+  .comp-coming-soon {
+    margin: 0;
+    font-size: 0.96rem;
+    color: var(--color-text-muted);
+  }
+
+  .frc-grid {
+    display: grid;
+    grid-template-columns: 1.1fr 1fr;
+    gap: 24px;
+    align-items: start;
+  }
+
+  .frc-card {
+    padding: 30px;
+  }
+
+  .frc-video-caption {
+    margin: 0 0 12px;
+    color: var(--color-text-muted);
+    font-size: 0.95rem;
+  }
+
+  .yt-facade {
+    position: relative;
+    aspect-ratio: 16 / 9;
+    border-radius: 14px;
+    overflow: hidden;
+    background: #0e0e10;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+  }
+
+  .yt-thumb,
+  .yt-facade :global(.yt-iframe) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    border: 0;
+    display: block;
+  }
+
+  .yt-play-btn {
+    position: absolute;
+    inset: 0;
+    margin: auto;
+    width: 64px;
+    height: 64px;
+    min-width: 44px;
+    min-height: 44px;
+    border-radius: 50%;
+    background: rgba(10, 10, 10, 0.8);
+    border: 2px solid var(--color-accent);
+    color: #ffffff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: background-color 220ms cubic-bezier(0.16, 1, 0.3, 1), transform 220ms cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  .yt-play-btn:hover {
+    background: var(--color-accent);
+    color: #0a0a0a;
+    transform: scale(1.06);
+  }
+
+  .yt-play-btn:focus-visible,
+  .team-cta-actions a:focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 3px;
+  }
+
+  .team-cta-box {
+    padding: 36px 40px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 28px;
+    flex-wrap: wrap;
+  }
+
+  .team-cta-text {
+    flex: 1 1 380px;
+    min-width: 0;
+  }
+
+  .team-cta-desc {
+    margin-top: 12px;
+    margin-bottom: 0;
+  }
+
+  .team-cta-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+
+  .team-cta-actions .btn {
+    min-height: 44px;
+    transition: background-color 220ms cubic-bezier(0.16, 1, 0.3, 1), color 220ms cubic-bezier(0.16, 1, 0.3, 1), transform 220ms cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  .slogan-line {
+    display: inline;
+    white-space: nowrap;
+  }
+
+  @media (max-width: 960px) {
+    .story-grid,
+    .frc-grid,
+    .subteams-grid,
+    .weekly-items,
+    .phases-grid,
+    .areas-grid {
+      grid-template-columns: 1fr;
+    }
+
+    .equip-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (max-width: 768px) {
+    .slogan-line {
+      display: block;
+    }
+
+    .leadership-grid,
+    .comp-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  @media (max-width: 640px) {
+    .equip-grid {
+      grid-template-columns: 1fr;
+    }
+
+    .team-cta-box,
+    .story-card,
+    .weekly-banner,
+    .frc-card {
+      padding: 24px 20px;
+    }
+  }
+</style>

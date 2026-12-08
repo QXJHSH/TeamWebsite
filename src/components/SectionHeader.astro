@@ -9,6 +9,16 @@ interface Props {
 const { eyebrow, title, subtitle, headingId } = Astro.props;
 const titleIsObj = typeof title !== 'string';
 const subIsObj = subtitle !== undefined && typeof subtitle !== 'string';
+
+const SLOGAN_ZH = '從一個巢出發，遍及整片森林';
+const splitSloganSegments = (text: string) => {
+  const idx = text.indexOf(SLOGAN_ZH);
+  if (idx === -1) return null;
+  const prefix = text.slice(0, idx);
+  const suffix = text.slice(idx + SLOGAN_ZH.length);
+  return { prefix, line1: '從一個巢出發，', line2: `遍及整片森林${suffix}` };
+};
+const titleZhSegments = titleIsObj ? splitSloganSegments(title.zh) : null;
 ---
 
 <div class="section-header">
@@ -19,7 +29,17 @@ const subIsObj = subtitle !== undefined && typeof subtitle !== 'string';
   <h2 id={headingId} class="section-title athletic-heading">
     {titleIsObj ? (
       <>
-        <span class="i18n-zh">{title.zh}</span>
+        <span class="i18n-zh">
+          {titleZhSegments ? (
+            <>
+              {titleZhSegments.prefix}
+              <span class="slogan-line">{titleZhSegments.line1}</span>
+              <span class="slogan-line">{titleZhSegments.line2}</span>
+            </>
+          ) : (
+            title.zh
+          )}
+        </span>
         <span class="i18n-en">{title.en || title.zh}</span>
       </>
     ) : (
@@ -85,9 +105,18 @@ const subIsObj = subtitle !== undefined && typeof subtitle !== 'string';
     margin-top: 10px;
   }
 
+  .slogan-line {
+    display: inline;
+    white-space: nowrap;
+  }
+
   @media (max-width: 768px) {
     .section-header {
       margin-bottom: 20px;
+    }
+
+    .slogan-line {
+      display: block;
     }
   }
 </style>

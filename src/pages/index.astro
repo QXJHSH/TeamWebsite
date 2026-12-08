@@ -365,6 +365,16 @@ const heroWidths = home.heroImage
     color: var(--color-accent);
   }
 
+  @media (min-width: 641px) {
+    .topic-card--text-only .topic-card-body {
+      justify-content: center;
+    }
+
+    .topic-card--text-only .topic-card-desc {
+      flex: 0 0 auto;
+    }
+  }
+
   @media (max-width: 1080px) {
     .topics-grid {
       grid-template-columns: repeat(2, minmax(0, 1fr));

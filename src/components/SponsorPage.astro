@@ -5,6 +5,17 @@ import SectionHeader from './SectionHeader.astro';
 
 const sponsor = getSponsorPageData();
 const impact = getImpactOverviewZhData();
+const SLOGAN_ZH = '從一個巢出發，遍及整片森林';
+const heroSubZh = sponsor.heroSubtitle.zh;
+const sloganIdx = heroSubZh.indexOf(SLOGAN_ZH);
+const heroSubSegments =
+  sloganIdx !== -1
+    ? {
+        prefix: heroSubZh.slice(0, sloganIdx),
+        line1: '從一個巢出發，',
+        line2: `遍及整片森林${heroSubZh.slice(sloganIdx + SLOGAN_ZH.length)}`,
+      }
+    : null;
 ---
 
 <!-- 1. Full-Bleed Hero -->
@@ -28,7 +39,17 @@ const impact = getImpactOverviewZhData();
     <span class="sponsor-eyebrow">{sponsor.eyebrow}</span>
     <h1 class="sponsor-hero-title">{sponsor.heroTitle}</h1>
     <p class="sponsor-hero-subtitle">
-      <span class="i18n-zh">{sponsor.heroSubtitle.zh}</span>
+      <span class="i18n-zh">
+        {heroSubSegments ? (
+          <>
+            {heroSubSegments.prefix}
+            <span class="slogan-line">{heroSubSegments.line1}</span>
+            <span class="slogan-line">{heroSubSegments.line2}</span>
+          </>
+        ) : (
+          sponsor.heroSubtitle.zh
+        )}
+      </span>
       <span class="i18n-en">{sponsor.heroSubtitle.en}</span>
     </p>
   </div>
@@ -407,6 +428,17 @@ const impact = getImpactOverviewZhData();
     color: rgba(255, 255, 255, 0.86);
     max-width: 680px;
     margin: 0;
+  }
+
+  .slogan-line {
+    display: inline;
+    white-space: nowrap;
+  }
+
+  @media (max-width: 768px) {
+    .slogan-line {
+      display: block;
+    }
   }
 
   .scroll-cue {

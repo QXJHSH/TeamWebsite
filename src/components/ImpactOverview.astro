@@ -37,7 +37,7 @@ const hasCarousel = data.heroPhotos.length > 1;
 
   <div class="container impact-hero-inner">
     <h1 class="impact-hero-title">{data.title}</h1>
-    <p class="impact-hero-subtitle">
+    <p class="impact-hero-subtitle i18n-zh">
       {data.subtitle.includes('，') ? (
         data.subtitle.split('，').map((part, idx, arr) => (
           <span class="slogan-line">{idx < arr.length - 1 ? `${part}，` : part}</span>
@@ -992,6 +992,15 @@ const hasCarousel = data.heroPhotos.length > 1;
   .stage-summary-bar > span {
     display: inline-block;
     transform: skewX(10deg);
+  }
+
+  :global(html[data-lang='en']) .stage-zh-tag > .i18n-zh,
+  :global(html[data-lang='en']) .stage-summary-bar > .i18n-zh,
+  :global(html[data-lang='zh']) .stage-zh-tag > .i18n-en,
+  :global(html[data-lang='zh']) .stage-summary-bar > .i18n-en,
+  :global(html:not([data-lang])) .stage-zh-tag > .i18n-en,
+  :global(html:not([data-lang])) .stage-summary-bar > .i18n-en {
+    display: none;
   }
 
   /* Desktop Arrow Connector between columns */

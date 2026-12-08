@@ -999,6 +999,280 @@ export function getSponsorPageData(): SponsorPageData {
   };
 }
 
+export interface TeamPageData {
+  hero: {
+    eyebrow: string;
+    title: string;
+    subtitle: { zh: string; en: string };
+    photo: ImpactPhotoSlot;
+  };
+  story: {
+    eyebrow: string;
+    title: { zh: string; en: string };
+    body: { zh: string; en: string };
+    groupPhoto: ImpactPhotoSlot;
+    teamStructure: {
+      eyebrow: string;
+      title: { zh: string; en: string };
+      intro: { zh: string; en: string };
+    };
+  };
+  subteams: Array<{
+    key: string;
+    name: { zh: string; en: string };
+    intro: { zh: string; en: string };
+    points: Array<{ zh: string; en: string }>;
+    photo: ImpactPhotoSlot;
+  }>;
+  seasonTimeline: {
+    eyebrow: string;
+    title: { zh: string; en: string };
+    intro: { zh: string; en: string };
+    weekly: {
+      title: { zh: string; en: string };
+      description: { zh: string; en: string };
+      items: Array<{ title: { zh: string; en: string }; text: { zh: string; en: string } }>;
+    };
+    phases: Array<{
+      key: string;
+      months: { zh: string; en: string };
+      title: { zh: string; en: string };
+      description: { zh: string; en: string };
+      bullets: Array<{ zh: string; en: string }>;
+    }>;
+  };
+  facility: {
+    eyebrow: string;
+    title: { zh: string; en: string };
+    intro: { zh: string; en: string };
+    areas: Array<{ title: { zh: string; en: string }; text: { zh: string; en: string } }>;
+    photos: Array<{
+      slot: ImpactPhotoSlot;
+      category: { zh: string; en: string };
+      caption: { zh: string; en: string };
+    }>;
+  };
+  leadership: {
+    eyebrow: string;
+    title: { zh: string; en: string };
+    intro: { zh: string; en: string };
+    groups: Array<{
+      name: { zh: string; en: string };
+      role: { zh: string; en: string };
+      training: { zh: string; en: string };
+    }>;
+  };
+  competitionHistory: {
+    eyebrow: string;
+    title: { zh: string; en: string };
+    intro: { zh: string; en: string };
+    rows: Array<{
+      year: string;
+      events: { zh: string; en: string };
+      photo: ImpactPhotoSlot;
+    }>;
+  };
+  whatIsFRC: {
+    eyebrow: string;
+    title: { zh: string; en: string };
+    body: { zh: string; en: string };
+    videoCaption: { zh: string; en: string };
+    videoId: string;
+    videoUrl: string;
+  };
+  cta: {
+    title: string;
+    sloganZh: string;
+    description: { zh: string; en: string };
+    buttons: Array<{ label: { zh: string; en: string }; href: string }>;
+  };
+}
+
+export function getTeamPageData(): TeamPageData {
+  const relFolder = '02_Team';
+  const zhDoc = readMarkdownFile(path.join(CONTENT_ROOT, relFolder, 'zh.md')) ?? {
+    data: {},
+    content: '',
+  };
+  const enDoc = readMarkdownFile(path.join(CONTENT_ROOT, relFolder, 'en.md')) ?? {
+    data: {},
+    content: '',
+  };
+  const zd = zhDoc.data;
+  const ed = enDoc.data;
+
+  const slot = (filename: unknown): ImpactPhotoSlot => {
+    const name = typeof filename === 'string' ? filename.trim() : '';
+    return { filename: name, image: name ? resolveImage(relFolder, name) : null };
+  };
+
+  const bi = (zVal: unknown, eVal: unknown): { zh: string; en: string } => ({
+    zh: typeof zVal === 'string' ? zVal.trim() : '',
+    en: typeof eVal === 'string' ? eVal.trim() : '',
+  });
+
+  const zHero = zd.hero ?? {};
+  const eHero = ed.hero ?? {};
+  const zStory = zd.story ?? {};
+  const eStory = ed.story ?? {};
+  const zTs = zStory.teamStructure ?? {};
+  const eTs = eStory.teamStructure ?? {};
+
+  const zSubteams = Array.isArray(zd.subteams) ? zd.subteams : [];
+  const eSubteams = Array.isArray(ed.subteams) ? ed.subteams : [];
+  const subteamPhotos = zd.photos?.subteams ?? {};
+
+  const subteams = zSubteams.map((zs: any, idx: number) => {
+    const es = eSubteams[idx] ?? {};
+    const zPts = Array.isArray(zs?.points) ? zs.points : [];
+    const ePts = Array.isArray(es?.points) ? es.points : [];
+    const key = String(zs?.key ?? '');
+    return {
+      key,
+      name: bi(zs?.name, es?.name),
+      intro: bi(zs?.intro, es?.intro),
+      points: zPts.map((zp: unknown, pIdx: number) => bi(zp, ePts[pIdx])),
+      photo: slot(subteamPhotos[key] ?? `組別/${key}.jpg`),
+    };
+  });
+
+  const zTl = zd.seasonTimeline ?? {};
+  const eTl = ed.seasonTimeline ?? {};
+  const zWeekly = zTl.weekly ?? {};
+  const eWeekly = eTl.weekly ?? {};
+  const zWItems = Array.isArray(zWeekly.items) ? zWeekly.items : [];
+  const eWItems = Array.isArray(eWeekly.items) ? eWeekly.items : [];
+
+  const zPhases = Array.isArray(zTl.phases) ? zTl.phases : [];
+  const ePhases = Array.isArray(eTl.phases) ? eTl.phases : [];
+
+  const zFac = zd.facility ?? {};
+  const eFac = ed.facility ?? {};
+  const zAreas = Array.isArray(zFac.areas) ? zFac.areas : [];
+  const eAreas = Array.isArray(eFac.areas) ? eFac.areas : [];
+  const zFPhotos = Array.isArray(zFac.photos) ? zFac.photos : [];
+  const eFPhotos = Array.isArray(eFac.photos) ? eFac.photos : [];
+
+  const zLead = zd.leadership ?? {};
+  const eLead = ed.leadership ?? {};
+  const zGroups = Array.isArray(zLead.groups) ? zLead.groups : [];
+  const eGroups = Array.isArray(eLead.groups) ? eLead.groups : [];
+
+  const zComp = zd.competitionHistory ?? {};
+  const eComp = ed.competitionHistory ?? {};
+  const zRows = Array.isArray(zComp.rows) ? zComp.rows : [];
+  const eRows = Array.isArray(eComp.rows) ? eComp.rows : [];
+  const compPhotos = zd.photos?.competition ?? {};
+
+  const zFrc = zd.whatIsFRC ?? {};
+  const eFrc = ed.whatIsFRC ?? {};
+  const zCta = zd.cta ?? {};
+  const eCta = ed.cta ?? {};
+  const zBtns = Array.isArray(zCta.buttons) ? zCta.buttons : [];
+  const eBtns = Array.isArray(eCta.buttons) ? eCta.buttons : [];
+
+  return {
+    hero: {
+      eyebrow: String(eHero.eyebrow ?? zHero.eyebrow ?? 'FRC 10114 · TEAM'),
+      title: String(eHero.title ?? zHero.title ?? 'Team'),
+      subtitle: bi(zHero.subtitle ?? zd.subtitle, eHero.subtitle ?? ed.subtitle),
+      photo: slot(zd.photos?.hero ?? zd.heroImage ?? 'hero.jpg'),
+    },
+    story: {
+      eyebrow: String(eStory.eyebrow ?? zStory.eyebrow ?? 'ABOUT FRC 10114'),
+      title: bi(zStory.title, eStory.title),
+      body: bi(zStory.body, eStory.body),
+      groupPhoto: slot(zd.photos?.teamGroup ?? 'team-group.jpg'),
+      teamStructure: {
+        eyebrow: String(eTs.eyebrow ?? zTs.eyebrow ?? 'TEAM STRUCTURE'),
+        title: bi(zTs.title, eTs.title),
+        intro: bi(zTs.intro, eTs.intro),
+      },
+    },
+    subteams,
+    seasonTimeline: {
+      eyebrow: String(eTl.eyebrow ?? zTl.eyebrow ?? 'PROJECT TIMELINE'),
+      title: bi(zTl.title, eTl.title),
+      intro: bi(zTl.intro, eTl.intro),
+      weekly: {
+        title: bi(zWeekly.title, eWeekly.title),
+        description: bi(zWeekly.description, eWeekly.description),
+        items: zWItems.map((zi: any, i: number) => ({
+          title: bi(zi?.title, eWItems[i]?.title),
+          text: bi(zi?.text, eWItems[i]?.text),
+        })),
+      },
+      phases: zPhases.map((zp: any, i: number) => {
+        const ep = ePhases[i] ?? {};
+        const zB = Array.isArray(zp?.bullets) ? zp.bullets : [];
+        const eB = Array.isArray(ep?.bullets) ? ep.bullets : [];
+        return {
+          key: String(zp?.key ?? ''),
+          months: bi(zp?.months, ep?.months),
+          title: bi(zp?.title, ep?.title),
+          description: bi(zp?.description, ep?.description),
+          bullets: zB.map((b: unknown, biIdx: number) => bi(b, eB[biIdx])),
+        };
+      }),
+    },
+    facility: {
+      eyebrow: String(eFac.eyebrow ?? zFac.eyebrow ?? 'ENVIRONMENT OVERVIEW'),
+      title: bi(zFac.title, eFac.title),
+      intro: bi(zFac.intro, eFac.intro),
+      areas: zAreas.map((za: any, i: number) => ({
+        title: bi(za?.title, eAreas[i]?.title),
+        text: bi(za?.text, eAreas[i]?.text),
+      })),
+      photos: zFPhotos.map((zp: any, i: number) => ({
+        slot: slot(zp?.file),
+        category: bi(zp?.category, eFPhotos[i]?.category),
+        caption: bi(zp?.caption, eFPhotos[i]?.caption),
+      })),
+    },
+    leadership: {
+      eyebrow: String(eLead.eyebrow ?? zLead.eyebrow ?? 'STUDENT LEADERSHIP'),
+      title: bi(zLead.title, eLead.title),
+      intro: bi(zLead.intro, eLead.intro),
+      groups: zGroups.map((zg: any, i: number) => ({
+        name: bi(zg?.name, eGroups[i]?.name),
+        role: bi(zg?.role, eGroups[i]?.role),
+        training: bi(zg?.training, eGroups[i]?.training),
+      })),
+    },
+    competitionHistory: {
+      eyebrow: String(eComp.eyebrow ?? zComp.eyebrow ?? 'COMPETITION HISTORY'),
+      title: bi(zComp.title, eComp.title),
+      intro: bi(zComp.intro, eComp.intro),
+      rows: zRows.map((zr: any, i: number) => {
+        const yr = String(zr?.year ?? '');
+        const er = eRows[i] ?? {};
+        return {
+          year: yr,
+          events: bi(zr?.events, er?.events),
+          photo: slot(compPhotos[`y${yr}`] ?? `參賽/${yr}.jpg`),
+        };
+      }),
+    },
+    whatIsFRC: {
+      eyebrow: String(eFrc.eyebrow ?? zFrc.eyebrow ?? 'WHAT IS FRC'),
+      title: bi(zFrc.title, eFrc.title),
+      body: bi(zFrc.body, eFrc.body),
+      videoCaption: bi(zFrc.videoCaption, eFrc.videoCaption),
+      videoId: String(zFrc.videoId ?? eFrc.videoId ?? 'mgHqZmOYk-A'),
+      videoUrl: String(zFrc.videoUrl ?? eFrc.videoUrl ?? 'https://www.youtube.com/watch?v=mgHqZmOYk-A'),
+    },
+    cta: {
+      title: String(eCta.title ?? zCta.title ?? 'From One Nest to Many'),
+      sloganZh: String(zd.ctaSloganZh ?? '從一個巢出發，遍及整片森林'),
+      description: bi(zCta.description, eCta.description),
+      buttons: zBtns.map((zb: any, i: number) => ({
+        label: bi(zb?.label, eBtns[i]?.label),
+        href: String(zb?.href ?? eBtns[i]?.href ?? '/'),
+      })),
+    },
+  };
+}
+
 export function getStudentCampsZhData(): StudentCampsZhData {
   const p = getProgramPageData('student-camps');
   return {
