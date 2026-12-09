@@ -154,6 +154,9 @@ steamResources:
   anchor: "steam-courses"
   title: "STEAM Course Resources"
   intro: "Beyond robotics competitions, we want to share our passion with more young learners. Through guided STEAM courses, we help students build problem-solving, teamwork, and hands-on skills from an early age. Our courses draw on the resources of the Jinhe Maker Education and Technology Center in New Taipei City, and we hope to work with teachers to bring more energy to STEAM education."
+  pageLink:
+    label: "Explore STEAM Courses"
+    href: "/steam"
   items:
     - key: "matrix"
       title: "MATRIX Robotics"

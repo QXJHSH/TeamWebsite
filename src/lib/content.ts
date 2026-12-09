@@ -1399,6 +1399,10 @@ export interface ResourcePageData {
     anchor: string;
     title: ResourceBiText;
     intro: ResourceBiText;
+    pageLink: {
+      label: ResourceBiText;
+      href: string;
+    };
     items: ResourceCardItem[];
     kitLink: {
       text: ResourceBiText;
@@ -1646,6 +1650,9 @@ export function getResourcePageData(): ResourcePageData {
   // STEAM Course Resources
   const zSteam = zd.steamResources ?? {};
   const eSteam = ed.steamResources ?? {};
+  const zPageLink = zSteam.pageLink ?? {};
+  const ePageLink = eSteam.pageLink ?? {};
+  const pageLinkLabel = bi(zPageLink.label, ePageLink.label);
   const zKit = zSteam.kitLink ?? {};
   const eKit = eSteam.kitLink ?? {};
 
@@ -1707,6 +1714,13 @@ export function getResourcePageData(): ResourcePageData {
       anchor: String(zSteam.anchor ?? eSteam.anchor ?? 'steam-courses').trim(),
       title: bi(zSteam.title, eSteam.title),
       intro: bi(zSteam.intro, eSteam.intro),
+      pageLink: {
+        label: {
+          zh: pageLinkLabel.zh || '查看 STEAM 課程',
+          en: pageLinkLabel.en || 'Explore STEAM Courses',
+        },
+        href: String(zPageLink.href ?? ePageLink.href ?? '/steam').trim() || '/steam',
+      },
       items: parseItems(zSteam.items, eSteam.items),
       kitLink: {
         text: bi(zKit.text, eKit.text),
@@ -1718,6 +1732,250 @@ export function getResourcePageData(): ResourcePageData {
     cta: {
       title: String(eCta.title ?? zCta.title ?? 'From One Nest to Many'),
       sloganZh: String(zCta.titleZh ?? eCta.titleZh ?? zd.ctaSloganZh ?? '從一個巢出發，遍及整片森林'),
+      description: bi(zCta.description, eCta.description),
+      buttons: ctaButtons,
+    },
+  };
+}
+
+export interface SteamPathwayStep {
+  key: string;
+  stage: ResourceBiText;
+  name: ResourceBiText;
+  text: ResourceBiText;
+  photo: ImpactPhotoSlot;
+  team: boolean;
+}
+
+export interface SteamPathwayPlan {
+  label: ResourceBiText;
+}
+
+export interface SteamHandsOnItem {
+  key: string;
+  photo: ImpactPhotoSlot;
+  title: ResourceBiText;
+  text: ResourceBiText;
+  downloads: ResourceDownloadItem[];
+}
+
+export interface SteamPageData {
+  hero: {
+    eyebrow: string;
+    title: string;
+    subtitle: ResourceBiText;
+    photo: ImpactPhotoSlot;
+  };
+  pathway: {
+    eyebrow: string;
+    title: ResourceBiText;
+    intro: ResourceBiText;
+    steps: SteamPathwayStep[];
+    teamTag: string;
+    audienceTag: ResourceBiText;
+    info: ResourceBiText;
+    plans: SteamPathwayPlan[];
+    downloadsTitle: ResourceBiText;
+    downloads: ResourceDownloadItem[];
+  };
+  handsOn: {
+    eyebrow: string;
+    title: ResourceBiText;
+    intro: ResourceBiText;
+    durationTag: ResourceBiText;
+    audienceTag: ResourceBiText;
+    info: ResourceBiText;
+    items: SteamHandsOnItem[];
+  };
+  kitLink: {
+    text: ResourceBiText;
+    label: ResourceBiText;
+    href: string;
+  };
+  cta: {
+    title: string;
+    sloganZh: string;
+    description: ResourceBiText;
+    buttons: Array<{ label: ResourceBiText; href: string }>;
+  };
+}
+
+export function getSteamPageData(): SteamPageData {
+  const relFolder = '03_STEAM';
+  const zhDoc = readMarkdownFile(path.join(CONTENT_ROOT, relFolder, 'zh.md')) ?? {
+    data: {},
+    content: '',
+  };
+  const enDoc = readMarkdownFile(path.join(CONTENT_ROOT, relFolder, 'en.md')) ?? {
+    data: {},
+    content: '',
+  };
+  const zd = zhDoc.data;
+  const ed = enDoc.data;
+
+  const bi = (zVal: unknown, eVal?: unknown): ResourceBiText => {
+    if (zVal && typeof zVal === 'object' && !Array.isArray(zVal)) {
+      const rec = zVal as Record<string, unknown>;
+      const zh = typeof rec.zh === 'string' ? rec.zh.trim() : '';
+      const en = typeof rec.en === 'string' ? rec.en.trim() : '';
+      return { zh: zh || en, en: en || zh };
+    }
+    const zh = typeof zVal === 'string' ? zVal.trim() : '';
+    const en = typeof eVal === 'string' ? eVal.trim() : '';
+    return { zh: zh || en, en: en || zh };
+  };
+
+  const slot = (filename: unknown): ImpactPhotoSlot => {
+    const name = typeof filename === 'string' ? filename.trim() : '';
+    return {
+      filename: name,
+      image: name ? resolveImage(relFolder, name) : null,
+    };
+  };
+
+  const resourceData = getResourcePageData();
+  const steamItemMap = new Map(
+    resourceData.steamResources.items.map((item) => [item.key, item])
+  );
+
+  // Hero
+  const zHero = zd.hero ?? {};
+  const eHero = ed.hero ?? {};
+  const heroFilename =
+    String(
+      zHero.heroImage ?? eHero.heroImage ?? zd.heroImage ?? ed.heroImage ?? 'hero.jpg'
+    ).trim() || 'hero.jpg';
+
+  // Pathway
+  const zPathway = zd.pathway ?? {};
+  const ePathway = ed.pathway ?? {};
+  const zSteps = Array.isArray(zPathway.steps) ? zPathway.steps : [];
+  const eSteps = Array.isArray(ePathway.steps) ? ePathway.steps : [];
+  const steps: SteamPathwayStep[] = Array.from(
+    { length: Math.max(zSteps.length, eSteps.length) },
+    (_, i) => {
+      const zObj = (zSteps[i] && typeof zSteps[i] === 'object' ? zSteps[i] : {}) as Record<string, any>;
+      const eMatch =
+        zObj.key && eSteps.find((x: any) => x && typeof x === 'object' && x.key === zObj.key);
+      const eObj = (
+        eMatch && typeof eMatch === 'object'
+          ? eMatch
+          : eSteps[i] && typeof eSteps[i] === 'object'
+            ? eSteps[i]
+            : {}
+      ) as Record<string, any>;
+      return {
+        key: String(zObj.key ?? eObj.key ?? `step-${i}`).trim(),
+        stage: bi(zObj.stage, eObj.stage),
+        name: bi(zObj.name, eObj.name),
+        text: bi(zObj.text, eObj.text),
+        photo: slot(zObj.photo ?? eObj.photo ?? ''),
+        team: Boolean(zObj.team ?? eObj.team ?? false),
+      };
+    }
+  );
+
+  const zPlans = Array.isArray(zPathway.plans) ? zPathway.plans : [];
+  const ePlans = Array.isArray(ePathway.plans) ? ePathway.plans : [];
+  const plans: SteamPathwayPlan[] = Array.from(
+    { length: Math.max(zPlans.length, ePlans.length) },
+    (_, i) => ({
+      label: bi(zPlans[i]?.label, ePlans[i]?.label),
+    })
+  ).filter((p) => p.label.zh || p.label.en);
+
+  const downloadsFrom = String(
+    zPathway.downloadsFrom ?? ePathway.downloadsFrom ?? 'matrix'
+  ).trim();
+  const pathwayDownloads = steamItemMap.get(downloadsFrom)?.downloads ?? [];
+
+  // Hands-on STEAM
+  const zHandsOn = zd.handsOn ?? {};
+  const eHandsOn = ed.handsOn ?? {};
+  const zHoItems = Array.isArray(zHandsOn.items) ? zHandsOn.items : [];
+  const eHoItems = Array.isArray(eHandsOn.items) ? eHandsOn.items : [];
+  const handsOnItems: SteamHandsOnItem[] = Array.from(
+    { length: Math.max(zHoItems.length, eHoItems.length) },
+    (_, i) => {
+      const zObj = (zHoItems[i] && typeof zHoItems[i] === 'object' ? zHoItems[i] : {}) as Record<string, any>;
+      const eMatch =
+        zObj.key && eHoItems.find((x: any) => x && typeof x === 'object' && x.key === zObj.key);
+      const eObj = (
+        eMatch && typeof eMatch === 'object'
+          ? eMatch
+          : eHoItems[i] && typeof eHoItems[i] === 'object'
+            ? eHoItems[i]
+            : {}
+      ) as Record<string, any>;
+      const key = String(zObj.key ?? eObj.key ?? `handson-${i}`).trim();
+      const resItem = steamItemMap.get(key);
+      return {
+        key,
+        photo: slot(zObj.photo ?? eObj.photo ?? ''),
+        title: resItem?.title ?? { zh: '', en: '' },
+        text: resItem?.text ?? { zh: '', en: '' },
+        downloads: resItem?.downloads ?? [],
+      };
+    }
+  ).filter((item) => item.title.zh || item.title.en);
+
+  // Kit Link
+  const zKit = zd.kitLink ?? {};
+  const eKit = ed.kitLink ?? {};
+
+  // Closing CTA
+  const zCta = zd.cta ?? {};
+  const eCta = ed.cta ?? {};
+  const zBtns = Array.isArray(zCta.buttons) ? zCta.buttons : [];
+  const eBtns = Array.isArray(eCta.buttons) ? eCta.buttons : [];
+  const defaultButtons = [
+    { label: { zh: '聯絡我們', en: 'Contact Us' }, href: '/contact-us' },
+    { label: { zh: '資源分享', en: 'Resources' }, href: '/resource' },
+  ];
+  const ctaButtons =
+    zBtns.length > 0 || eBtns.length > 0
+      ? Array.from({ length: Math.max(zBtns.length, eBtns.length) }, (_, i) => ({
+          label: bi(zBtns[i]?.label, eBtns[i]?.label),
+          href: String(zBtns[i]?.href ?? eBtns[i]?.href ?? '/').trim(),
+        }))
+      : defaultButtons;
+
+  return {
+    hero: {
+      eyebrow: String(eHero.eyebrow ?? zHero.eyebrow ?? 'STEAM COURSES'),
+      title: String(eHero.title ?? zHero.title ?? 'STEAM Courses'),
+      subtitle: bi(zHero.subtitle ?? zd.subtitle, eHero.subtitle ?? ed.subtitle),
+      photo: slot(heroFilename),
+    },
+    pathway: {
+      eyebrow: String(ePathway.eyebrow ?? zPathway.eyebrow ?? 'LEARNING PATHWAY'),
+      title: bi(zPathway.title, ePathway.title),
+      intro: bi(zPathway.intro, ePathway.intro),
+      steps,
+      teamTag: String(ePathway.teamTag ?? zPathway.teamTag ?? 'Phantom Talons FRC'),
+      audienceTag: bi(zPathway.audienceTag, ePathway.audienceTag),
+      info: bi(zPathway.info, ePathway.info),
+      plans,
+      downloadsTitle: bi(zPathway.downloadsTitle, ePathway.downloadsTitle),
+      downloads: pathwayDownloads,
+    },
+    handsOn: {
+      eyebrow: String(eHandsOn.eyebrow ?? zHandsOn.eyebrow ?? 'HANDS-ON STEAM'),
+      title: bi(zHandsOn.title, eHandsOn.title),
+      intro: bi(zHandsOn.intro, eHandsOn.intro),
+      durationTag: bi(zHandsOn.durationTag, eHandsOn.durationTag),
+      audienceTag: bi(zHandsOn.audienceTag, eHandsOn.audienceTag),
+      info: bi(zHandsOn.info, eHandsOn.info),
+      items: handsOnItems,
+    },
+    kitLink: {
+      text: bi(zKit.text, eKit.text),
+      label: bi(zKit.label, eKit.label),
+      href: String(zKit.href ?? eKit.href ?? '/impact/education-kits').trim(),
+    },
+    cta: {
+      title: String(eCta.title ?? zCta.title ?? 'From One Nest to Many'),
+      sloganZh: String(zCta.titleZh ?? eCta.titleZh ?? '從一個巢出發，遍及整片森林'),
       description: bi(zCta.description, eCta.description),
       buttons: ctaButtons,
     },

@@ -452,63 +452,15 @@ const orderedMechaItems = [
       headingId="steam-courses-heading"
     />
 
-    <div class="steam-grid">
-      {resource.steamResources.items.map((course) => (
-        <div class="res-card steam-card">
-          <h3 class="res-card-title">
-            <span class="i18n-zh">{course.title.zh}</span>
-            <span class="i18n-en">{course.title.en}</span>
-          </h3>
-          {(course.text.zh || course.text.en) && (
-            <p class="res-card-text">
-              <span class="i18n-zh">{course.text.zh}</span>
-              <span class="i18n-en">{course.text.en}</span>
-            </p>
-          )}
-          {course.downloads.length > 0 && (
-            <div class="download-list">
-              {course.downloads.map((dl) => {
-                const hasHref = Boolean(dl.url);
-                const isExt = isExternalUrl(dl.url);
-                return hasHref ? (
-                  <a
-                    href={dl.url}
-                    target={isExt ? '_blank' : undefined}
-                    rel={isExt ? 'noopener' : undefined}
-                    class="download-row download-row--link"
-                  >
-                    {(dl.typeLabel.zh || dl.typeLabel.en) && (
-                      <span class="type-tag">
-                        <span class="i18n-zh">{dl.typeLabel.zh}</span>
-                        <span class="i18n-en">{dl.typeLabel.en}</span>
-                      </span>
-                    )}
-                    <span class="download-label">
-                      <span class="i18n-zh">{dl.label.zh}</span>
-                      <span class="i18n-en">{dl.label.en}</span>
-                    </span>
-                    <span class="ext-arrow" aria-hidden="true">{isExt ? '↗' : '→'}</span>
-                  </a>
-                ) : (
-                  <div class="download-row">
-                    {(dl.typeLabel.zh || dl.typeLabel.en) && (
-                      <span class="type-tag">
-                        <span class="i18n-zh">{dl.typeLabel.zh}</span>
-                        <span class="i18n-en">{dl.typeLabel.en}</span>
-                      </span>
-                    )}
-                    <span class="download-label">
-                      <span class="i18n-zh">{dl.label.zh}</span>
-                      <span class="i18n-en">{dl.label.en}</span>
-                    </span>
-                  </div>
-                );
-              })}
-            </div>
-          )}
-        </div>
-      ))}
-    </div>
+    {resource.steamResources.pageLink.href && (
+      <div class="steam-page-cta">
+        <a href={resource.steamResources.pageLink.href} class="btn btn-primary res-primary-btn">
+          <span class="i18n-zh">{resource.steamResources.pageLink.label.zh}</span>
+          <span class="i18n-en">{resource.steamResources.pageLink.label.en}</span>
+          <span aria-hidden="true">→</span>
+        </a>
+      </div>
+    )}
 
     {resource.steamResources.kitLink.href && (
       <div class="kit-banner">
@@ -1123,15 +1075,10 @@ const orderedMechaItems = [
     gap: 16px;
   }
 
-  /* 7. STEAM Course Resources — auto-wrapping cards */
-  .steam-grid {
-    display: grid;
-    grid-template-columns: 1fr;
-    gap: 16px;
-  }
-
-  .steam-card {
-    height: 100%;
+  /* 7. STEAM Course Resources — summary CTA */
+  .steam-page-cta {
+    display: flex;
+    align-items: center;
   }
 
   .kit-banner {
@@ -1205,10 +1152,6 @@ const orderedMechaItems = [
       grid-column: 1 / -1;
     }
 
-    .steam-grid {
-      grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr));
-    }
-
     .kit-banner {
       flex-direction: row;
       align-items: center;
@@ -1244,8 +1187,7 @@ const orderedMechaItems = [
       gap: 24px;
     }
 
-    .mecha-grid,
-    .steam-grid {
+    .mecha-grid {
       gap: 24px;
     }
 

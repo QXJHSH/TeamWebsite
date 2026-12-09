@@ -5,7 +5,7 @@ import Bilingual from '../components/Bilingual.astro';
 import { getHomeContent, getAllTopics } from '../lib/content';
 
 const home = getHomeContent();
-const topics = getAllTopics();
+const topics = getAllTopics().filter((topic) => topic.slug !== 'steam');
 const heroWidths = home.heroImage
   ? [640, 1024, 1440, 1920, 2560, 3200].filter((w) => w <= home.heroImage!.width)
   : [640, 1024, 1440, 1920, 2560, 3200];

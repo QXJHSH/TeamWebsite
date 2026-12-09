@@ -154,6 +154,9 @@ steamResources:
   anchor: "steam-courses"
   title: "STEAM 課程資源"
   intro: "除了機器人賽事，我們也把熱情傳遞給更多孩子，透過引導式的 STEAM 課程，從小培養解決問題、團隊合作與動手實作的能力。我們的課程整合了新北市錦和自造教育及科技中心的資源，希望和老師們一起為 STEAM 教育注入更多活力。"
+  pageLink:
+    label: "查看 STEAM 課程"
+    href: "/steam"
   items:
     - key: "matrix"
       title: "MATRIX 機器人"

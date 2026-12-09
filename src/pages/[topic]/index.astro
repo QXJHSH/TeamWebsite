@@ -5,6 +5,7 @@ import ImpactOverview from '../../components/ImpactOverview.astro';
 import SponsorPage from '../../components/SponsorPage.astro';
 import TeamPage from '../../components/TeamPage.astro';
 import ResourcePage from '../../components/ResourcePage.astro';
+import SteamPage from '../../components/SteamPage.astro';
 import type { SubTab } from '../../components/Navbar.astro';
 import { getAllTopics, type TopicData } from '../../lib/content';
 
@@ -43,7 +44,7 @@ const subTabs: SubTab[] = topic.isMultiPage
   description={topic.subtitle.en}
   subTabs={subTabs}
   currentPath={`/${topic.slug}`}
-  overlayNav={topic.isMultiPage || topic.slug === 'sponsor' || topic.slug === 'team' || topic.slug === 'resource'}
+  overlayNav={topic.isMultiPage || topic.slug === 'sponsor' || topic.slug === 'team' || topic.slug === 'resource' || topic.slug === 'steam'}
 >
   {topic.isMultiPage ? (
     <ImpactOverview topic={topic} />
@@ -53,6 +54,8 @@ const subTabs: SubTab[] = topic.isMultiPage
     <TeamPage />
   ) : topic.slug === 'resource' ? (
     <ResourcePage />
+  ) : topic.slug === 'steam' ? (
+    <SteamPage />
   ) : (
     <>
       <TopicHero
