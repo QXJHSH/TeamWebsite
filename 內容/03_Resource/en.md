@@ -106,9 +106,9 @@ programmingTutorials:
       text: "The two simulators FRC teams around the world use most. Both are made by community developers and both support 2026 REBUILT. MoSimulator has more realistic driving for practice, while xRC Simulator, listed on FIRST's official playing-field resources page, supports online multiplayer. Switch the camera to Driver Station view and challenge your best score!"
       note: ""
       downloads:
-        - label: "MoSimulator (GitHub download)"
+        - label: "MoSim"
           type: "external"
-          url: "https://github.com/MoSimulator/MoSimulator-Public/releases"
+          url: "https://mosimulator.com/"
         - label: "xRC Simulator"
           type: "external"
           url: "https://xrcsimulator.org/"
@@ -133,13 +133,13 @@ mechatronicsGuides:
       title: "Inventor Tutorial Videos"
       text: "Our own Inventor tutorial videos, covering everything from applying for an education account, installing the software, and 2D sketches to 3D modeling, assemblies, and advanced features, organized into two playlists: Basics and Advanced."
       downloads:
-        - label: "[Inventor Tutorial] Basics (YouTube Playlist)"
+        - label: "Basics"
           type: "video"
           url: "https://www.youtube.com/playlist?list=PL75CHmune7m1QR1OlRDni1sGmiq1lfKFl"
-        - label: "[Inventor Tutorial] Advanced (YouTube Playlist)"
+        - label: "Advanced"
           type: "video"
           url: "https://www.youtube.com/playlist?list=PL75CHmune7m2JyD2uNR-rDIABpGiUO_3b"
-        - label: "All Phantom Talons YouTube Playlists"
+        - label: "All playlists"
           type: "video"
           url: "https://www.youtube.com/@FRCTeam-PhantomTalons/playlists"
     - key: "materials"
@@ -211,7 +211,7 @@ downloadTypes:
   laser-cut: "Laser-cut file"
   folder: "Folder"
   github: "GitHub"
-  external: "External site"
+  external: "External resource"
   video: "Video"
 
 cta:

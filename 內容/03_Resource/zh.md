@@ -106,9 +106,9 @@ programmingTutorials:
       text: "國際上 FRC 隊伍最常用的兩款模擬器，都由社群開發者製作，也都已支援 2026 REBUILT。MoSimulator 的操控手感比較擬真，適合練駕駛；xRC Simulator 有列在 FIRST 官方的場地資源頁，可以線上多人對戰。練習時把視角切到 Driver Station，挑戰你的最佳分數！"
       note: ""
       downloads:
-        - label: "MoSimulator（GitHub 下載）"
+        - label: "MoSim"
           type: "external"
-          url: "https://github.com/MoSimulator/MoSimulator-Public/releases"
+          url: "https://mosimulator.com/"
         - label: "xRC Simulator"
           type: "external"
           url: "https://xrcsimulator.org/"
@@ -133,13 +133,13 @@ mechatronicsGuides:
       title: "Inventor 教學影片"
       text: "我們製作的 Inventor 教學影片，從教育帳號申請、軟體安裝、2D 草圖，到 3D 建模、組合檔與進階功能，分成基礎篇和進階篇兩個播放清單。"
       downloads:
-        - label: "【Inventor 教學】基礎篇（YouTube 播放清單）"
+        - label: "基礎篇"
           type: "video"
           url: "https://www.youtube.com/playlist?list=PL75CHmune7m1QR1OlRDni1sGmiq1lfKFl"
-        - label: "【Inventor 教學】進階篇（YouTube 播放清單）"
+        - label: "進階篇"
           type: "video"
           url: "https://www.youtube.com/playlist?list=PL75CHmune7m2JyD2uNR-rDIABpGiUO_3b"
-        - label: "Phantom Talons YouTube 全部播放清單"
+        - label: "全部播放清單"
           type: "video"
           url: "https://www.youtube.com/@FRCTeam-PhantomTalons/playlists"
     - key: "materials"
@@ -211,7 +211,7 @@ downloadTypes:
   laser-cut: "雷切圖"
   folder: "資料夾"
   github: "GitHub"
-  external: "外部網站"
+  external: "外部資源"
   video: "影片"
 
 cta:
