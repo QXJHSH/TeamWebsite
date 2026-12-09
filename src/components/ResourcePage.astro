@@ -900,7 +900,8 @@ const orderedMechaItems = [
   }
 
   @media (min-width: 1024px) {
-    .repo-grid {
+    /* doubled class: must beat the later 2-col tablet rule */
+    .repo-grid.repo-grid {
       grid-template-columns: repeat(3, minmax(0, 1fr));
     }
   }
