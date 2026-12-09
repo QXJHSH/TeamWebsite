@@ -7,6 +7,10 @@ import SectionHeader from './SectionHeader.astro';
 const team = getTeamPageData();
 const storyParasZh = team.story.body.zh.split(/\n\s*\n/).filter(Boolean);
 const storyParasEn = team.story.body.en.split(/\n\s*\n/).filter(Boolean);
+const howWeWorkParasZh = team.howWeWork.body.zh.split(/\n\s*\n/).filter(Boolean);
+const howWeWorkParasEn = team.howWeWork.body.en.split(/\n\s*\n/).filter(Boolean);
+const partnerParasZh = team.partners.body.zh.split(/\n\s*\n/).filter(Boolean);
+const partnerParasEn = team.partners.body.en.split(/\n\s*\n/).filter(Boolean);
 const frcParasZh = team.whatIsFRC.body.zh.split(/\n\s*\n/).filter(Boolean);
 const frcParasEn = team.whatIsFRC.body.en.split(/\n\s*\n/).filter(Boolean);
 
@@ -52,7 +56,7 @@ const ctaSloganParts = splitSlogan(team.cta.sloganZh);
   </div>
 </section>
 
-<!-- 2. Story + Three Subteam Cards -->
+<!-- 2. Story -->
 <section class="section geo-section" aria-labelledby="team-story-heading">
   <div class="geo-bg" aria-hidden="true">
     <svg class="geo-svg" viewBox="0 0 1440 400" preserveAspectRatio="xMidYMid slice">
@@ -94,125 +98,221 @@ const ctaSloganParts = splitSlogan(team.cta.sloganZh);
         </div>
       )}
     </div>
+  </div>
+</section>
 
-    <div class="subteams-block">
-      <SectionHeader
-        eyebrow={team.story.teamStructure.eyebrow}
-        title={team.story.teamStructure.title}
-        subtitle={team.story.teamStructure.intro}
-        headingId="subteams-heading"
-      />
-      <div class="subteams-grid">
-        {team.subteams.map((sub, idx) => (
-          <article class="glass-card subteam-card">
-            {sub.photo.image && (
-              <div class="subteam-media">
-                <OverviewPhoto
-                  photo={sub.photo}
-                  alt={sub.name.en}
-                  widths={[480, 960]}
-                  sizes="(max-width: 960px) 100vw, 33vw"
-                  quality={85}
-                  className="subteam-img"
-                />
-              </div>
-            )}
-            <div class="subteam-body">
-              <span class="card-num" aria-hidden="true">{String(idx + 1).padStart(2, '0')}</span>
-              <h3 class="subteam-name">
-                <span class="i18n-zh">{sub.name.zh}</span>
-                <span class="i18n-en">{sub.name.en}</span>
-              </h3>
-              <p class="subteam-intro">
-                <span class="i18n-zh">{sub.intro.zh}</span>
-                <span class="i18n-en">{sub.intro.en}</span>
-              </p>
-              <ul class="subteam-points">
-                {sub.points.map((pt) => (
-                  <li>
-                    <span class="i18n-zh">{pt.zh}</span>
-                    <span class="i18n-en">{pt.en}</span>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          </article>
+<!-- 3. A: How We Work -->
+<section class="section geo-section" aria-labelledby="how-we-work-heading">
+  <div class="container geo-content">
+    <SectionHeader
+      eyebrow={team.howWeWork.eyebrow}
+      title={team.howWeWork.title}
+      headingId="how-we-work-heading"
+    />
+
+    <div class="glass-card how-card">
+      <div class="i18n-zh story-prose">
+        {howWeWorkParasZh.map((p) => (
+          <p>{p}</p>
+        ))}
+      </div>
+      <div class="i18n-en story-prose">
+        {howWeWorkParasEn.map((p) => (
+          <p>{p}</p>
         ))}
       </div>
     </div>
   </div>
 </section>
 
-<!-- 3. Weekly Routine Banner + Three-Phase Timeline -->
-<section class="section geo-section" aria-labelledby="timeline-heading">
+<!-- 4. B: Team Structure + Shared Support Tasks -->
+<section class="section geo-section" aria-labelledby="subteams-heading">
   <div class="container geo-content">
     <SectionHeader
-      eyebrow={team.seasonTimeline.eyebrow}
-      title={team.seasonTimeline.title}
-      subtitle={team.seasonTimeline.intro}
-      headingId="timeline-heading"
+      eyebrow={team.story.teamStructure.eyebrow}
+      title={team.story.teamStructure.title}
+      subtitle={team.story.teamStructure.intro}
+      headingId="subteams-heading"
     />
 
-    <div class="glass-card weekly-banner">
-      <div class="weekly-header">
-        <h3 class="weekly-title">
-          <span class="i18n-zh">{team.seasonTimeline.weekly.title.zh}</span>
-          <span class="i18n-en">{team.seasonTimeline.weekly.title.en}</span>
-        </h3>
-        <p class="weekly-desc">
-          <span class="i18n-zh">{team.seasonTimeline.weekly.description.zh}</span>
-          <span class="i18n-en">{team.seasonTimeline.weekly.description.en}</span>
-        </p>
-      </div>
-      <div class="weekly-items">
-        {team.seasonTimeline.weekly.items.map((item, idx) => (
-          <div class="weekly-item">
-            <span class="weekly-num">{String(idx + 1).padStart(2, '0')}</span>
-            <div>
-              <h4 class="weekly-item-title">
-                <span class="i18n-zh">{item.title.zh}</span>
-                <span class="i18n-en">{item.title.en}</span>
-              </h4>
-              <p class="weekly-item-text">
-                <span class="i18n-zh">{item.text.zh}</span>
-                <span class="i18n-en">{item.text.en}</span>
-              </p>
+    <div class="subteams-grid">
+      {team.subteams.map((sub, idx) => (
+        <article class="glass-card subteam-card">
+          {sub.photo.image && (
+            <div class="subteam-media">
+              <OverviewPhoto
+                photo={sub.photo}
+                alt={sub.name.en}
+                widths={[480, 960]}
+                sizes="(max-width: 960px) 100vw, 33vw"
+                quality={85}
+                className="subteam-img"
+              />
             </div>
+          )}
+          <div class="subteam-body">
+            <span class="card-num" aria-hidden="true">{String(idx + 1).padStart(2, '0')}</span>
+            <h3 class="subteam-name">
+              <span class="i18n-zh">{sub.name.zh}</span>
+              <span class="i18n-en">{sub.name.en}</span>
+            </h3>
+            <p class="subteam-intro">
+              <span class="i18n-zh">{sub.intro.zh}</span>
+              <span class="i18n-en">{sub.intro.en}</span>
+            </p>
+            {sub.points.length > 0 && (
+              <ul class="subteam-points">
+                {sub.points.map((pt) => (
+                  <li>
+                    <span class="i18n-zh">
+                      {pt.label.zh && <strong>{pt.label.zh}：</strong>}{pt.text.zh}
+                    </span>
+                    <span class="i18n-en">
+                      {pt.label.en && <strong>{pt.label.en}: </strong>}{pt.text.en}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            )}
           </div>
-        ))}
-      </div>
+        </article>
+      ))}
     </div>
 
-    <div class="phases-grid">
-      {team.seasonTimeline.phases.map((phase) => (
-        <article class="glass-card phase-card">
-          <span class="phase-months">
-            <span class="i18n-zh">{phase.months.zh}</span>
-            <span class="i18n-en">{phase.months.en}</span>
-          </span>
-          <h3 class="phase-title">
-            <span class="i18n-zh">{phase.title.zh}</span>
-            <span class="i18n-en">{phase.title.en}</span>
+    <div class="glass-card shared-tasks-card">
+      <h3 class="shared-tasks-label">
+        <span class="i18n-zh">{team.sharedTasks.label.zh}</span>
+        <span class="i18n-en">{team.sharedTasks.label.en}</span>
+      </h3>
+      <p class="shared-tasks-text">
+        <span class="i18n-zh">{team.sharedTasks.text.zh}</span>
+        <span class="i18n-en">{team.sharedTasks.text.en}</span>
+      </p>
+    </div>
+  </div>
+</section>
+
+<!-- 5. C: Weekly Meetings & Training -->
+<section class="section geo-section" aria-labelledby="weekly-schedule-heading">
+  <div class="container geo-content">
+    <SectionHeader
+      eyebrow={team.weeklySchedule.eyebrow}
+      title={team.weeklySchedule.title}
+      headingId="weekly-schedule-heading"
+    />
+
+    <div class="glass-card schedule-card">
+      <dl class="schedule-list">
+        {team.weeklySchedule.rows.map((row) => (
+          <div class="schedule-row">
+            <dt class="schedule-label">
+              <span class="i18n-zh">{row.label.zh}</span>
+              <span class="i18n-en">{row.label.en}</span>
+            </dt>
+            <dd class="schedule-detail">
+              <strong class="schedule-row-title">
+                <span class="i18n-zh">{row.title.zh}</span>
+                <span class="i18n-en">{row.title.en}</span>
+              </strong>
+              <p class="schedule-row-text">
+                <span class="i18n-zh">{row.text.zh}</span>
+                <span class="i18n-en">{row.text.en}</span>
+              </p>
+            </dd>
+          </div>
+        ))}
+      </dl>
+    </div>
+
+    <p class="schedule-note">
+      <span class="i18n-zh">{team.weeklySchedule.note.zh}</span>
+      <span class="i18n-en">{team.weeklySchedule.note.en}</span>
+    </p>
+  </div>
+</section>
+
+<!-- 6. D: Year at a Glance -->
+<section class="section geo-section" aria-labelledby="year-at-glance-heading">
+  <div class="container geo-content">
+    <SectionHeader
+      eyebrow={team.yearAtGlance.eyebrow}
+      title={team.yearAtGlance.title}
+      headingId="year-at-glance-heading"
+    />
+
+    <div class="glass-card year-card">
+      <ol class="year-timeline">
+        {team.yearAtGlance.rows.map((row) => (
+          <li class="year-row">
+            <span class="year-time">
+              <span class="i18n-zh">{row.time.zh}</span>
+              <span class="i18n-en">{row.time.en}</span>
+            </span>
+            <p class="year-desc">
+              <span class="i18n-zh">
+                {row.title.zh && <strong>{row.title.zh}：</strong>}{row.text.zh}
+              </span>
+              <span class="i18n-en">
+                {row.title.en && <strong>{row.title.en}: </strong>}{row.text.en}
+              </span>
+            </p>
+          </li>
+        ))}
+      </ol>
+    </div>
+  </div>
+</section>
+
+<!-- 7. E: Training Path -->
+<section class="section geo-section" aria-labelledby="training-path-heading">
+  <div class="container geo-content">
+    <SectionHeader
+      eyebrow={team.trainingPath.eyebrow}
+      title={team.trainingPath.title}
+      headingId="training-path-heading"
+    />
+
+    <div class="training-grid">
+      {team.trainingPath.groups.map((grp, idx) => (
+        <article class="glass-card training-card">
+          <span class="card-num" aria-hidden="true">{String(idx + 1).padStart(2, '0')}</span>
+          <h3 class="training-name">
+            <span class="i18n-zh">{grp.name.zh}</span>
+            <span class="i18n-en">{grp.name.en}</span>
           </h3>
-          <p class="phase-desc">
-            <span class="i18n-zh">{phase.description.zh}</span>
-            <span class="i18n-en">{phase.description.en}</span>
+          <p class="training-text">
+            <span class="i18n-zh">{grp.text.zh}</span>
+            <span class="i18n-en">{grp.text.en}</span>
           </p>
-          <ul class="phase-bullets">
-            {phase.bullets.map((b) => (
-              <li>
-                <span class="i18n-zh">{b.zh}</span>
-                <span class="i18n-en">{b.en}</span>
-              </li>
-            ))}
-          </ul>
         </article>
       ))}
     </div>
   </div>
 </section>
 
-<!-- 4. Environment Overview + 8 Equipment Photos -->
+<!-- 8. F: Team Expectations -->
+<section class="section geo-section" aria-labelledby="expectations-heading">
+  <div class="container geo-content">
+    <SectionHeader
+      eyebrow={team.expectations.eyebrow}
+      title={team.expectations.title}
+      headingId="expectations-heading"
+    />
+
+    <div class="glass-card expectations-card">
+      <ul class="expectations-list">
+        {team.expectations.items.map((item) => (
+          <li class="expectations-item">
+            <span class="i18n-zh">{item.zh}</span>
+            <span class="i18n-en">{item.en}</span>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- 9. Environment Overview + 8 Equipment Photos -->
 <section class="section geo-section" aria-labelledby="facility-heading">
   <div class="container geo-content">
     <SectionHeader
@@ -280,95 +380,75 @@ const ctaSloganParts = splitSlogan(team.cta.sloganZh);
   </div>
 </section>
 
-<!-- 5. Student Leadership & Succession -->
-<section class="section geo-section" aria-labelledby="leadership-heading">
-  <div class="container geo-content">
-    <SectionHeader
-      eyebrow={team.leadership.eyebrow}
-      title={team.leadership.title}
-      subtitle={team.leadership.intro}
-      headingId="leadership-heading"
-    />
-
-    <div class="leadership-grid">
-      {team.leadership.groups.map((grp) => {
-        const hasRole = Boolean(grp.role.zh || grp.role.en);
-        const hasTraining = Boolean(grp.training.zh || grp.training.en);
-        if (!hasRole && !hasTraining) return null;
-        return (
-          <article class="glass-card leadership-card">
-            <h3 class="leadership-name">
-              <span class="i18n-zh">{grp.name.zh}</span>
-              <span class="i18n-en">{grp.name.en}</span>
-            </h3>
-            {hasRole && (
-              <p class="leadership-role">
-                <span class="i18n-zh">{grp.role.zh}</span>
-                <span class="i18n-en">{grp.role.en}</span>
-              </p>
-            )}
-            {hasTraining && (
-              <p class="leadership-training">
-                <span class="i18n-zh">{grp.training.zh}</span>
-                <span class="i18n-en">{grp.training.en}</span>
-              </p>
-            )}
-          </article>
-        );
-      })}
-    </div>
-  </div>
-</section>
-
-<!-- 6. Competition History -->
+<!-- 10. H: Competition Results -->
 <section class="section geo-section" aria-labelledby="competition-heading">
   <div class="container geo-content">
     <SectionHeader
       eyebrow={team.competitionHistory.eyebrow}
       title={team.competitionHistory.title}
-      subtitle={team.competitionHistory.intro}
       headingId="competition-heading"
     />
 
-    <div class="comp-grid">
-      {team.competitionHistory.rows.map((row) => {
-        const hasEvents = Boolean(row.events.zh || row.events.en);
-        return (
-          <article class="glass-card comp-card">
-            {row.photo.image && (
-              <div class="comp-media">
-                <OverviewPhoto
-                  photo={row.photo}
-                  alt={`${row.year} Competition`}
-                  widths={[640, 1024, 1440]}
-                  sizes="(max-width: 768px) 100vw, 50vw"
-                  quality={85}
-                  className="comp-img"
-                />
-              </div>
-            )}
-            <div class="comp-body">
-              <span class="comp-year">{row.year}</span>
-              {hasEvents ? (
-                <p class="comp-events">
-                  <span class="i18n-zh">{row.events.zh}</span>
-                  <span class="i18n-en">{row.events.en}</span>
-                </p>
-              ) : (
-                <p class="comp-coming-soon">
-                  <span class="i18n-zh">即將公布</span>
-                  <span class="i18n-en">Coming soon</span>
-                </p>
-              )}
-            </div>
-          </article>
-        );
-      })}
+    <div class="comp-groups">
+      {team.competitionHistory.groups.map((grp) => (
+        <div class="glass-card comp-group-card">
+          <h3 class="comp-group-title">
+            <span class="i18n-zh">{grp.title.zh}</span>
+            <span class="i18n-en">{grp.title.en}</span>
+          </h3>
+          <ul class="comp-results-list">
+            {grp.rows.map((row) => (
+              <li class="comp-result-row">
+                <span class="comp-result-year">
+                  <span class="i18n-zh">{row.year.zh}</span>
+                  <span class="i18n-en">{row.year.en}</span>
+                </span>
+                <span class="comp-result-detail">
+                  <span class="i18n-zh">
+                    {row.event.zh}<span class="comp-sep" aria-hidden="true">－</span><strong class="comp-award">{row.result.zh}</strong>
+                  </span>
+                  <span class="i18n-en">
+                    {row.event.en}<span class="comp-sep" aria-hidden="true"> — </span><strong class="comp-award">{row.result.en}</strong>
+                  </span>
+                </span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      ))}
     </div>
   </div>
 </section>
 
-<!-- 7. What Is FRC (YouTube Facade with youtube-nocookie) -->
+<!-- 11. I: Partners -->
+<section class="section geo-section" aria-labelledby="partners-heading">
+  <div class="container geo-content">
+    <SectionHeader
+      eyebrow={team.partners.eyebrow}
+      title={team.partners.title}
+      headingId="partners-heading"
+    />
+
+    <article class="glass-card partner-card">
+      <h3 class="partner-name">
+        <span class="i18n-zh">{team.partners.name.zh}</span>
+        <span class="i18n-en">{team.partners.name.en}</span>
+      </h3>
+      <div class="i18n-zh story-prose">
+        {partnerParasZh.map((p) => (
+          <p>{p}</p>
+        ))}
+      </div>
+      <div class="i18n-en story-prose">
+        {partnerParasEn.map((p) => (
+          <p>{p}</p>
+        ))}
+      </div>
+    </article>
+  </div>
+</section>
+
+<!-- 12. What Is FRC (YouTube Facade with youtube-nocookie) -->
 <section class="section geo-section" aria-labelledby="what-is-frc-heading">
   <div class="container geo-content">
     <SectionHeader
@@ -418,7 +498,7 @@ const ctaSloganParts = splitSlogan(team.cta.sloganZh);
   </div>
 </section>
 
-<!-- 8. Closing CTA -->
+<!-- 13. G: Closing CTA -->
 <section class="section cta-section" aria-labelledby="team-cta-heading">
   <div class="container">
     <div class="glass-card team-cta-box">
@@ -619,7 +699,9 @@ const ctaSloganParts = splitSlogan(team.cta.sloganZh);
     max-width: 720px;
   }
 
-  .story-card {
+  .story-card,
+  .how-card,
+  .partner-card {
     padding: 32px;
   }
 
@@ -646,10 +728,7 @@ const ctaSloganParts = splitSlogan(team.cta.sloganZh);
     object-fit: cover;
   }
 
-  .subteams-block {
-    margin-top: 56px;
-  }
-
+  /* B: Subteams + Shared Support Tasks */
   .subteams-grid {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -693,6 +772,7 @@ const ctaSloganParts = splitSlogan(team.cta.sloganZh);
 
   .subteam-intro {
     font-size: 0.95rem;
+    line-height: 1.75;
     color: var(--color-text);
     margin: 0;
   }
@@ -705,106 +785,232 @@ const ctaSloganParts = splitSlogan(team.cta.sloganZh);
     line-height: 1.65;
     display: flex;
     flex-direction: column;
-    gap: 6px;
+    gap: 8px;
   }
 
-  .weekly-banner {
-    padding: 28px 32px;
-    margin-bottom: 24px;
-  }
-
-  .weekly-title {
-    font-size: 1.25rem;
-    font-weight: 700;
-    color: var(--color-accent);
-    margin: 0 0 8px;
-  }
-
-  .weekly-desc {
+  .subteam-points strong {
     color: var(--color-text);
-    margin: 0 0 20px;
+    font-weight: 600;
   }
 
-  .weekly-items {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 18px;
-  }
-
-  .weekly-item {
+  .shared-tasks-card {
+    margin-top: 20px;
+    padding: 22px 28px;
     display: flex;
-    gap: 12px;
-    align-items: flex-start;
-    padding: 14px;
-    border-radius: 10px;
-    background: rgba(10, 10, 10, 0.35);
-    border: 1px solid rgba(255, 255, 255, 0.06);
+    align-items: baseline;
+    gap: 16px 24px;
+    flex-wrap: wrap;
   }
 
-  .weekly-num {
-    font-family: var(--font-display);
-    font-weight: 800;
-    font-style: italic;
-    color: var(--color-accent);
-  }
-
-  .weekly-item-title {
+  .shared-tasks-label {
     font-size: 1rem;
     font-weight: 700;
-    margin: 0 0 4px;
+    color: var(--color-accent);
+    margin: 0;
+    flex-shrink: 0;
   }
 
-  .weekly-item-text {
-    font-size: 0.9rem;
+  .shared-tasks-text {
+    font-size: 0.96rem;
+    line-height: 1.7;
+    color: var(--color-text);
+    margin: 0;
+    flex: 1 1 320px;
+  }
+
+  /* C: Weekly Meetings & Training */
+  .schedule-card {
+    padding: 8px 32px;
+  }
+
+  .schedule-list {
+    margin: 0;
+  }
+
+  .schedule-row {
+    display: grid;
+    grid-template-columns: 220px minmax(0, 1fr);
+    gap: 12px 28px;
+    align-items: baseline;
+    padding: 20px 0;
+  }
+
+  .schedule-row + .schedule-row {
+    border-top: 1px solid rgba(255, 255, 255, 0.08);
+  }
+
+  .schedule-label {
+    font-family: var(--font-display);
+    font-size: 0.95rem;
+    font-weight: 700;
+    color: var(--color-accent);
+    letter-spacing: 0.02em;
+  }
+
+  .schedule-detail {
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .schedule-row-title {
+    font-size: 1.05rem;
+    font-weight: 700;
+    color: var(--color-text);
+  }
+
+  .schedule-row-text {
+    font-size: 0.95rem;
+    line-height: 1.65;
     color: var(--color-text-muted);
     margin: 0;
-    line-height: 1.55;
   }
 
-  .phases-grid {
+  .schedule-note {
+    margin: 16px 0 0;
+    font-size: 0.92rem;
+    line-height: 1.7;
+    color: var(--color-text-muted);
+  }
+
+  /* D: Year at a Glance */
+  .year-card {
+    padding: 28px 32px;
+  }
+
+  .year-timeline {
+    list-style: none;
+    margin: 0;
+    padding: 0 0 0 24px;
+    position: relative;
+  }
+
+  .year-timeline::before {
+    content: '';
+    position: absolute;
+    left: 5px;
+    top: 10px;
+    bottom: 10px;
+    width: 2px;
+    background: rgba(242, 153, 68, 0.28);
+  }
+
+  .year-row {
+    position: relative;
+    display: grid;
+    grid-template-columns: 168px minmax(0, 1fr);
+    gap: 8px 24px;
+    align-items: baseline;
+    padding: 14px 0;
+  }
+
+  .year-row:first-child {
+    padding-top: 0;
+  }
+
+  .year-row:last-child {
+    padding-bottom: 0;
+  }
+
+  .year-row::before {
+    content: '';
+    position: absolute;
+    left: -24px;
+    top: 22px;
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    background: var(--color-accent);
+    border: 2px solid var(--color-bg);
+  }
+
+  .year-row:first-child::before {
+    top: 8px;
+  }
+
+  .year-time {
+    font-family: var(--font-display);
+    font-size: 0.94rem;
+    font-weight: 700;
+    color: var(--color-accent);
+    letter-spacing: 0.02em;
+  }
+
+  .year-desc {
+    margin: 0;
+    font-size: 0.96rem;
+    line-height: 1.75;
+    color: var(--color-text-muted);
+  }
+
+  .year-desc strong {
+    color: var(--color-text);
+    font-weight: 700;
+  }
+
+  /* E: Training Path */
+  .training-grid {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 20px;
   }
 
-  .phase-card {
+  .training-card {
     padding: 26px;
     display: flex;
     flex-direction: column;
     gap: 10px;
   }
 
-  .phase-months {
-    font-family: var(--font-display);
-    font-size: 0.85rem;
+  .training-name {
+    font-size: 1.15rem;
     font-weight: 700;
-    color: var(--color-accent);
-    letter-spacing: 0.08em;
-  }
-
-  .phase-title {
-    font-size: 1.2rem;
-    font-weight: 700;
+    color: #ffffff;
     margin: 0;
   }
 
-  .phase-desc {
+  .training-text {
     font-size: 0.94rem;
+    line-height: 1.75;
     color: var(--color-text-muted);
-    line-height: 1.65;
     margin: 0;
   }
 
-  .phase-bullets {
-    margin: 6px 0 0;
-    padding-left: 18px;
-    font-size: 0.9rem;
-    color: var(--color-text);
-    display: flex;
-    flex-direction: column;
-    gap: 4px;
+  /* F: Team Expectations */
+  .expectations-card {
+    padding: 28px 32px;
   }
 
+  .expectations-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px 32px;
+  }
+
+  .expectations-item {
+    position: relative;
+    padding-left: 18px;
+    font-size: 0.98rem;
+    line-height: 1.7;
+    color: var(--color-text);
+  }
+
+  .expectations-item::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 0.68em;
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--color-accent);
+  }
+
+  /* Facility */
   .areas-grid {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -883,79 +1089,73 @@ const ctaSloganParts = splitSlogan(team.cta.sloganZh);
     color: #ffffff;
   }
 
-  .leadership-grid {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 20px;
-  }
-
-  .leadership-card {
-    padding: 26px;
+  /* H: Competition Results */
+  .comp-groups {
     display: flex;
     flex-direction: column;
-    gap: 10px;
+    gap: 24px;
   }
 
-  .leadership-name {
+  .comp-group-card {
+    padding: 28px 32px;
+  }
+
+  .comp-group-title {
     font-size: 1.15rem;
     font-weight: 700;
-    color: var(--color-accent);
-    margin: 0;
+    color: #ffffff;
+    margin: 0 0 16px;
   }
 
-  .leadership-role {
-    font-size: 0.95rem;
-    font-weight: 600;
+  .comp-results-list {
+    list-style: none;
     margin: 0;
+    padding: 0;
   }
 
-  .leadership-training {
-    font-size: 0.94rem;
-    color: var(--color-text);
-    line-height: 1.7;
-    margin: 0;
-  }
-
-  .comp-grid {
+  .comp-result-row {
     display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 20px;
+    grid-template-columns: 152px minmax(0, 1fr);
+    gap: 8px 20px;
+    align-items: baseline;
+    padding: 12px 0;
   }
 
-  .comp-card {
-    overflow: hidden;
-    display: flex;
-    flex-direction: column;
+  .comp-result-row + .comp-result-row {
+    border-top: 1px solid rgba(255, 255, 255, 0.08);
   }
 
-  .comp-media {
-    aspect-ratio: 16 / 9;
-    overflow: hidden;
-  }
-
-  .comp-body {
-    padding: 22px 24px;
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-  }
-
-  .comp-year {
+  .comp-result-year {
     font-family: var(--font-display);
-    font-size: 1.5rem;
-    font-weight: 800;
-    font-style: italic;
+    font-size: 0.95rem;
+    font-weight: 700;
     color: var(--color-accent);
-    line-height: 1;
   }
 
-  .comp-events,
-  .comp-coming-soon {
-    margin: 0;
-    font-size: 0.96rem;
+  .comp-result-detail {
+    font-size: 0.97rem;
+    line-height: 1.65;
     color: var(--color-text-muted);
   }
 
+  .comp-sep {
+    color: var(--color-text-muted);
+  }
+
+  .comp-award {
+    color: var(--color-text);
+    font-weight: 700;
+  }
+
+  /* I: Partners */
+  .partner-name {
+    font-size: 1.2rem;
+    font-weight: 700;
+    color: var(--color-accent);
+    margin: 0 0 12px;
+  }
+
+  /* What Is FRC */
   .frc-grid {
     display: grid;
     grid-template-columns: 1.1fr 1fr;
@@ -1022,6 +1222,7 @@ const ctaSloganParts = splitSlogan(team.cta.sloganZh);
     outline-offset: 3px;
   }
 
+  /* G: Closing CTA */
   .team-cta-box {
     padding: 36px 40px;
     display: flex;
@@ -1061,8 +1262,7 @@ const ctaSloganParts = splitSlogan(team.cta.sloganZh);
     .story-grid,
     .frc-grid,
     .subteams-grid,
-    .weekly-items,
-    .phases-grid,
+    .training-grid,
     .areas-grid {
       grid-template-columns: 1fr;
     }
@@ -1077,22 +1277,44 @@ const ctaSloganParts = splitSlogan(team.cta.sloganZh);
       display: block;
     }
 
-    .leadership-grid,
-    .comp-grid {
+    .year-row,
+    .expectations-list {
       grid-template-columns: 1fr;
+    }
+
+    .year-row {
+      gap: 4px;
     }
   }
 
   @media (max-width: 640px) {
-    .equip-grid {
+    .equip-grid,
+    .schedule-row,
+    .comp-result-row {
       grid-template-columns: 1fr;
+    }
+
+    .schedule-row,
+    .comp-result-row {
+      gap: 4px;
     }
 
     .team-cta-box,
     .story-card,
-    .weekly-banner,
+    .how-card,
+    .partner-card,
+    .shared-tasks-card,
+    .schedule-card,
+    .year-card,
+    .expectations-card,
+    .comp-group-card,
     .frc-card {
       padding: 24px 20px;
+    }
+
+    .schedule-card {
+      padding-top: 8px;
+      padding-bottom: 8px;
     }
   }
 </style>

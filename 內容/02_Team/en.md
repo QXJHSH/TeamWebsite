@@ -19,68 +19,87 @@ story:
     title: "Team Structure"
     intro: "Our team has three subteams: Mechanical Integration, Programming, and Marketing & Operations. Every member finds a role to grow into, and learns teamwork, problem solving, and leadership along the way."
 
+howWeWork:
+  eyebrow: "HOW WE WORK"
+  title: "How We Work"
+  body: "Phantom Talons is organized into three subteams: Mechanical Integration, Programming, and Marketing & Operations, guided by our coaches and mentors. The team is led by two student captains. The whole team holds a meeting at lunch on Mondays and Thursdays, and each subteam trains in the evening. The year starts with new-member training in September, continues through the Freshman Cup selection in late October and advanced training from November to January, and moves into the competition season at the FRC Kickoff in January, with regional events at home and abroad from February to April."
+
 subteams:
   - key: "mechatronics"
     name: "Mechanical Integration Team"
-    intro: "We turn designs into real machines and make the robot move."
-    points:
-      - "Design mechanisms in CAD, then cut, drill, and assemble aluminum and plastic parts"
-      - "Wire the electrical system, from the battery and main controller to motor controllers and sensors"
-      - "Troubleshoot and repair on the spot during testing and competition"
+    intro: "Designs and builds the robot chassis and mechanisms, assembles drivetrain components such as motors, gears, and bearings, and operates tools including drill presses, milling machines, laser cutters, and 3D printers. Works with the Programming Team to integrate hardware and control systems."
+    points: []
   - key: "programming"
     name: "Programming Team"
-    intro: "We make the robot respond precisely to driver commands and sensor data."
-    points:
-      - "Write and tune control code in Java with the WPILib library"
-      - "Design the autonomous mode for the first 15 seconds of each match, including autonomous paths"
-      - "Integrate Limelight vision, gyros, and encoders, and keep testing and debugging"
+    intro: "Writes robot control code in Java and C++, designs autonomous modes, autonomous navigation, and sensor applications, integrates vision tracking with motion logic, and keeps testing and debugging to keep the code reliable."
+    points: []
   - key: "marketing"
     name: "Marketing & Operations Team"
-    intro: "We are the team's public face and bridge to the community, helping more people see our work."
+    intro: "Designs posters, brochures, presentations, and social media content, runs our Instagram, Facebook, and YouTube channels, organizes outreach showcases and on-campus promotion, and supports team administration, scheduling, and event records as team managers and administrative support."
     points:
-      - "Design the logo, posters, uniforms, and social media graphics for a consistent team identity"
-      - "Run Instagram, Facebook, and YouTube, and lead fundraising and sponsor outreach"
-      - "Plan events, exchange with other teams, and keep photo, video, and annual records"
+      - label: "Creative & Social Media"
+        text: "plans promotional campaigns, writes social posts, produces short videos (Reels/Shorts), edits behind-the-scenes footage, records voice-overs, and helps design team merchandise."
+      - label: "International & Team Development"
+        text: "builds connections with FRC teams in Taiwan and abroad, arranges online and in-person exchanges, and practices English presentations and cross-cultural communication. Also plans team events such as welcome parties and showcase sessions to build a positive team culture."
 
-seasonTimeline:
-  eyebrow: "PROJECT TIMELINE"
-  title: "Project Timeline"
-  intro: "Our year runs in three phases, supported by weekly team meetings that keep everyday work moving."
-  weekly:
-    title: "Weekly Routine Meeting"
-    description: "Beyond the three phases, the team meets at noon three days every week, a core part of how we work day to day:"
-    items:
-      - title: "Weekly Briefing"
-        text: "Quickly align on this week's goals and each subteam's tasks."
-      - title: "Presentation Practice"
-        text: "Students take turns presenting and reporting progress, building speaking skills and logical organization."
-      - title: "On-the-Spot Discussion"
-        text: "When a problem comes up, we brainstorm right away, sharpening how we respond and work together."
-  phases:
-    - key: "preseason"
-      months: "Sep–Dec"
-      title: "Pre-Season Training"
-      description: "This phase focuses on building core skills, including mechanism design, programming logic, teamwork, and marketing planning, so we are fully prepared for the competition season."
-      bullets:
-        - "Design and drafting skills"
-        - "Basic machining and fabrication"
-        - "Java programming lessons"
-    - key: "season"
-      months: "Jan–Apr"
+sharedTasks:
+  label: "Shared Support Tasks"
+  text: "Administrative support (meeting notes, resource management, progress tracking) and photo and video documentation."
+
+weeklySchedule:
+  eyebrow: "WEEKLY MEETINGS & TRAINING"
+  title: "Weekly Meetings & Training"
+  rows:
+    - label: "Mon & Thu · Lunch"
+      title: "All-Team Meeting"
+      text: "The whole team meets together, 12:30–13:00."
+    - label: "Tue & Thu · Evening"
+      title: "Mechanical Integration & Programming"
+      text: "Regular training, 18:00–20:30."
+    - label: "Wed · Evening"
+      title: "Marketing & Operations"
+      text: "Regular training, 18:00–20:30."
+  note: "Weekend sessions are scheduled by course, and the Mechanical Integration Team also has weekend CAD drafting training. During the season, weekday afternoons, weekends, and winter break are all preparation time."
+
+yearAtGlance:
+  eyebrow: "YEAR AT A GLANCE"
+  title: "Year at a Glance"
+  rows:
+    - time: "Sep – late Oct"
+      title: "Foundational Training"
+      text: "each subteam builds core skills; the Mechanical Integration Team takes weekend CAD courses and builds the Freshman Cup robot."
+    - time: "Oct 31 (Sat)"
+      title: "NTPC Freshman Cup"
+      text: "interviews and selection of official team members."
+    - time: "Nov – Jan"
+      title: "Advanced Pre-Season Training"
+      text: "the Mechanical Integration Team practices advanced machining, basic electrical setup, and mechanism replication; the Programming Team learns swerve drive and advanced motor control; the Marketing & Operations Team handles event documentation, planning, and project management."
+    - time: "January"
+      title: "FRC Kickoff"
+      text: "the season's game is revealed, and the season officially begins."
+    - time: "Jan – Apr"
       title: "Competition Season"
-      description: "During the season, the team works intensively on robot design, fabrication, and software integration, and competes at regional events to earn points and qualify for advancement."
-      bullets:
-        - "Competition mechanism design"
-        - "Intensive build and machining sessions"
-        - "Competing at regional ranking events"
-    - key: "offseason"
-      months: "May–Aug"
-      title: "Off-Season"
-      description: "After the season ends, we move into a period of exploration and refinement. Students can pursue independent projects, build personal skills, or learn across disciplines, steadily strengthening the whole team."
-      bullets:
-        - "Review the season and fix what went wrong"
-        - "Prepare the robot for off-season events"
-        - "Develop personal projects and prepare application portfolios"
+      text: "design and build the competition robot and keep engineering notebooks; compete in regional events at home and abroad from February to April."
+
+trainingPath:
+  eyebrow: "TRAINING PATH"
+  title: "Training Path"
+  groups:
+    - name: "Mechanical Integration Team"
+      text: "Starts with safety rules and basic hand and machine tools, then uses Onshape on weekends to move from 2D drawings to 3D models and from structural systems to drivetrains. In the advanced stage, members learn wiring, crimping terminals, and basic electrical setup, and practice by replicating mechanisms and running mock matches. During the season, they design the competition robot in CAD, fabricate it, and keep engineering notebooks."
+    - name: "Programming Team"
+      text: "Starts with basic Java, then practices basic motor control and tank-drive control on the Freshman Cup robot. In the advanced stage, members learn swerve drive control and advanced motor control. During the season, they write and test competition code and keep engineering notebooks."
+    - name: "Marketing & Operations Team"
+      text: "Starts with photography and video editing training, then practices planning team and outreach events and long- and short-form videos. In the advanced stage, members document events, produce promotional materials, and manage project assignments. During the season, they run social media, write the operations plan, and produce long- and short-form videos."
+
+expectations:
+  eyebrow: "TEAM EXPECTATIONS"
+  title: "Team Expectations"
+  items:
+    - "Follow the guidance and rules set by our coaches and mentors"
+    - "Keep our workspace clean and safe together"
+    - "Attend training and complete assignments"
+    - "Follow the rules for electronic devices"
 
 facility:
   eyebrow: "ENVIRONMENT OVERVIEW"
@@ -123,30 +142,53 @@ facility:
       category: ""
       caption: "Robot Test Field"
 
-leadership:
-  eyebrow: "STUDENT LEADERSHIP"
-  title: "Student Leadership & Succession"
-  intro: "At FRC 10114 Phantom Talons, students design, build, and drive the robot themselves. Every member finds a role in one of our three subteams and learns teamwork, problem solving, and leadership along the way. At our noon meetings, three days a week, students take turns presenting and reporting progress, practicing how to communicate and lead on real tasks. New members start with foundational training and then move into their subteam's regular training and build sessions, passing experience from one cohort to the next."
-  groups:
-    - name: "Mechanical Integration Team"
-      role: ""
-      training: "New-member training, regular machine-tool training, and drafting training. The team has also learned omni-wheel machining and assembly together with Nangang Vocational High School, and holds intensive build sessions over winter break and before competitions."
-    - name: "Programming Team"
-      role: ""
-      training: "Programming fundamentals training took place in September 2024, APCS exam lessons ran from April to June 2025, and regular training has continued since September 2025."
-    - name: "Marketing & Operations Team"
-      role: ""
-      training: ""
-
 competitionHistory:
   eyebrow: "COMPETITION HISTORY"
-  title: "Competition History"
-  intro: "Every robot carries countless days and nights of our effort and sweat, and every match is a chance to push past our limits and prove what our team can do. Here we look back on our journey, from challenge and growth to proud moments, and record every highlight on the FRC field."
-  rows:
-    - year: "2025"
-      events: ""
-    - year: "2026"
-      events: ""
+  title: "Competition Results"
+  groups:
+    - title: "FRC Results"
+      rows:
+        - year: "2025"
+          event: "FRC Taiwan Regional"
+          result: "Rookie All-Star Award"
+        - year: "2025"
+          event: "FRC Arizona North Regional"
+          result: "Top 8"
+        - year: "2025"
+          event: "FRC Playoffs"
+          result: "Rookie All-Star Award"
+        - year: "2026"
+          event: "FRC Pikes Peak Regional"
+          result: "Rising All-Star Award"
+        - year: "2026"
+          event: "FRC Arizona North Regional"
+          result: "Imagery Award"
+    - title: "Other Competition Results"
+      rows:
+        - year: "2024"
+          event: "WRO International Robot Olympiad"
+          result: "Champion"
+        - year: "Academic Year 113"
+          event: "Living Technology Competition"
+          result: "Excellence Award, Outstanding Work Award"
+        - year: "2025"
+          event: "WRO International Robot Olympiad Regional"
+          result: "Runner-up"
+        - year: "2025"
+          event: "Start! AI Smart Car Competition, Alliance Division"
+          result: "Honorable Mention"
+        - year: "2025"
+          event: "MARC Space Defense Taiwan Selection"
+          result: "Honorable Mention"
+        - year: "2025"
+          event: "MARC LOM League"
+          result: "Runner-up"
+
+partners:
+  eyebrow: "PARTNERS"
+  title: "Partners"
+  name: "National Nangang Industrial Vocational High School"
+  body: "For advanced machining, our students train at National Nangang Industrial Vocational High School, learning lathe work on their equipment and how to build omni wheels alongside their team. From One Nest to Many: through partnerships between schools, we bring engineering skills to more places and grow together with more schools."
 
 whatIsFRC:
   eyebrow: "WHAT IS FRC"
@@ -158,7 +200,7 @@ whatIsFRC:
 
 cta:
   title: "From One Nest to Many"
-  description: "We began by learning and growing in one nest, and we want more schools, teachers, and students to grow nests of their own, so the forest keeps growing. See where our journey has taken us, or join us in building the forest."
+  description: "Every skill we learn here, we want to share with more schools and more students."
   buttons:
     - label: "Our Impact"
       href: "/impact"
@@ -172,7 +214,4 @@ photos:
     mechatronics: "組別/mechatronics.jpg"
     programming: "組別/programming.jpg"
     marketing: "組別/marketing.jpg"
-  competition:
-    y2025: "參賽/2025.jpg"
-    y2026: "參賽/2026.jpg"
 ---

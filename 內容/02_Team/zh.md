@@ -20,68 +20,87 @@ story:
     title: "隊伍組成"
     intro: "團隊分為三大組別：機電整合、程式控制、行銷管理，每位成員都能找到自己的角色，並從中學習團隊合作、解決問題與領導能力。"
 
+howWeWork:
+  eyebrow: "HOW WE WORK"
+  title: "我們怎麼運作"
+  body: "Phantom Talons 分成機電整合、程式控制、行銷管理三個組別，由教練和指導教師帶領，隊伍由兩位學生隊長帶領。全隊每週一、四中午開例會，各組在晚上固定培訓。一年從 9 月的新生培訓開始，經過 10 月底的新生盃篩選、11 月到 1 月的進階培訓，在 1 月 FRC Kick off 進入主要賽季，2 到 4 月參加國內外地區賽。"
+
 subteams:
   - key: "mechatronics"
     name: "機電整合組"
-    intro: "把設計變成實體，讓機器人真正動起來。"
-    points:
-      - "使用 CAD 設計機構，並加工、組裝鋁材與塑膠零件"
-      - "安裝電路與接線，從電池、主控板到馬達控制器與感測器"
-      - "在測試與比賽中即時排除故障、更換零件"
+    intro: "設計與製作機器人底盤和機構零件，組裝馬達、齒輪、軸承等傳動元件，操作鑽床、銑床、雷射切割和 3D 列印等工具，並與程式組協作，整合硬體與控制系統。"
+    points: []
   - key: "programming"
     name: "程式控制組"
-    intro: "讓機器人根據操控指令與感測器資訊，精準地動起來。"
-    points:
-      - "使用 Java 與 WPILib 撰寫控制程式並調校"
-      - "設計比賽前 15 秒的自主模式與自動路徑"
-      - "整合 Limelight 視覺辨識、陀螺儀與編碼器等感測器，並持續測試除錯"
+    intro: "撰寫機器人控制程式（Java / C++），設計自動模式、自主導航與感測器應用，整合影像辨識與運動邏輯，並持續測試除錯，確保程式穩定運作。"
+    points: []
   - key: "marketing"
     name: "行銷管理組"
-    intro: "團隊的門面與溝通橋樑，讓更多人看見我們的努力與成果。"
+    intro: "設計海報、文宣、簡報和社群素材，經營 Instagram、Facebook、YouTube，籌辦對外展示與校內宣傳，並協助隊務管理、時間安排和活動紀錄，擔任隊經理與行政支援的角色。"
     points:
-      - "設計隊徽、海報、隊服與社群圖文，維持一致的團隊形象"
-      - "經營 Instagram、Facebook、YouTube，並籌辦募資與贊助洽談"
-      - "規劃活動、與其他隊伍交流，並整理影像與年度成果紀錄"
+      - label: "創意企劃與社群行銷"
+        text: "發想宣傳企劃、撰寫社群貼文、製作短影片（Reels/Shorts）、剪輯花絮與配音，協助設計週邊商品。"
+      - label: "國際交流與團隊發展"
+        text: "與國內外 FRC 隊伍建立聯繫、安排線上或現場交流，練習英文簡報與跨文化溝通；籌劃迎新、成果分享會等隊內活動，營造正向的團隊文化。"
 
-seasonTimeline:
-  eyebrow: "PROJECT TIMELINE"
-  title: "工作期程"
-  intro: "一年分成三個階段，加上每週固定的團隊會議，是團隊日常運作的節奏。"
-  weekly:
-    title: "每週例行會議"
-    description: "除了上述三大階段外，團隊每週固定安排三天中午進行團隊會議，為日常運作核心之一："
-    items:
-      - title: "布達任務"
-        text: "快速同步本週目標與各組工作內容。"
-      - title: "報告訓練"
-        text: "讓學生輪流進行簡報與進度說明，強化口頭表達能力與邏輯組織技巧。"
-      - title: "即時討論"
-        text: "面對問題立即集思廣益，提升反應與協作能力。"
-  phases:
-    - key: "preseason"
-      months: "09-12月"
-      title: "賽前培訓"
-      description: "這個階段著重於基本能力的養成，包括機構設計、程式邏輯、團隊合作與行銷規劃等核心技能，為正式賽季做足準備。"
-      bullets:
-        - "繪圖設計能力"
-        - "基礎加工製造"
-        - "JAVA程式教學"
-    - key: "season"
-      months: "01-04月"
+sharedTasks:
+  label: "共同任務：支援與紀錄"
+  text: "行政支援（例會記錄、資源管理、進度追蹤）與攝影紀錄（拍攝照片與影片）。"
+
+weeklySchedule:
+  eyebrow: "WEEKLY MEETINGS & TRAINING"
+  title: "每週例會與培訓"
+  rows:
+    - label: "週一、四中午"
+      title: "全隊例會"
+      text: "全隊一起開例會，12:30–13:00。"
+    - label: "週二、四晚上"
+      title: "機電整合組、程式控制組"
+      text: "固定培訓，18:00–20:30。"
+    - label: "週三晚上"
+      title: "行銷管理組"
+      text: "固定培訓，18:00–20:30。"
+  note: "週末依課程安排，機電整合組另有週末 CAD 繪圖培訓。賽季期間，平日放學後、週末和寒假都是賽前籌備期。"
+
+yearAtGlance:
+  eyebrow: "YEAR AT A GLANCE"
+  title: "一年期程"
+  rows:
+    - time: "9 月－10 月底"
+      title: "新生盃前初階培訓"
+      text: "各組基礎培訓，機電組進行週末 CAD 繪圖課程，並製作新生盃機器人。"
+    - time: "10/31（六）"
+      title: "新北市新生盃"
+      text: "正式隊員面試篩選。"
+    - time: "11 月－1 月"
+      title: "賽前進階培訓階段"
+      text: "機電組練進階機具、電控配置和機構仿作；程式組學 Swerve 全向輪與進階馬達控制；行銷組做活動紀錄、企劃與專案管理。"
+    - time: "1 月"
+      title: "FRC Kick off 競賽題目公告"
+      text: "正式進入賽季。"
+    - time: "1 月－4 月"
       title: "主要賽季"
-      description: "在賽季期間，團隊將進行密集的機器人設計、加工與程式整合，並參與各地區域賽事，爭取積分與晉級資格。"
-      bullets:
-        - "競賽機構設計"
-        - "集訓加工製作"
-        - "參與各區域積分賽"
-    - key: "offseason"
-      months: "05-08月"
-      title: "休賽季"
-      description: "賽季結束後，進入探索與精進的時期。學生可自主進行專題研究、提升個人技能或進行跨領域學習，持續強化團隊戰力。"
-      bullets:
-        - "檢討並改善問題"
-        - "籌備季後賽機器人"
-        - "發展個人專題，籌備備審資料"
+      text: "設計、製作競賽機器人並撰寫工程筆記；2－4 月參加國內外地區積分賽。"
+
+trainingPath:
+  eyebrow: "TRAINING PATH"
+  title: "培訓路徑"
+  groups:
+    - name: "機電整合組"
+      text: "從安全規範、基礎手工具與機具操作開始，週末用 Onshape 從平面圖畫到 3D 圖、從結構系統學到傳動系統；進階階段加入剝接線、壓端子和基礎電控配置，並透過機構仿作和模擬賽事練習；賽季中負責競賽機器人繪圖設計、加工製作和工程筆記。"
+    - name: "程式控制組"
+      text: "從基礎 Java 程式開始，在新生盃機器人上練習初階馬達控制和 Tank 底盤控制；進階階段學習 Swerve 全向輪系統控制和進階馬達控制；賽季中負責競賽程式編寫、測試和工程筆記。"
+    - name: "行銷管理組"
+      text: "從攝影概念和影片剪輯培訓開始，練習撰寫隊內外活動企劃和長／短影片企劃；進階階段負責活動紀錄、宣傳品製作和專案分配管理；賽季中經營社群媒體、撰寫營運計劃書並製作長／短影片。"
+
+expectations:
+  eyebrow: "TEAM EXPECTATIONS"
+  title: "隊員規範"
+  items:
+    - "遵守教練、指導教師的安排與規範"
+    - "共同維護空間整潔和安全"
+    - "準時出席培訓、完成作業"
+    - "電子產品遵守管理原則"
 
 facility:
   eyebrow: "ENVIRONMENT OVERVIEW"
@@ -124,30 +143,53 @@ facility:
       category: ""
       caption: "機器人測試場地"
 
-leadership:
-  eyebrow: "STUDENT LEADERSHIP"
-  title: "學生領導與傳承"
-  intro: "在 FRC 10114 Phantom Talons，機器人由學生親手設計、製作與操控。每位成員都能在三個組別中找到自己的角色，並從中學習團隊合作、解決問題與領導能力。每週三天的中午會議上，學生輪流進行簡報與進度說明，在真實的任務裡練習表達與帶領。新成員加入後，從基礎培訓開始，再依組別進入日常培訓與加工，一屆接著一屆把經驗傳下去。"
-  groups:
-    - name: "機電整合組"
-      role: ""
-      training: "新生培訓與日常機具培訓、繪圖培訓；曾與南港高工學習全向輪加工與組裝；寒假與賽前集中加工。"
-    - name: "程式控制組"
-      role: ""
-      training: "2024 年 9 月進行程式基礎培訓，2025 年 4 至 6 月進行 APCS 程式檢定教學，2025 年 9 月起持續日常培訓。"
-    - name: "行銷管理組"
-      role: ""
-      training: ""
-
 competitionHistory:
   eyebrow: "COMPETITION HISTORY"
-  title: "參賽經歷"
-  intro: "每一個機器人，都承載著我們無數個日夜的努力與汗水；每一場比賽，都是一次突破自我、證明團隊的機會。在這裡，我們回顧隊伍的參賽歷程，從挑戰、成長到最終的榮耀，記錄我們在 FRC 賽場上的每一個精彩瞬間。"
-  rows:
-    - year: "2025"
-      events: ""
-    - year: "2026"
-      events: ""
+  title: "競賽成績"
+  groups:
+    - title: "FRC 競賽成績"
+      rows:
+        - year: "2025"
+          event: "FRC 台灣區賽"
+          result: "新秀全明星獎"
+        - year: "2025"
+          event: "FRC 亞利桑那北區賽"
+          result: "8 強"
+        - year: "2025"
+          event: "FRC 季後賽"
+          result: "新秀全明星獎"
+        - year: "2026"
+          event: "FRC Pikes Peak 區賽"
+          result: "全明星進步獎"
+        - year: "2026"
+          event: "FRC Arizona North 區賽"
+          result: "團隊意象獎"
+    - title: "相關競賽成績"
+      rows:
+        - year: "2024"
+          event: "WRO 國際機器人競賽"
+          result: "冠軍"
+        - year: "113 學年度"
+          event: "生科競賽"
+          result: "優等、精品獎"
+        - year: "2025"
+          event: "WRO 國際機器人競賽區賽"
+          result: "亞軍"
+        - year: "2025"
+          event: "Start! 智慧小車聯盟組"
+          result: "佳作"
+        - year: "2025"
+          event: "MARC 太空保衛戰台灣選拔賽"
+          result: "佳作"
+        - year: "2025"
+          event: "MARC LOM 聯盟賽"
+          result: "亞軍"
+
+partners:
+  eyebrow: "PARTNERS"
+  title: "合作夥伴"
+  name: "南港高工"
+  body: "進階機具訓練時，我們會到南港高工使用他們的設備，學習車床加工，也跟著他們一起學做全向輪。從一個巢出發，遍及整片森林：透過學校之間的合作，我們把工程技能帶到更多地方，也和更多學校一起成長。"
 
 whatIsFRC:
   eyebrow: "WHAT IS FRC"
@@ -159,7 +201,7 @@ whatIsFRC:
 
 cta:
   title: "From One Nest to Many"
-  description: "我們從一個巢開始學習與成長，也希望讓更多學校、老師和孩子一起長出自己的巢，讓這片森林越來越大。歡迎看看我們走過的路，或和我們一起築起整片森林。"
+  description: "在這裡學會的每一項技能，我們都想帶給更多學校、更多孩子。"
   buttons:
     - label: "我們的影響力"
       href: "/impact"
@@ -173,7 +215,4 @@ photos:
     mechatronics: "組別/mechatronics.jpg"
     programming: "組別/programming.jpg"
     marketing: "組別/marketing.jpg"
-  competition:
-    y2025: "參賽/2025.jpg"
-    y2026: "參賽/2026.jpg"
 ---
