@@ -101,14 +101,17 @@ programmingTutorials:
           title: "底盤控制"
           status: "available"
     - key: "driver-simulator"
-      title: "Driver 操作模擬器（2025 版）"
-      version: "2025 版"
-      text: "MoSimulator by MoStudios。下載軟體自行練習，在遊戲中選擇喜歡的隊伍機型，把 Camera 調為 Driver Station，挑戰你的最佳分數！"
-      note: "2026 版即將推出"
+      title: "Driver 操作模擬器"
+      version: ""
+      text: "國際上 FRC 隊伍最常用的兩款模擬器，都由社群開發者製作，也都已支援 2026 REBUILT。MoSimulator 的操控手感比較擬真，適合練駕駛；xRC Simulator 有列在 FIRST 官方的場地資源頁，可以線上多人對戰。練習時把視角切到 Driver Station，挑戰你的最佳分數！"
+      note: ""
       downloads:
-        - label: "下載 MoSimulator"
+        - label: "MoSimulator（GitHub 下載）"
           type: "external"
-          url: "https://mostudios.itch.io/mosimulator"
+          url: "https://github.com/MoSimulator/MoSimulator-Public/releases"
+        - label: "xRC Simulator"
+          type: "external"
+          url: "https://xrcsimulator.org/"
 
 mechatronicsGuides:
   eyebrow: "MECHATRONICS GUIDES"
@@ -124,7 +127,7 @@ mechatronicsGuides:
       text: "認識鑽床、帶鋸機、砂帶機、圓鋸機、銑床、車床、雷切機、CNC 銑床與 3D 列印機，以及正確的操作方法與安全注意事項。"
     - key: "cad"
       title: "電腦繪圖"
-      text: "電腦繪圖（CAD）讓我們在建造實體機器人之前，先在虛擬世界中完整地設計、模擬和優化。我們團隊主要使用 Inventor 和 Rhino。"
+      text: "電腦繪圖（CAD）讓我們在建造實體機器人之前，先在虛擬世界中完整地設計、模擬和優化。我們團隊主要使用 Inventor 和 Onshape。"
       downloads: []
     - key: "inventor-tutorials"
       title: "Inventor 教學影片"

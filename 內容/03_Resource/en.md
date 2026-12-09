@@ -101,14 +101,17 @@ programmingTutorials:
           title: "Drivetrain Control"
           status: "available"
     - key: "driver-simulator"
-      title: "Driver Simulator (2025 Edition)"
-      version: "2025 Edition"
-      text: "MoSimulator by MoStudios. Download the software and practice on your own: choose a team robot in the game, set the camera to Driver Station, and challenge your best score!"
-      note: "2026 edition coming soon"
+      title: "Driver Simulator"
+      version: ""
+      text: "The two simulators FRC teams around the world use most. Both are made by community developers and both support 2026 REBUILT. MoSimulator has more realistic driving for practice, while xRC Simulator, listed on FIRST's official playing-field resources page, supports online multiplayer. Switch the camera to Driver Station view and challenge your best score!"
+      note: ""
       downloads:
-        - label: "Download MoSimulator"
+        - label: "MoSimulator (GitHub download)"
           type: "external"
-          url: "https://mostudios.itch.io/mosimulator"
+          url: "https://github.com/MoSimulator/MoSimulator-Public/releases"
+        - label: "xRC Simulator"
+          type: "external"
+          url: "https://xrcsimulator.org/"
 
 mechatronicsGuides:
   eyebrow: "MECHATRONICS GUIDES"
@@ -124,7 +127,7 @@ mechatronicsGuides:
       text: "Learn about the drill press, band saw, belt sander, circular saw, milling machine, lathe, laser cutter, CNC milling machine, and 3D printer, along with correct operation and safety precautions."
     - key: "cad"
       title: "CAD"
-      text: "CAD lets us design, simulate, and refine a robot in a virtual space before building the real thing. Our team mainly uses Autodesk Inventor and Rhino."
+      text: "CAD lets us design, simulate, and refine a robot in a virtual space before building the real thing. Our team mainly uses Autodesk Inventor and Onshape."
       downloads: []
     - key: "inventor-tutorials"
       title: "Inventor Tutorial Videos"
