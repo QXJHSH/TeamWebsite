@@ -135,10 +135,7 @@ const totalCount = String(slides.length).padStart(2, '0');
     ))}
   </div>
 
-  <!-- Dark scrim layers for WCAG AA text contrast -->
-  <div class="hero-scrim-base" aria-hidden="true"></div>
-  <div class="hero-scrim-top" aria-hidden="true"></div>
-  <div class="hero-scrim-bottom" aria-hidden="true"></div>
+  <!-- Dark gradient scrim for text contrast -->
   <div class="hero-scrim-left" aria-hidden="true"></div>
 
   <!-- Foreground content -->
@@ -167,7 +164,6 @@ const totalCount = String(slides.length).padStart(2, '0');
             aria-hidden={idx === 0 ? 'false' : 'true'}
           >
             <div class="hero-slide-meta">
-              <span class="hero-slide-index">{slide.index} / {totalCount}</span>
               <span class="hero-slide-divider" aria-hidden="true"></span>
               <span class="hero-slide-eyebrow">{slide.eyebrow}</span>
             </div>
@@ -198,7 +194,7 @@ const totalCount = String(slides.length).padStart(2, '0');
         ))}
       </div>
 
-      <!-- Controls bar: 44px circular thumbnails, orange progress bar, pause/play toggle -->
+      <!-- Controls bar: 44px circular thumbnails, slide counter, orange progress bar, pause/play toggle -->
       <div class="hero-controls">
         <div class="hero-thumbs" role="group" aria-label="Choose impact slide">
           {slides.map((slide, idx) => (
@@ -228,6 +224,10 @@ const totalCount = String(slides.length).padStart(2, '0');
         </div>
 
         <div class="hero-playback-group">
+          <span class="hero-slide-counter" data-carousel-counter>
+            {slides[0].index} / {totalCount}
+          </span>
+
           <div class="hero-progress-track" aria-hidden="true">
             <div class="hero-progress-fill" data-carousel-progress></div>
           </div>
@@ -275,10 +275,12 @@ const totalCount = String(slides.length).padStart(2, '0');
     const panels = Array.from(carousel.querySelectorAll<HTMLElement>('[data-carousel-panel]'));
     const thumbs = Array.from(carousel.querySelectorAll<HTMLButtonElement>('[data-carousel-thumb]'));
     const stage = carousel.querySelector<HTMLElement>('[data-carousel-stage]');
+    const counterEl = carousel.querySelector<HTMLElement>('[data-carousel-counter]');
     const progressFill = carousel.querySelector<HTMLElement>('[data-carousel-progress]');
     const toggleBtn = carousel.querySelector<HTMLButtonElement>('[data-carousel-toggle]');
 
     const total = panels.length;
+    const totalFormatted = String(total).padStart(2, '0');
     const DURATION_MS = 6500;
     const reducedMotionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
 
@@ -299,6 +301,11 @@ const totalCount = String(slides.length).padStart(2, '0');
         isFocusedWithin ||
         document.visibilityState === 'hidden'
       );
+    }
+
+    function updateCounter() {
+      if (!counterEl) return;
+      counterEl.textContent = `${String(currentIdx + 1).padStart(2, '0')} / ${totalFormatted}`;
     }
 
     function updateProgressBar() {
@@ -343,6 +350,7 @@ const totalCount = String(slides.length).padStart(2, '0');
         nextPanel?.querySelector<HTMLElement>('[data-carousel-cta]')?.setAttribute('tabindex', '0');
         thumbs[currentIdx]?.classList.add('is-active');
         thumbs[currentIdx]?.setAttribute('aria-current', 'true');
+        updateCounter();
 
         if (stage) {
           stage.setAttribute('aria-live', announce ? 'polite' : 'off');
@@ -512,6 +520,7 @@ const totalCount = String(slides.length).padStart(2, '0');
     });
 
     // Start
+    updateCounter();
     syncPlayback();
   }
 </script>
@@ -521,8 +530,8 @@ const totalCount = String(slides.length).padStart(2, '0');
     position: relative;
     width: 100vw;
     margin-left: calc(50% - 50vw);
-    min-height: 560px;
-    min-height: max(560px, 100svh);
+    height: 100vh;
+    min-height: 640px;
     display: flex;
     flex-direction: column;
     overflow: hidden;
@@ -559,58 +568,12 @@ const totalCount = String(slides.length).padStart(2, '0');
     display: block;
   }
 
-  /* Dark gradient scrims for WCAG AA contrast */
-  .hero-scrim-base {
-    position: absolute;
-    inset: 0;
-    z-index: 2;
-    background-color: rgba(10, 10, 10, 0.28);
-    pointer-events: none;
-  }
-
-  .hero-scrim-top {
-    position: absolute;
-    top: 0;
-    left: 0;
-    right: 0;
-    height: 46%;
-    z-index: 2;
-    background: linear-gradient(
-      to bottom,
-      rgba(10, 10, 10, 0.8) 0%,
-      rgba(10, 10, 10, 0.48) 46%,
-      rgba(10, 10, 10, 0) 100%
-    );
-    pointer-events: none;
-  }
-
-  .hero-scrim-bottom {
-    position: absolute;
-    bottom: 0;
-    left: 0;
-    right: 0;
-    height: 70%;
-    z-index: 2;
-    background: linear-gradient(
-      to top,
-      rgba(10, 10, 10, 0.94) 0%,
-      rgba(10, 10, 10, 0.78) 38%,
-      rgba(10, 10, 10, 0.42) 70%,
-      rgba(10, 10, 10, 0) 100%
-    );
-    pointer-events: none;
-  }
-
+  /* Dark gradient scrim for text contrast */
   .hero-scrim-left {
     position: absolute;
     inset: 0;
     z-index: 2;
-    background: linear-gradient(
-      100deg,
-      rgba(10, 10, 10, 0.62) 0%,
-      rgba(10, 10, 10, 0.3) 48%,
-      rgba(10, 10, 10, 0.05) 100%
-    );
+    background: linear-gradient(to right, rgba(0, 0, 0, 0.75) 0%, rgba(0, 0, 0, 0) 100%);
     pointer-events: none;
   }
 
@@ -629,7 +592,7 @@ const totalCount = String(slides.length).padStart(2, '0');
 
   /* Fixed Top Layer */
   .hero-fixed {
-    max-width: 780px;
+    max-width: 600px;
   }
 
   .hero-fixed-eyebrow-row {
@@ -660,7 +623,7 @@ const totalCount = String(slides.length).padStart(2, '0');
 
   .hero-fixed-title {
     font-family: var(--font-display);
-    font-size: clamp(2.15rem, 5.2vw, 4rem);
+    font-size: clamp(2.5rem, 5.2vw, 4rem);
     font-weight: 800;
     font-style: italic;
     line-height: 1.06;
@@ -698,22 +661,18 @@ const totalCount = String(slides.length).padStart(2, '0');
     align-items: flex-start;
     opacity: 0;
     visibility: hidden;
-    transform: translateY(6px);
     pointer-events: none;
     transition:
       opacity 250ms cubic-bezier(0.16, 1, 0.3, 1),
-      transform 250ms cubic-bezier(0.16, 1, 0.3, 1),
       visibility 0ms linear 250ms;
   }
 
   .hero-slide-content.is-active {
     opacity: 1;
     visibility: visible;
-    transform: translateY(0);
     pointer-events: auto;
     transition:
       opacity 250ms cubic-bezier(0.16, 1, 0.3, 1),
-      transform 250ms cubic-bezier(0.16, 1, 0.3, 1),
       visibility 0ms linear 0ms;
   }
 
@@ -722,17 +681,6 @@ const totalCount = String(slides.length).padStart(2, '0');
     align-items: center;
     gap: 12px;
     margin-bottom: 10px;
-  }
-
-  .hero-slide-index {
-    font-family: var(--font-display);
-    font-size: 0.95rem;
-    font-weight: 800;
-    font-style: italic;
-    font-variant-numeric: tabular-nums;
-    letter-spacing: 0.06em;
-    color: var(--color-accent);
-    text-shadow: 0 1px 10px rgba(0, 0, 0, 0.7);
   }
 
   .hero-slide-divider {
@@ -857,13 +805,26 @@ const totalCount = String(slides.length).padStart(2, '0');
     color: var(--color-text);
   }
 
-  /* Progress bar + Pause/Play button */
+  /* Counter + Progress bar + Pause/Play button */
   .hero-playback-group {
     display: flex;
     align-items: center;
     gap: 14px;
     flex: 1;
-    max-width: 340px;
+    max-width: 420px;
+  }
+
+  .hero-slide-counter {
+    font-family: var(--font-display);
+    font-size: 0.95rem;
+    font-weight: 800;
+    font-style: italic;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: 0.06em;
+    color: var(--color-accent);
+    white-space: nowrap;
+    flex-shrink: 0;
+    text-shadow: 0 1px 10px rgba(0, 0, 0, 0.7);
   }
 
   .hero-progress-track {
@@ -937,6 +898,22 @@ const totalCount = String(slides.length).padStart(2, '0');
   }
 
   @media (max-width: 768px) {
+    .impact-carousel-hero {
+      height: 88svh;
+      min-height: 560px;
+    }
+
+    .hero-scrim-left {
+      background:
+        linear-gradient(
+          to bottom,
+          rgba(0, 0, 0, 0.45) 0%,
+          rgba(0, 0, 0, 0.15) 38%,
+          rgba(0, 0, 0, 0.72) 100%
+        ),
+        linear-gradient(to right, rgba(0, 0, 0, 0.75) 0%, rgba(0, 0, 0, 0) 100%);
+    }
+
     .hero-foreground {
       gap: 20px;
       padding-left: 18px;
@@ -948,7 +925,7 @@ const totalCount = String(slides.length).padStart(2, '0');
     }
 
     .hero-fixed-title {
-      font-size: clamp(1.85rem, 7.6vw, 2.6rem);
+      font-size: 40px;
     }
 
     .hero-fixed-subtitle {
@@ -997,10 +974,6 @@ const totalCount = String(slides.length).padStart(2, '0');
     .hero-pause-btn,
     .hero-slide-cta {
       transition: none;
-    }
-
-    .hero-slide-content {
-      transform: none;
     }
   }
 </style>
