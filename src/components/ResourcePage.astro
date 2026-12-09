@@ -379,7 +379,7 @@ const orderedMechaItems = [
       {orderedMechaItems.map((item) => {
         const hasDownloads = item.downloads.length > 0;
         return (
-          <div class:list={['res-card', 'mecha-card', { 'mecha-card--wide': hasDownloads }]}>
+          <div class:list={['res-card', 'mecha-card']}>
             <h3 class="res-card-title">
               <span class="i18n-zh">{item.title.zh}</span>
               <span class="i18n-en">{item.title.en}</span>
