@@ -104,7 +104,7 @@ expectations:
 facility:
   eyebrow: "ENVIRONMENT OVERVIEW"
   title: "Our Work Environment"
-  intro: "Our team classroom is in the Technology Center on the 4th floor of the Yuantong Building, a top-tier making environment with professional equipment."
+  intro: "Our team classroom is in the Technology Center on the 4th floor of the Yuantong Building, a top-tier making environment with professional equipment. Beyond our team workshop and robot test field, we have dedicated spaces for mechatronics, programming and simulation, and laser cutting and 3D printing, so we can design, fabricate, and test on campus."
   areas:
     - title: "Professional Mechatronics Workshop"
       text: "Equipped with industrial-grade tools, power tools, hand tools, and a parts storage system, so students can machine and assemble mechanisms safely and efficiently."
