@@ -258,6 +258,14 @@ const hasCarousel = data.heroPhotos.length > 1;
         </a>
       ))}
     </div>
+
+    <div class="programs-steam-cta">
+      <a href="/steam" class="btn btn-primary programs-steam-btn">
+        <span class="i18n-zh">看我們的 STEAM 課程</span>
+        <span class="i18n-en">Explore our STEAM courses</span>
+        <span aria-hidden="true">&rarr;</span>
+      </a>
+    </div>
   </div>
 </section>
 
@@ -1078,6 +1086,24 @@ const hasCarousel = data.heroPhotos.length > 1;
     font-size: 0.9rem;
     font-weight: 700;
     color: var(--color-accent);
+  }
+
+  .programs-steam-cta {
+    margin-top: 32px;
+    display: flex;
+    justify-content: flex-start;
+  }
+
+  .programs-steam-btn {
+    min-height: 44px;
+    transition:
+      background-color 220ms cubic-bezier(0.16, 1, 0.3, 1),
+      transform 220ms cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  .programs-steam-btn:focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 3px;
   }
 
   /* Responsive: Tablet & Mobile Timeline */

@@ -237,7 +237,7 @@ const isExternalUrl = (url: string): boolean => /^https?:\/\//i.test(url);
                 widths={[480, 720, 960, 1280]}
                 sizes="(max-width: 767px) 100vw, 50vw"
                 quality={85}
-                className="handson-card-img"
+                className={item.key === 'paper-circuit' ? 'handson-card-img handson-card-img--paper' : 'handson-card-img'}
               />
             ) : (
               <div class="photo-placeholder" aria-hidden="true">
@@ -571,6 +571,10 @@ const isExternalUrl = (url: string): boolean => /^https?:\/\//i.test(url);
 
   .card-media-16x9 :global(.handson-card-img) {
     object-position: center 35%;
+  }
+
+  .card-media-16x9 :global(.handson-card-img--paper) {
+    object-position: 50% 40%;
   }
 
   .photo-placeholder {

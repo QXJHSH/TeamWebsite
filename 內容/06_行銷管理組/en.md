@@ -1,5 +1,5 @@
 ---
-title: "Marketing & Management"
+title: "Marketing & Operations"
 subtitle: "Brand storytelling, sponsor relations, media production, and team operations."
 heroImage: "hero.jpg"
 slug: "marketing-management"

@@ -1800,6 +1800,10 @@ export interface SteamPageData {
   };
 }
 
+export function getSteamHeroPhoto(): ImageMetadata | null {
+  return resolveImage('03_STEAM', 'hero.jpg');
+}
+
 export function getSteamPageData(): SteamPageData {
   const relFolder = '03_STEAM';
   const zhDoc = readMarkdownFile(path.join(CONTENT_ROOT, relFolder, 'zh.md')) ?? {

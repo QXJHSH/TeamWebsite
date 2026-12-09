@@ -2,10 +2,19 @@
 import { Image } from 'astro:assets';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import Bilingual from '../components/Bilingual.astro';
-import { getHomeContent, getAllTopics } from '../lib/content';
+import { getHomeContent, getAllTopics, getSteamHeroPhoto } from '../lib/content';
 
 const home = getHomeContent();
 const topics = getAllTopics().filter((topic) => topic.slug !== 'steam');
+const steamHeroPhoto = getSteamHeroPhoto();
+const steamBannerWidths = steamHeroPhoto
+  ? [640, 960, 1280, 1920].filter((w) => w <= steamHeroPhoto.width)
+  : [640, 960, 1280, 1920];
+const RESOURCE_CARD_SUBTITLE = {
+  en: 'Open-source code, mechatronics tutorials, and STEAM course materials, shared free with schools and teams.',
+  zh: '開源程式碼、機電教學影片和 STEAM 課程教材，免費分享給學校和隊伍。',
+  hasZh: true,
+};
 const heroWidths = home.heroImage
   ? [640, 1024, 1440, 1920, 2560, 3200].filter((w) => w <= home.heroImage!.width)
   : [640, 1024, 1440, 1920, 2560, 3200];
@@ -93,7 +102,7 @@ const heroWidths = home.heroImage
                 <Bilingual text={topic.title} />
               </h3>
               <p class="topic-card-desc">
-                <Bilingual text={topic.subtitle} />
+                <Bilingual text={topic.slug === 'resource' ? RESOURCE_CARD_SUBTITLE : topic.subtitle} />
               </p>
               <span class="topic-card-cta">
                 <span class="i18n-en">View Section &rarr;</span>
@@ -103,6 +112,41 @@ const heroWidths = home.heroImage
           </a>
         ))}
       </div>
+
+      <a href="/steam" class="steam-banner">
+        <div class="steam-banner-media">
+          {steamHeroPhoto ? (
+            <Image
+              src={steamHeroPhoto}
+              alt="STEAM Courses"
+              widths={steamBannerWidths.length > 0 ? steamBannerWidths : [steamHeroPhoto.width]}
+              sizes="(max-width: 899px) 100vw, 48vw"
+              quality={85}
+              format="webp"
+              loading="lazy"
+              class="steam-banner-img"
+            />
+          ) : (
+            <div class="steam-banner-fallback" aria-hidden="true"></div>
+          )}
+        </div>
+        <div class="steam-banner-body">
+          <span class="steam-banner-eyebrow">STEAM COURSES</span>
+          <h3 class="steam-banner-title">
+            <span class="i18n-en">STEAM Courses</span>
+            <span class="i18n-zh">STEAM 課程</span>
+          </h3>
+          <p class="steam-banner-desc">
+            <span class="i18n-zh">把在我們巢裡長出來的 MATRIX 機器人和 STEAM 手作課程帶進更多學校，讓孩子從小動手做、一起解決問題，讓巢遍及整片森林。</span>
+            <span class="i18n-en">We bring the MATRIX robotics and hands-on STEAM courses grown in our nest to more schools, so children can build, solve problems together, and help nests spread across the whole forest.</span>
+          </p>
+          <span class="btn btn-primary steam-banner-btn">
+            <span class="i18n-zh">看我們的 STEAM 課程</span>
+            <span class="i18n-en">Explore our STEAM courses</span>
+            <span class="steam-banner-arrow" aria-hidden="true">&rarr;</span>
+          </span>
+        </div>
+      </a>
     </div>
   </section>
 </BaseLayout>
@@ -296,6 +340,18 @@ const heroWidths = home.heroImage
     .scroll-cue {
       animation: none;
     }
+
+    .steam-banner,
+    .steam-banner-img,
+    .steam-banner-btn,
+    .steam-banner-arrow {
+      transition: none;
+    }
+
+    .steam-banner:hover .steam-banner-img,
+    .steam-banner:hover .steam-banner-arrow {
+      transform: none;
+    }
   }
 
   .topics-grid {
@@ -363,6 +419,123 @@ const heroWidths = home.heroImage
     font-size: 0.85rem;
     font-weight: 600;
     color: var(--color-accent);
+  }
+
+  .steam-banner {
+    margin-top: 32px;
+    display: grid;
+    grid-template-columns: 1fr;
+    background-color: var(--color-card);
+    border: 1px solid var(--color-card-border);
+    border-radius: var(--radius-md);
+    overflow: hidden;
+    transition: border-color 220ms cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  .steam-banner:hover {
+    border-color: var(--color-accent);
+  }
+
+  .steam-banner:focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 3px;
+    border-color: var(--color-accent);
+  }
+
+  .steam-banner-media {
+    aspect-ratio: 16 / 10;
+    overflow: hidden;
+    background-color: #161616;
+  }
+
+  .steam-banner-img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center 25%;
+    display: block;
+    transition: transform 260ms cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  .steam-banner-fallback {
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(155deg, #161618 0%, #242428 55%, #121214 100%);
+  }
+
+  .steam-banner:hover .steam-banner-img {
+    transform: scale(1.03);
+  }
+
+  .steam-banner-body {
+    padding: 24px;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: center;
+    gap: 12px;
+  }
+
+  .steam-banner-eyebrow {
+    display: inline-block;
+    font-family: var(--font-display);
+    font-size: 0.78rem;
+    font-weight: 700;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--color-accent);
+  }
+
+  .steam-banner-title {
+    font-family: var(--font-display);
+    font-size: clamp(1.5rem, 2.4vw, 2rem);
+    font-weight: 800;
+    line-height: 1.15;
+    letter-spacing: -0.02em;
+    color: var(--color-text);
+  }
+
+  .steam-banner-desc {
+    color: var(--color-text-muted);
+    font-size: 0.96rem;
+    line-height: 1.65;
+    max-width: 56ch;
+  }
+
+  .steam-banner-btn {
+    margin-top: 8px;
+    min-height: 44px;
+    padding: 10px 24px;
+    transition:
+      background-color 200ms cubic-bezier(0.16, 1, 0.3, 1),
+      transform 200ms cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  .steam-banner:hover .steam-banner-btn {
+    background-color: var(--color-accent-dark);
+  }
+
+  .steam-banner-arrow {
+    display: inline-block;
+    transition: transform 200ms cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  .steam-banner:hover .steam-banner-arrow {
+    transform: translateX(3px);
+  }
+
+  @media (min-width: 900px) {
+    .steam-banner {
+      grid-template-columns: 48% minmax(0, 1fr);
+    }
+
+    .steam-banner-media {
+      height: 100%;
+    }
+
+    .steam-banner-body {
+      padding: 36px 40px;
+    }
   }
 
   @media (min-width: 641px) {

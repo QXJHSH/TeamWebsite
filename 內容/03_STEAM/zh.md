@@ -26,7 +26,7 @@ pathway:
       stage: "國中"
       name: "技術深化"
       text: "結合 MATRIX 和機械手臂，學習感測器、機構設計和自動化控制，培養工程設計和控制能力。"
-      photo: ""
+      photo: "stage-junior.jpg"
       team: false
     - key: "high-school"
       stage: "高中"

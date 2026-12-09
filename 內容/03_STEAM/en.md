@@ -26,7 +26,7 @@ pathway:
       stage: "Junior High"
       name: "Going Deeper"
       text: "Combining MATRIX with robotic arms to learn sensors, mechanism design, and automated control, building engineering design and control skills."
-      photo: ""
+      photo: "stage-junior.jpg"
       team: false
     - key: "high-school"
       stage: "High School"

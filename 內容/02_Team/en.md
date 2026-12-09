@@ -17,25 +17,25 @@ story:
   teamStructure:
     eyebrow: "TEAM STRUCTURE"
     title: "Team Structure"
-    intro: "Our team has three subteams: Mechatronics, Programming & Controls, and Marketing & Management. Every member finds a role to grow into, and learns teamwork, problem solving, and leadership along the way."
+    intro: "Our team has three subteams: Mechanical Integration, Programming, and Marketing & Operations. Every member finds a role to grow into, and learns teamwork, problem solving, and leadership along the way."
 
 subteams:
   - key: "mechatronics"
-    name: "Mechatronics Team"
+    name: "Mechanical Integration Team"
     intro: "We turn designs into real machines and make the robot move."
     points:
       - "Design mechanisms in CAD, then cut, drill, and assemble aluminum and plastic parts"
       - "Wire the electrical system, from the battery and main controller to motor controllers and sensors"
       - "Troubleshoot and repair on the spot during testing and competition"
   - key: "programming"
-    name: "Programming & Controls Team"
+    name: "Programming Team"
     intro: "We make the robot respond precisely to driver commands and sensor data."
     points:
       - "Write and tune control code in Java with the WPILib library"
       - "Design the autonomous mode for the first 15 seconds of each match, including autonomous paths"
       - "Integrate Limelight vision, gyros, and encoders, and keep testing and debugging"
   - key: "marketing"
-    name: "Marketing & Management Team"
+    name: "Marketing & Operations Team"
     intro: "We are the team's public face and bridge to the community, helping more people see our work."
     points:
       - "Design the logo, posters, uniforms, and social media graphics for a consistent team identity"
@@ -128,13 +128,13 @@ leadership:
   title: "Student Leadership & Succession"
   intro: "At FRC 10114 Phantom Talons, students design, build, and drive the robot themselves. Every member finds a role in one of our three subteams and learns teamwork, problem solving, and leadership along the way. At our noon meetings, three days a week, students take turns presenting and reporting progress, practicing how to communicate and lead on real tasks. New members start with foundational training and then move into their subteam's regular training and build sessions, passing experience from one cohort to the next."
   groups:
-    - name: "Mechatronics Team"
+    - name: "Mechanical Integration Team"
       role: ""
       training: "New-member training, regular machine-tool training, and drafting training. The team has also learned omni-wheel machining and assembly together with Nangang Vocational High School, and holds intensive build sessions over winter break and before competitions."
-    - name: "Programming & Controls Team"
+    - name: "Programming Team"
       role: ""
       training: "Programming fundamentals training took place in September 2024, APCS exam lessons ran from April to June 2025, and regular training has continued since September 2025."
-    - name: "Marketing & Management Team"
+    - name: "Marketing & Operations Team"
       role: ""
       training: ""
 

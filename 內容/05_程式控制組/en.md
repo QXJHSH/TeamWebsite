@@ -1,5 +1,5 @@
 ---
-title: "Programming & Controls"
+title: "Programming"
 subtitle: "Autonomous routines, computer vision, and responsive robot control systems."
 heroImage: "hero.jpg"
 slug: "programming-controls"
