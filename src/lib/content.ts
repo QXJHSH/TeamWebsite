@@ -2055,3 +2055,422 @@ export function getSteamPageData(): SteamPageData {
     },
   };
 }
+
+export type SubteamSlug = 'mechatronics' | 'programming-controls' | 'marketing-management';
+
+export interface SubteamDutyCard {
+  number: string;
+  title: ResourceBiText;
+  text: ResourceBiText;
+}
+
+export interface SubteamBuildStep {
+  number: string;
+  key: string;
+  title: ResourceBiText;
+  text: ResourceBiText;
+  photo: ImpactPhotoSlot;
+}
+
+export interface SubteamTechLine {
+  label: string;
+  value: string;
+  href: string;
+}
+
+export interface SubteamSubsystemItem {
+  en: string;
+  zh: string;
+}
+
+export interface SubteamSocialStatItem {
+  key: string;
+  label: ResourceBiText;
+  value: string;
+  suffix: string;
+}
+
+export interface SubteamPortfolioItem {
+  key: string;
+  title: ResourceBiText;
+  type: ResourceBiText;
+  href: string;
+  caption: ResourceBiText;
+  photo: ImpactPhotoSlot;
+}
+
+export interface SubteamScheduleRow {
+  tag: ResourceBiText;
+  text: ResourceBiText;
+}
+
+export interface SubteamTrainingStage {
+  number: string;
+  level: ResourceBiText;
+  period: ResourceBiText;
+  title: ResourceBiText;
+  text: ResourceBiText;
+}
+
+export interface SubteamToolGroup {
+  category: ResourceBiText;
+  tags: ResourceBiText[];
+}
+
+export interface SubteamPageData {
+  slug: SubteamSlug;
+  hero: {
+    eyebrow: string;
+    title: string;
+    nameZh: string;
+    subtitle: ResourceBiText;
+    photo: ImpactPhotoSlot;
+  };
+  whatWeDo: {
+    eyebrow: string;
+    title: ResourceBiText;
+    intro: ResourceBiText;
+    cards: SubteamDutyCard[];
+  };
+  buildProcess?: {
+    eyebrow: string;
+    title: ResourceBiText;
+    steps: SubteamBuildStep[];
+  };
+  techStack?: {
+    eyebrow: string;
+    title: ResourceBiText;
+    command: string;
+    lines: SubteamTechLine[];
+  };
+  subsystems?: {
+    eyebrow: string;
+    title: ResourceBiText;
+    items: SubteamSubsystemItem[];
+  };
+  openSource?: {
+    eyebrow: string;
+    title: ResourceBiText;
+    intro: ResourceBiText;
+    featuredRepos: ResourceFeaturedRepo[];
+  };
+  socialStats?: {
+    asOf: string;
+    items: SubteamSocialStatItem[];
+  };
+  portfolio?: {
+    eyebrow: string;
+    title: ResourceBiText;
+    intro: ResourceBiText;
+    items: SubteamPortfolioItem[];
+  };
+  trainingSchedule: {
+    eyebrow: string;
+    title: ResourceBiText;
+    primaryDays: ResourceBiText;
+    primaryTime: string;
+    primaryLabel: ResourceBiText;
+    rows: SubteamScheduleRow[];
+    note: ResourceBiText;
+  };
+  trainingPath: {
+    eyebrow: string;
+    title: ResourceBiText;
+    stages: SubteamTrainingStage[];
+  };
+  tools: {
+    eyebrow: string;
+    title: ResourceBiText;
+    groups: SubteamToolGroup[];
+  };
+  cta: {
+    title: string;
+    sloganZh: string;
+    description: ResourceBiText;
+    buttons: Array<{ label: ResourceBiText; href: string }>;
+  };
+}
+
+export function getSubteamPageData(slug: SubteamSlug): SubteamPageData {
+  const folderMap: Record<SubteamSlug, string> = {
+    mechatronics: '04_機電整合組',
+    'programming-controls': '05_程式控制組',
+    'marketing-management': '06_行銷管理組',
+  };
+  const relFolder = folderMap[slug];
+  const zhDoc = readMarkdownFile(path.join(CONTENT_ROOT, relFolder, 'zh.md')) ?? {
+    data: {},
+    content: '',
+  };
+  const enDoc = readMarkdownFile(path.join(CONTENT_ROOT, relFolder, 'en.md')) ?? {
+    data: {},
+    content: '',
+  };
+  const zd = zhDoc.data;
+  const ed = enDoc.data;
+
+  const bi = (zVal: unknown, eVal?: unknown): ResourceBiText => {
+    const zh = typeof zVal === 'string' ? zVal.trim() : typeof zVal === 'number' ? String(zVal) : '';
+    const en = typeof eVal === 'string' ? eVal.trim() : typeof eVal === 'number' ? String(eVal) : '';
+    return { zh: zh || en, en: en || zh };
+  };
+
+  const slot = (filename: unknown): ImpactPhotoSlot => {
+    const name = typeof filename === 'string' ? filename.trim() : '';
+    return {
+      filename: name,
+      image: name ? resolveImage(relFolder, name) : null,
+    };
+  };
+
+  // Hero
+  const zHero = zd.hero ?? {};
+  const eHero = ed.hero ?? {};
+  const heroFilename =
+    String(zHero.heroImage ?? eHero.heroImage ?? zd.heroImage ?? ed.heroImage ?? 'hero.jpg').trim() || 'hero.jpg';
+
+  // What We Do
+  const zWhat = zd.whatWeDo ?? {};
+  const eWhat = ed.whatWeDo ?? {};
+  const zCards = Array.isArray(zWhat.cards) ? zWhat.cards : [];
+  const eCards = Array.isArray(eWhat.cards) ? eWhat.cards : [];
+  const cards: SubteamDutyCard[] = Array.from(
+    { length: Math.max(zCards.length, eCards.length) },
+    (_, i) => ({
+      number: String(zCards[i]?.number ?? eCards[i]?.number ?? String(i + 1).padStart(2, '0')).trim(),
+      title: bi(zCards[i]?.title, eCards[i]?.title),
+      text: bi(zCards[i]?.text, eCards[i]?.text),
+    })
+  ).filter((c) => c.title.zh || c.title.en);
+
+  // Build Process (Mechatronics)
+  let buildProcess: SubteamPageData['buildProcess'];
+  if (zd.buildProcess || ed.buildProcess) {
+    const zBp = zd.buildProcess ?? {};
+    const eBp = ed.buildProcess ?? {};
+    const zSteps = Array.isArray(zBp.steps) ? zBp.steps : [];
+    const eSteps = Array.isArray(eBp.steps) ? eBp.steps : [];
+    const steps: SubteamBuildStep[] = Array.from(
+      { length: Math.max(zSteps.length, eSteps.length) },
+      (_, i) => ({
+        number: String(zSteps[i]?.number ?? eSteps[i]?.number ?? String(i + 1).padStart(2, '0')).trim(),
+        key: String(zSteps[i]?.key ?? eSteps[i]?.key ?? `step-${i + 1}`).trim(),
+        title: bi(zSteps[i]?.title, eSteps[i]?.title),
+        text: bi(zSteps[i]?.text, eSteps[i]?.text),
+        photo: slot(zSteps[i]?.photo ?? eSteps[i]?.photo ?? ''),
+      })
+    ).filter((s) => s.title.zh || s.title.en);
+    buildProcess = {
+      eyebrow: String(eBp.eyebrow ?? zBp.eyebrow ?? 'BUILD PROCESS'),
+      title: bi(zBp.title, eBp.title),
+      steps,
+    };
+  }
+
+  // Tech Stack, Subsystems, Open Source (Programming)
+  let techStack: SubteamPageData['techStack'];
+  if (zd.techStack || ed.techStack) {
+    const zTs = zd.techStack ?? {};
+    const eTs = ed.techStack ?? {};
+    const rawLines = Array.isArray(eTs.lines) ? eTs.lines : Array.isArray(zTs.lines) ? zTs.lines : [];
+    techStack = {
+      eyebrow: String(eTs.eyebrow ?? zTs.eyebrow ?? 'TECH STACK'),
+      title: bi(zTs.title, eTs.title),
+      command: String(eTs.command ?? zTs.command ?? '$ phantom-talons --programming'),
+      lines: rawLines.map((ln: any) => ({
+        label: String(ln?.label ?? '').trim(),
+        value: String(ln?.value ?? '').trim(),
+        href: String(ln?.href ?? '').trim(),
+      })),
+    };
+  }
+
+  let subsystems: SubteamPageData['subsystems'];
+  if (zd.subsystems || ed.subsystems) {
+    const zSub = zd.subsystems ?? {};
+    const eSub = ed.subsystems ?? {};
+    const rawItems = Array.isArray(zSub.items) ? zSub.items : Array.isArray(eSub.items) ? eSub.items : [];
+    subsystems = {
+      eyebrow: String(eSub.eyebrow ?? zSub.eyebrow ?? 'ROBOT SUBSYSTEMS'),
+      title: bi(zSub.title, eSub.title),
+      items: rawItems.map((it: any) => ({
+        en: String(it?.en ?? '').trim(),
+        zh: String(it?.zh ?? '').trim(),
+      })),
+    };
+  }
+
+  let openSource: SubteamPageData['openSource'];
+  if (zd.openSource || ed.openSource) {
+    const zOs = zd.openSource ?? {};
+    const eOs = ed.openSource ?? {};
+    const resourceData = getResourcePageData();
+    openSource = {
+      eyebrow: String(eOs.eyebrow ?? zOs.eyebrow ?? 'OPEN-SOURCE CODE'),
+      title: bi(zOs.title, eOs.title),
+      intro: bi(zOs.intro, eOs.intro),
+      featuredRepos: resourceData.openSource.featuredRepos,
+    };
+  }
+
+  // Social Stats & Portfolio (Marketing)
+  let socialStats: SubteamPageData['socialStats'];
+  if (zd.socialStats || ed.socialStats) {
+    const zSs = zd.socialStats ?? {};
+    const eSs = ed.socialStats ?? {};
+    const zItems = Array.isArray(zSs.items) ? zSs.items : [];
+    const eItems = Array.isArray(eSs.items) ? eSs.items : [];
+    socialStats = {
+      asOf: String(zSs.asOf ?? eSs.asOf ?? '').trim(),
+      items: Array.from({ length: Math.max(zItems.length, eItems.length) }, (_, i) => {
+        const rawVal = zItems[i]?.value ?? eItems[i]?.value ?? '';
+        const value = typeof rawVal === 'number' ? String(rawVal) : String(rawVal).trim();
+        return {
+          key: String(zItems[i]?.key ?? eItems[i]?.key ?? `stat-${i}`).trim(),
+          label: bi(zItems[i]?.label, eItems[i]?.label),
+          value,
+          suffix: String(zItems[i]?.suffix ?? eItems[i]?.suffix ?? '').trim(),
+        };
+      }),
+    };
+  }
+
+  let portfolio: SubteamPageData['portfolio'];
+  if (zd.portfolio || ed.portfolio) {
+    const zPf = zd.portfolio ?? {};
+    const ePf = ed.portfolio ?? {};
+    const zItems = Array.isArray(zPf.items) ? zPf.items : [];
+    const eItems = Array.isArray(ePf.items) ? ePf.items : [];
+    portfolio = {
+      eyebrow: String(ePf.eyebrow ?? zPf.eyebrow ?? 'OUR WORK'),
+      title: bi(zPf.title, ePf.title),
+      intro: bi(zPf.intro, ePf.intro),
+      items: Array.from({ length: Math.max(zItems.length, eItems.length) }, (_, i) => {
+        const zObj = (zItems[i] && typeof zItems[i] === 'object' ? zItems[i] : {}) as Record<string, any>;
+        const eMatch =
+          zObj.key && eItems.find((x: any) => x && typeof x === 'object' && x.key === zObj.key);
+        const eObj = (
+          eMatch && typeof eMatch === 'object'
+            ? eMatch
+            : eItems[i] && typeof eItems[i] === 'object'
+              ? eItems[i]
+              : {}
+        ) as Record<string, any>;
+        return {
+          key: String(zObj.key ?? eObj.key ?? `work-${i}`).trim(),
+          title: bi(zObj.title, eObj.title),
+          type: bi(zObj.type, eObj.type),
+          href: String(zObj.href ?? eObj.href ?? '').trim(),
+          caption: bi(zObj.caption, eObj.caption),
+          photo: slot(zObj.photo ?? eObj.photo ?? ''),
+        };
+      }).filter((it) => it.title.zh || it.title.en),
+    };
+  }
+
+  // Training Schedule
+  const zSch = zd.trainingSchedule ?? {};
+  const eSch = ed.trainingSchedule ?? {};
+  const zSchRows = Array.isArray(zSch.rows) ? zSch.rows : [];
+  const eSchRows = Array.isArray(eSch.rows) ? eSch.rows : [];
+  const scheduleRows: SubteamScheduleRow[] = Array.from(
+    { length: Math.max(zSchRows.length, eSchRows.length) },
+    (_, i) => ({
+      tag: bi(zSchRows[i]?.tag, eSchRows[i]?.tag),
+      text: bi(zSchRows[i]?.text, eSchRows[i]?.text),
+    })
+  ).filter((r) => r.tag.zh || r.text.zh);
+
+  // Training Path
+  const zTp = zd.trainingPath ?? {};
+  const eTp = ed.trainingPath ?? {};
+  const zStages = Array.isArray(zTp.stages) ? zTp.stages : [];
+  const eStages = Array.isArray(eTp.stages) ? eTp.stages : [];
+  const stages: SubteamTrainingStage[] = Array.from(
+    { length: Math.max(zStages.length, eStages.length) },
+    (_, i) => ({
+      number: String(zStages[i]?.number ?? eStages[i]?.number ?? String(i + 1).padStart(2, '0')).trim(),
+      level: bi(zStages[i]?.level, eStages[i]?.level),
+      period: bi(zStages[i]?.period, eStages[i]?.period),
+      title: bi(zStages[i]?.title, eStages[i]?.title),
+      text: bi(zStages[i]?.text, eStages[i]?.text),
+    })
+  ).filter((s) => s.title.zh || s.title.en);
+
+  // Tools & Equipment
+  const zTools = zd.tools ?? {};
+  const eTools = ed.tools ?? {};
+  const zGroups = Array.isArray(zTools.groups) ? zTools.groups : [];
+  const eGroups = Array.isArray(eTools.groups) ? eTools.groups : [];
+  const toolGroups: SubteamToolGroup[] = Array.from(
+    { length: Math.max(zGroups.length, eGroups.length) },
+    (_, i) => {
+      const zTags = Array.isArray(zGroups[i]?.tags) ? zGroups[i].tags : [];
+      const eTags = Array.isArray(eGroups[i]?.tags) ? eGroups[i].tags : [];
+      return {
+        category: bi(zGroups[i]?.category ?? '', eGroups[i]?.category ?? ''),
+        tags: Array.from({ length: Math.max(zTags.length, eTags.length) }, (_, j) =>
+          bi(zTags[j], eTags[j])
+        ).filter((t) => t.zh || t.en),
+      };
+    }
+  ).filter((g) => g.tags.length > 0);
+
+  // Closing CTA
+  const zCta = zd.cta ?? {};
+  const eCta = ed.cta ?? {};
+  const zBtns = Array.isArray(zCta.buttons) ? zCta.buttons : [];
+  const eBtns = Array.isArray(eCta.buttons) ? eCta.buttons : [];
+  const ctaButtons = Array.from({ length: Math.max(zBtns.length, eBtns.length) }, (_, i) => ({
+    label: bi(zBtns[i]?.label, eBtns[i]?.label),
+    href: String(zBtns[i]?.href ?? eBtns[i]?.href ?? '/').trim(),
+  })).filter((b) => b.label.zh || b.label.en);
+
+  return {
+    slug,
+    hero: {
+      eyebrow: String(eHero.eyebrow ?? zHero.eyebrow ?? ''),
+      title: String(eHero.title ?? zHero.title ?? ed.title ?? ''),
+      nameZh: String(zHero.nameZh ?? eHero.nameZh ?? zd.title ?? ''),
+      subtitle: bi(zHero.subtitle ?? zd.subtitle, eHero.subtitle ?? ed.subtitle),
+      photo: slot(heroFilename),
+    },
+    whatWeDo: {
+      eyebrow: String(eWhat.eyebrow ?? zWhat.eyebrow ?? 'WHAT WE DO'),
+      title: bi(zWhat.title, eWhat.title),
+      intro: bi(zWhat.intro, eWhat.intro),
+      cards,
+    },
+    buildProcess,
+    techStack,
+    subsystems,
+    openSource,
+    socialStats,
+    portfolio,
+    trainingSchedule: {
+      eyebrow: String(eSch.eyebrow ?? zSch.eyebrow ?? 'WEEKLY SCHEDULE'),
+      title: bi(zSch.title, eSch.title),
+      primaryDays: bi(zSch.primaryDays, eSch.primaryDays),
+      primaryTime: String(zSch.primaryTime ?? eSch.primaryTime ?? '18:00–20:30').trim(),
+      primaryLabel: bi(zSch.primaryLabel, eSch.primaryLabel),
+      rows: scheduleRows,
+      note: bi(zSch.note ?? '', eSch.note ?? ''),
+    },
+    trainingPath: {
+      eyebrow: String(eTp.eyebrow ?? zTp.eyebrow ?? 'TRAINING PATH'),
+      title: bi(zTp.title, eTp.title),
+      stages,
+    },
+    tools: {
+      eyebrow: String(eTools.eyebrow ?? zTools.eyebrow ?? 'TOOLS & EQUIPMENT'),
+      title: bi(zTools.title, eTools.title),
+      groups: toolGroups,
+    },
+    cta: {
+      title: String(eCta.title ?? zCta.title ?? 'From One Nest to Many'),
+      sloganZh: String(zCta.titleZh ?? eCta.titleZh ?? '從一個巢出發，遍及整片森林'),
+      description: bi(zCta.description, eCta.description),
+      buttons: ctaButtons,
+    },
+  };
+}

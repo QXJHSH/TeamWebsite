@@ -1,0 +1,1654 @@
+---
+import { getSubteamPageData, type SubteamSlug } from '../lib/content';
+import OverviewPhoto from './OverviewPhoto.astro';
+import SectionHeader from './SectionHeader.astro';
+
+interface Props {
+  slug: SubteamSlug;
+}
+
+const { slug } = Astro.props;
+const subteam = getSubteamPageData(slug);
+
+const splitSlogan = (text: string): string[] => {
+  const idx = text.indexOf('，');
+  if (idx === -1) return [text];
+  return [text.slice(0, idx + 1), text.slice(idx + 1)];
+};
+const ctaSloganParts = splitSlogan(subteam.cta.sloganZh);
+
+const isExternalUrl = (url: string): boolean => /^https?:\/\//i.test(url);
+
+const getHostLabel = (url: string): string => {
+  try {
+    return new URL(url).hostname.replace(/^www\./, '');
+  } catch {
+    return '';
+  }
+};
+
+const visibleSocialStats = subteam.socialStats
+  ? subteam.socialStats.items.filter((item) => item.value.length > 0)
+  : [];
+---
+
+<!-- a. Full-Bleed Hero -->
+<section class="subteam-hero" data-hero-full>
+  <div class="subteam-hero-media">
+    {subteam.hero.photo.image ? (
+      <OverviewPhoto
+        photo={subteam.hero.photo}
+        alt={subteam.hero.title}
+        widths={[640, 1024, 1440, 1920, 2560, 3200]}
+        sizes="100vw"
+        quality={85}
+        eager={true}
+        className="subteam-hero-img"
+      />
+    ) : (
+      <div class="subteam-hero-blueprint" aria-hidden="true"></div>
+    )}
+  </div>
+  <div class="subteam-hero-top-gradient" aria-hidden="true"></div>
+  <div class="subteam-hero-gradient" aria-hidden="true"></div>
+
+  <div class="container subteam-hero-inner">
+    <span class="subteam-eyebrow">{subteam.hero.eyebrow}</span>
+    <h1 class="subteam-hero-title">{subteam.hero.title}</h1>
+    {subteam.hero.nameZh && (
+      <p class="subteam-hero-name-zh">{subteam.hero.nameZh}</p>
+    )}
+    <p class="subteam-hero-subtitle">
+      <span class="i18n-zh">{subteam.hero.subtitle.zh}</span>
+      <span class="i18n-en">{subteam.hero.subtitle.en}</span>
+    </p>
+  </div>
+</section>
+
+<!-- b. What We Do (3 duty cards) -->
+<section class="section subteam-section" aria-labelledby="what-we-do-heading">
+  <div class="container">
+    <SectionHeader
+      eyebrow={subteam.whatWeDo.eyebrow}
+      title={subteam.whatWeDo.title}
+      subtitle={subteam.whatWeDo.intro}
+      headingId="what-we-do-heading"
+    />
+
+    <div class="duty-grid">
+      {subteam.whatWeDo.cards.map((card) => (
+        <article class="sub-card duty-card">
+          <span class="card-num" aria-hidden="true">{card.number}</span>
+          <h3 class="sub-card-title">
+            <span class="i18n-zh">{card.title.zh}</span>
+            <span class="i18n-en">{card.title.en}</span>
+          </h3>
+          <p class="sub-card-text">
+            <span class="i18n-zh">{card.text.zh}</span>
+            <span class="i18n-en">{card.text.en}</span>
+          </p>
+        </article>
+      ))}
+    </div>
+  </div>
+</section>
+
+<!-- c1. Signature Block: Mechatronics — 5-Step Build Process -->
+{subteam.buildProcess && subteam.buildProcess.steps.length > 0 && (
+  <section class="section subteam-section" aria-labelledby="build-process-heading">
+    <div class="container">
+      <SectionHeader
+        eyebrow={subteam.buildProcess.eyebrow}
+        title={subteam.buildProcess.title}
+        headingId="build-process-heading"
+      />
+
+      <div class="blueprint-panel">
+        <ol class="process-steps">
+          {subteam.buildProcess.steps.map((step, idx) => {
+            const isLast = idx === subteam.buildProcess!.steps.length - 1;
+            return (
+              <li class="process-step">
+                <div class="process-track" aria-hidden="true">
+                  <span class="process-node">{step.number}</span>
+                  {!isLast && <span class="process-connector"></span>}
+                </div>
+
+                <div class="process-card">
+                  {step.photo.image && (
+                    <div class="process-photo-wrap">
+                      <OverviewPhoto
+                        photo={step.photo}
+                        alt={step.title.en}
+                        widths={[480, 720, 960]}
+                        sizes="(max-width: 1023px) 100vw, 20vw"
+                        quality={85}
+                        className="process-photo-img"
+                      />
+                    </div>
+                  )}
+                  <div class="process-card-body">
+                    <h3 class="process-title">
+                      <span class="i18n-zh">{step.title.zh}</span>
+                      <span class="i18n-en">{step.title.en}</span>
+                    </h3>
+                    <p class="process-text">
+                      <span class="i18n-zh">{step.text.zh}</span>
+                      <span class="i18n-en">{step.text.en}</span>
+                    </p>
+                  </div>
+                </div>
+              </li>
+            );
+          })}
+        </ol>
+      </div>
+    </div>
+  </section>
+)}
+
+<!-- c2. Signature Block: Programming — Tech Stack + Subsystems + Open-Source Repos -->
+{subteam.techStack && (
+  <section class="section subteam-section" aria-labelledby="tech-stack-heading">
+    <div class="container">
+      <SectionHeader
+        eyebrow={subteam.techStack.eyebrow}
+        title={subteam.techStack.title}
+        headingId="tech-stack-heading"
+      />
+
+      <div class="terminal-card" role="region" aria-label="Programming Tech Stack">
+        <div class="terminal-bar" aria-hidden="true">
+          <span class="terminal-dots">
+            <span class="term-dot term-dot--accent"></span>
+            <span class="term-dot"></span>
+            <span class="term-dot"></span>
+          </span>
+          <span class="terminal-title">phantom-talons — programming</span>
+        </div>
+        <div class="terminal-body">
+          <div class="term-cmd-line">
+            <span class="term-cmd">{subteam.techStack.command}</span>
+          </div>
+          <dl class="term-rows">
+            {subteam.techStack.lines.map((line) => (
+              <div class="term-row">
+                <dt class="term-key">
+                  <span class="term-gt" aria-hidden="true">&gt;</span>
+                  <span>{line.label}</span>
+                </dt>
+                <dd class="term-val">
+                  {line.href ? (
+                    <a
+                      href={line.href}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      class="term-link"
+                    >
+                      {line.value}
+                      <span class="ext-arrow" aria-hidden="true">↗</span>
+                    </a>
+                  ) : (
+                    line.value
+                  )}
+                </dd>
+              </div>
+            ))}
+          </dl>
+        </div>
+      </div>
+    </div>
+  </section>
+)}
+
+{subteam.subsystems && subteam.subsystems.items.length > 0 && (
+  <section class="section subteam-section subteam-section--tight" aria-labelledby="subsystems-heading">
+    <div class="container">
+      <SectionHeader
+        eyebrow={subteam.subsystems.eyebrow}
+        title={subteam.subsystems.title}
+        headingId="subsystems-heading"
+      />
+
+      <div class="subsystems-grid">
+        {subteam.subsystems.items.map((item, idx) => (
+          <div class="subsystem-tile">
+            <span class="subsystem-index" aria-hidden="true">
+              {String(idx + 1).padStart(2, '0')}
+            </span>
+            <span class="subsystem-en">{item.en}</span>
+            <span class="subsystem-zh">{item.zh}</span>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+)}
+
+{subteam.openSource && subteam.openSource.featuredRepos.length > 0 && (
+  <section class="section subteam-section subteam-section--tight" aria-labelledby="subteam-opensource-heading">
+    <div class="container">
+      <SectionHeader
+        eyebrow={subteam.openSource.eyebrow}
+        title={subteam.openSource.title}
+        subtitle={subteam.openSource.intro}
+        headingId="subteam-opensource-heading"
+      />
+
+      <div class="repo-grid">
+        {subteam.openSource.featuredRepos.map((repo) => {
+          const hasHref = Boolean(repo.url);
+          const isExt = isExternalUrl(repo.url);
+          return hasHref ? (
+            <a
+              href={repo.url}
+              target={isExt ? '_blank' : undefined}
+              rel={isExt ? 'noopener noreferrer' : undefined}
+              class="sub-card sub-card--link repo-card"
+            >
+              <div class="repo-card-top">
+                <h3 class="repo-name">{repo.repo}</h3>
+                <span class="ext-arrow repo-arrow" aria-hidden="true">↗</span>
+              </div>
+              <p class="sub-card-text repo-desc">
+                <span class="i18n-zh">{repo.description.zh}</span>
+                <span class="i18n-en">{repo.description.en}</span>
+              </p>
+              <div class="repo-meta">
+                {repo.language && <span class="lang-badge">{repo.language}</span>}
+                {(repo.tag.zh || repo.tag.en) && (
+                  <span class="meta-tag">
+                    <span class="i18n-zh">{repo.tag.zh}</span>
+                    <span class="i18n-en">{repo.tag.en}</span>
+                  </span>
+                )}
+              </div>
+            </a>
+          ) : (
+            <div class="sub-card repo-card">
+              <div class="repo-card-top">
+                <h3 class="repo-name">{repo.repo}</h3>
+              </div>
+              <p class="sub-card-text repo-desc">
+                <span class="i18n-zh">{repo.description.zh}</span>
+                <span class="i18n-en">{repo.description.en}</span>
+              </p>
+              <div class="repo-meta">
+                {repo.language && <span class="lang-badge">{repo.language}</span>}
+                {(repo.tag.zh || repo.tag.en) && (
+                  <span class="meta-tag">
+                    <span class="i18n-zh">{repo.tag.zh}</span>
+                    <span class="i18n-en">{repo.tag.en}</span>
+                  </span>
+                )}
+              </div>
+            </div>
+          );
+        })}
+      </div>
+    </div>
+  </section>
+)}
+
+<!-- c3. Signature Block: Marketing — Social Stats (hidden when empty) + Work Wall -->
+{subteam.portfolio && (
+  <section class="section subteam-section" aria-labelledby="portfolio-heading">
+    <div class="container">
+      <SectionHeader
+        eyebrow={subteam.portfolio.eyebrow}
+        title={subteam.portfolio.title}
+        subtitle={subteam.portfolio.intro}
+        headingId="portfolio-heading"
+      />
+
+      {visibleSocialStats.length > 0 && (
+        <div class="social-stats-wrap">
+          <div class="social-stats-grid">
+            {visibleSocialStats.map((stat) => (
+              <div class="sub-card social-stat-card">
+                <span class="stat-number">
+                  {stat.value}
+                  {stat.suffix}
+                </span>
+                <span class="stat-label">
+                  <span class="i18n-zh">{stat.label.zh}</span>
+                  <span class="i18n-en">{stat.label.en}</span>
+                </span>
+              </div>
+            ))}
+          </div>
+          {subteam.socialStats?.asOf && (
+            <p class="social-stats-asof">
+              <span class="i18n-zh">截至 {subteam.socialStats.asOf}</span>
+              <span class="i18n-en">As of {subteam.socialStats.asOf}</span>
+            </p>
+          )}
+        </div>
+      )}
+
+      {subteam.portfolio.items.length > 0 && (
+        <div class="work-grid">
+          {subteam.portfolio.items.map((item) => {
+            const hasHref = Boolean(item.href);
+            const isExt = isExternalUrl(item.href);
+            const host = hasHref ? getHostLabel(item.href) : '';
+
+            return hasHref ? (
+              <a
+                href={item.href}
+                target={isExt ? '_blank' : undefined}
+                rel={isExt ? 'noopener noreferrer' : undefined}
+                class="sub-card sub-card--link work-card"
+              >
+                {item.photo.image && (
+                  <div class="work-media">
+                    <OverviewPhoto
+                      photo={item.photo}
+                      alt={item.title.en}
+                      widths={[480, 720, 960]}
+                      sizes="(max-width: 639px) 100vw, (max-width: 1023px) 50vw, 33vw"
+                      quality={85}
+                      className="work-photo-img"
+                    />
+                  </div>
+                )}
+                <div class="work-card-body">
+                  <div class="work-card-top">
+                    <span class="work-type-tag">
+                      <span class="i18n-zh">{item.type.zh}</span>
+                      <span class="i18n-en">{item.type.en}</span>
+                    </span>
+                    <span class="ext-arrow work-arrow" aria-hidden="true">↗</span>
+                  </div>
+                  <h3 class="sub-card-title work-title">
+                    <span class="i18n-zh">{item.title.zh}</span>
+                    <span class="i18n-en">{item.title.en}</span>
+                  </h3>
+                  <p class="sub-card-text work-caption">
+                    <span class="i18n-zh">{item.caption.zh}</span>
+                    <span class="i18n-en">{item.caption.en}</span>
+                  </p>
+                  {host && <span class="work-host">{host}</span>}
+                </div>
+              </a>
+            ) : (
+              <article class="sub-card work-card">
+                {item.photo.image && (
+                  <div class="work-media">
+                    <OverviewPhoto
+                      photo={item.photo}
+                      alt={item.title.en}
+                      widths={[480, 720, 960]}
+                      sizes="(max-width: 639px) 100vw, (max-width: 1023px) 50vw, 33vw"
+                      quality={85}
+                      className="work-photo-img"
+                    />
+                  </div>
+                )}
+                <div class="work-card-body">
+                  <div class="work-card-top">
+                    <span class="work-type-tag">
+                      <span class="i18n-zh">{item.type.zh}</span>
+                      <span class="i18n-en">{item.type.en}</span>
+                    </span>
+                  </div>
+                  <h3 class="sub-card-title work-title">
+                    <span class="i18n-zh">{item.title.zh}</span>
+                    <span class="i18n-en">{item.title.en}</span>
+                  </h3>
+                  <p class="sub-card-text work-caption">
+                    <span class="i18n-zh">{item.caption.zh}</span>
+                    <span class="i18n-en">{item.caption.en}</span>
+                  </p>
+                </div>
+              </article>
+            );
+          })}
+        </div>
+      )}
+    </div>
+  </section>
+)}
+
+<!-- d. Training Info Bar -->
+<section class="section subteam-section subteam-section--tight" aria-labelledby="training-schedule-heading">
+  <div class="container">
+    <div class="training-bar">
+      <div class="training-bar-lead">
+        <span class="training-bar-eyebrow" id="training-schedule-heading">
+          {subteam.trainingSchedule.eyebrow}
+        </span>
+        <div class="training-bar-primary">
+          <span class="weekday-pill">
+            <span class="i18n-zh">{subteam.trainingSchedule.primaryDays.zh}</span>
+            <span class="i18n-en">{subteam.trainingSchedule.primaryDays.en}</span>
+          </span>
+          <span class="training-bar-time">{subteam.trainingSchedule.primaryTime}</span>
+        </div>
+        <p class="training-bar-sublabel">
+          <span class="i18n-zh">{subteam.trainingSchedule.primaryLabel.zh}</span>
+          <span class="i18n-en">{subteam.trainingSchedule.primaryLabel.en}</span>
+        </p>
+      </div>
+
+      <div class="training-bar-details">
+        <dl class="schedule-rows">
+          {subteam.trainingSchedule.rows.map((row) => (
+            <div class="schedule-row">
+              <dt class="schedule-tag">
+                <span class="i18n-zh">{row.tag.zh}</span>
+                <span class="i18n-en">{row.tag.en}</span>
+              </dt>
+              <dd class="schedule-text">
+                <span class="i18n-zh">{row.text.zh}</span>
+                <span class="i18n-en">{row.text.en}</span>
+              </dd>
+            </div>
+          ))}
+        </dl>
+        {(subteam.trainingSchedule.note.zh || subteam.trainingSchedule.note.en) && (
+          <p class="schedule-note">
+            <span class="i18n-zh">{subteam.trainingSchedule.note.zh}</span>
+            <span class="i18n-en">{subteam.trainingSchedule.note.en}</span>
+          </p>
+        )}
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- e. Training Path (vertical steps) -->
+<section class="section subteam-section" aria-labelledby="training-path-heading">
+  <div class="container">
+    <SectionHeader
+      eyebrow={subteam.trainingPath.eyebrow}
+      title={subteam.trainingPath.title}
+      headingId="training-path-heading"
+    />
+
+    <ol class="training-steps">
+      {subteam.trainingPath.stages.map((stage) => (
+        <li class="training-step">
+          <div class="training-step-marker" aria-hidden="true">
+            <span class="training-step-num">{stage.number}</span>
+          </div>
+          <div class="sub-card training-step-card">
+            <div class="training-step-meta">
+              <span class="level-badge">
+                <span class="i18n-zh">{stage.level.zh}</span>
+                <span class="i18n-en">{stage.level.en}</span>
+              </span>
+              <span class="period-label">
+                <span class="i18n-zh">{stage.period.zh}</span>
+                <span class="i18n-en">{stage.period.en}</span>
+              </span>
+            </div>
+            <h3 class="sub-card-title">
+              <span class="i18n-zh">{stage.title.zh}</span>
+              <span class="i18n-en">{stage.title.en}</span>
+            </h3>
+            <p class="sub-card-text">
+              <span class="i18n-zh">{stage.text.zh}</span>
+              <span class="i18n-en">{stage.text.en}</span>
+            </p>
+          </div>
+        </li>
+      ))}
+    </ol>
+  </div>
+</section>
+
+<!-- f. Tools & Equipment (tag chips) -->
+{subteam.tools.groups.length > 0 && (
+  <section class="section subteam-section" aria-labelledby="tools-heading">
+    <div class="container">
+      <SectionHeader
+        eyebrow={subteam.tools.eyebrow}
+        title={subteam.tools.title}
+        headingId="tools-heading"
+      />
+
+      <div class="tools-groups">
+        {subteam.tools.groups.map((grp) => {
+          const hasCategory = Boolean(grp.category.zh || grp.category.en);
+          return (
+            <div class:list={['tools-group', { 'tools-group--categorized': hasCategory }]}>
+              {hasCategory && (
+                <h3 class="tools-cat-label">
+                  <span class="i18n-zh">{grp.category.zh}</span>
+                  <span class="i18n-en">{grp.category.en}</span>
+                </h3>
+              )}
+              <ul class="tools-chip-list">
+                {grp.tags.map((tag) => (
+                  <li class="tool-chip">
+                    <span class="i18n-zh">{tag.zh}</span>
+                    <span class="i18n-en">{tag.en}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          );
+        })}
+      </div>
+    </div>
+  </section>
+)}
+
+<!-- g. Closing CTA -->
+<section class="section cta-section" aria-labelledby="subteam-cta-heading">
+  <div class="container">
+    <div class="sub-card subteam-cta-box">
+      <div class="subteam-cta-text">
+        <h2 id="subteam-cta-heading" class="section-title athletic-heading subteam-cta-title">
+          <span class="i18n-en">{subteam.cta.title}</span>
+          <span class="i18n-zh">
+            {ctaSloganParts.map((part) => (
+              <span class="slogan-line">{part}</span>
+            ))}
+          </span>
+        </h2>
+        <p class="section-subtitle subteam-cta-desc">
+          <span class="i18n-zh">{subteam.cta.description.zh}</span>
+          <span class="i18n-en">{subteam.cta.description.en}</span>
+        </p>
+      </div>
+      <div class="subteam-cta-actions">
+        {subteam.cta.buttons.map((btn, idx) => (
+          <a href={btn.href} class:list={['btn', idx === 0 ? 'btn-primary' : 'btn-outline']}>
+            <span class="i18n-zh">{btn.label.zh}</span>
+            <span class="i18n-en">{btn.label.en}</span>
+            <span aria-hidden="true">→</span>
+          </a>
+        ))}
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  /* a. Full-Bleed Hero */
+  .subteam-hero {
+    position: relative;
+    width: 100%;
+    height: 70svh;
+    min-height: 480px;
+    display: flex;
+    align-items: flex-end;
+    overflow: hidden;
+    background-color: var(--color-nav);
+  }
+
+  .subteam-hero-media {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+  }
+
+  .subteam-hero-media :global(.subteam-hero-img) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center 30%;
+    display: block;
+  }
+
+  .subteam-hero-blueprint {
+    position: absolute;
+    inset: 0;
+    background-color: var(--color-nav);
+    background-image:
+      radial-gradient(circle at 82% 24%, rgba(242, 153, 68, 0.14) 0%, transparent 48%),
+      linear-gradient(155deg, #0a0a0a 0%, #151515 58%, #1e1711 100%);
+  }
+
+  .subteam-hero-blueprint::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background-image:
+      linear-gradient(to right, rgba(242, 153, 68, 0.06) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(242, 153, 68, 0.06) 1px, transparent 1px);
+    background-size: 40px 40px;
+    pointer-events: none;
+  }
+
+  .subteam-hero-top-gradient {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 144px;
+    background: linear-gradient(to bottom, rgba(0, 0, 0, 0.65), transparent);
+    z-index: 1;
+    pointer-events: none;
+  }
+
+  .subteam-hero-gradient {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 70%;
+    background: linear-gradient(
+      to top,
+      rgba(0, 0, 0, 0.84) 0%,
+      rgba(0, 0, 0, 0.55) 48%,
+      transparent 100%
+    );
+    z-index: 2;
+    pointer-events: none;
+  }
+
+  .subteam-hero-inner {
+    position: relative;
+    z-index: 3;
+    padding-bottom: 48px;
+    max-width: 880px;
+  }
+
+  .subteam-eyebrow {
+    display: inline-block;
+    font-family: var(--font-display);
+    font-size: 0.85rem;
+    font-weight: 700;
+    letter-spacing: 0.2em;
+    color: var(--color-accent);
+    text-transform: uppercase;
+    margin-bottom: 10px;
+  }
+
+  .subteam-hero-title {
+    font-family: var(--font-display);
+    font-size: clamp(2.4rem, 6vw, 4.5rem);
+    font-weight: 800;
+    font-style: italic;
+    line-height: 1.05;
+    letter-spacing: -0.02em;
+    color: var(--color-text);
+    margin: 0 0 12px;
+  }
+
+  .subteam-hero-name-zh {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    font-family: var(--font-sans);
+    font-size: clamp(1.1rem, 2vw, 1.4rem);
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    color: var(--color-text);
+    margin: 0 0 14px;
+  }
+
+  .subteam-hero-name-zh::before {
+    content: '';
+    display: inline-block;
+    width: 18px;
+    height: 3px;
+    background-color: var(--color-accent);
+    flex-shrink: 0;
+  }
+
+  .subteam-hero-subtitle {
+    font-size: clamp(1rem, 1.5vw, 1.15rem);
+    line-height: 1.65;
+    color: var(--color-text-muted);
+    max-width: 680px;
+    margin: 0;
+  }
+
+  /* Shared section & card styles */
+  .subteam-section {
+    padding: 48px 0;
+  }
+
+  .subteam-section--tight {
+    padding: 32px 0;
+  }
+
+  .sub-card {
+    background-color: var(--color-card);
+    border: 1px solid var(--color-card-border);
+    border-radius: var(--radius-md);
+    padding: 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .sub-card--link {
+    transition:
+      border-color 200ms cubic-bezier(0.16, 1, 0.3, 1),
+      transform 200ms cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  .sub-card--link:hover {
+    border-color: var(--color-accent);
+    transform: translateY(-2px);
+  }
+
+  .sub-card--link:focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 3px;
+    border-color: var(--color-accent);
+  }
+
+  .card-num {
+    font-family: var(--font-display);
+    font-size: 0.85rem;
+    font-weight: 800;
+    letter-spacing: 0.12em;
+    color: var(--color-accent);
+    line-height: 1;
+  }
+
+  .sub-card-title {
+    font-family: var(--font-display);
+    font-size: 1.18rem;
+    font-weight: 700;
+    line-height: 1.35;
+    color: var(--color-text);
+    margin: 0;
+  }
+
+  .sub-card-text {
+    font-size: 0.95rem;
+    line-height: 1.7;
+    color: var(--color-text-muted);
+    margin: 0;
+  }
+
+  .ext-arrow {
+    font-family: var(--font-display);
+    font-weight: 700;
+    color: var(--color-accent);
+    flex-shrink: 0;
+    transition: transform 200ms cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  /* b. Duty cards (3 columns desktop, 1 column mobile) */
+  .duty-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 16px;
+  }
+
+  .duty-card {
+    height: 100%;
+  }
+
+  /* c1. Mechatronics — 5-Step Build Process with faint blueprint grid */
+  .blueprint-panel {
+    position: relative;
+    padding: 24px;
+    border-radius: var(--radius-md);
+    border: 1px solid rgba(242, 153, 68, 0.18);
+    background-color: #141414;
+    background-image:
+      linear-gradient(to right, rgba(242, 153, 68, 0.06) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(242, 153, 68, 0.06) 1px, transparent 1px);
+    background-size: 32px 32px;
+  }
+
+  .process-steps {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  .process-step {
+    display: grid;
+    grid-template-columns: 40px minmax(0, 1fr);
+    gap: 14px;
+    align-items: stretch;
+  }
+
+  .process-track {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+
+  .process-node {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    background-color: var(--color-accent);
+    color: var(--color-on-accent);
+    font-family: var(--font-display);
+    font-size: 0.82rem;
+    font-weight: 800;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  .process-connector {
+    width: 2px;
+    flex: 1;
+    min-height: 16px;
+    margin-top: 6px;
+    background-color: rgba(242, 153, 68, 0.35);
+  }
+
+  .process-card {
+    background-color: rgba(42, 42, 42, 0.92);
+    border: 1px solid var(--color-card-border);
+    border-radius: var(--radius-md);
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .process-photo-wrap {
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    overflow: hidden;
+    background-color: #161616;
+  }
+
+  .process-photo-wrap :global(.process-photo-img) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+
+  .process-card-body {
+    padding: 18px 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    flex: 1;
+  }
+
+  .process-title {
+    font-family: var(--font-display);
+    font-size: 1.08rem;
+    font-weight: 700;
+    line-height: 1.3;
+    color: var(--color-text);
+    margin: 0;
+  }
+
+  .process-text {
+    font-size: 0.9rem;
+    line-height: 1.65;
+    color: var(--color-text-muted);
+    margin: 0;
+  }
+
+  /* c2. Programming — Terminal Tech Stack */
+  .terminal-card {
+    background-color: var(--color-nav);
+    border: 1px solid rgba(242, 153, 68, 0.25);
+    border-radius: var(--radius-md);
+    overflow: hidden;
+    font-family: ui-monospace, 'Cascadia Mono', 'SFMono-Regular', Menlo, Monaco, Consolas, monospace;
+  }
+
+  .terminal-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 12px 18px;
+    background-color: #141414;
+    border-bottom: 1px solid var(--color-card-border);
+  }
+
+  .terminal-dots {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+  }
+
+  .term-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background-color: rgba(255, 255, 255, 0.22);
+  }
+
+  .term-dot--accent {
+    background-color: var(--color-accent);
+  }
+
+  .terminal-title {
+    font-size: 0.78rem;
+    color: var(--color-text-muted);
+    letter-spacing: 0.04em;
+  }
+
+  .terminal-body {
+    padding: 22px 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    overflow-x: auto;
+  }
+
+  .term-cmd-line {
+    font-size: 0.96rem;
+    font-weight: 700;
+    color: var(--color-accent);
+    line-height: 1.5;
+  }
+
+  .term-rows {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin: 0;
+  }
+
+  .term-row {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 2px;
+    font-size: 0.92rem;
+    line-height: 1.6;
+  }
+
+  .term-key {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    color: var(--color-text-muted);
+    font-weight: 600;
+  }
+
+  .term-gt {
+    color: var(--color-accent);
+    font-weight: 700;
+  }
+
+  .term-val {
+    color: var(--color-text);
+    margin: 0;
+    padding-left: 18px;
+    word-break: break-word;
+  }
+
+  .term-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 44px;
+    padding: 4px 2px;
+    margin: -10px 0;
+    color: var(--color-accent);
+    text-decoration: underline;
+    text-underline-offset: 4px;
+    transition: color 200ms cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  .term-link:hover {
+    color: var(--color-accent-dark);
+  }
+
+  .term-link:hover .ext-arrow {
+    transform: translate(2px, -2px);
+  }
+
+  .term-link:focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 2px;
+    border-radius: 4px;
+  }
+
+  /* c2. Programming — 3x2 Subsystems Diagram */
+  .subsystems-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 14px;
+  }
+
+  .subsystem-tile {
+    position: relative;
+    background-color: var(--color-card);
+    border: 1px solid var(--color-card-border);
+    border-top: 2px solid var(--color-accent);
+    border-radius: var(--radius-md);
+    padding: 20px 22px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .subsystem-index {
+    font-family: ui-monospace, 'Cascadia Mono', 'SFMono-Regular', Menlo, monospace;
+    font-size: 0.76rem;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    color: var(--color-accent);
+    margin-bottom: 4px;
+  }
+
+  .subsystem-en {
+    font-family: var(--font-display);
+    font-size: 1.15rem;
+    font-weight: 700;
+    color: var(--color-text);
+    line-height: 1.3;
+  }
+
+  .subsystem-zh {
+    font-size: 0.88rem;
+    color: var(--color-text-muted);
+    line-height: 1.5;
+  }
+
+  /* c2. Programming — Open-Source Repo Cards (matching ResourcePage) */
+  .repo-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 16px;
+  }
+
+  .repo-card {
+    height: 100%;
+  }
+
+  .repo-card-top {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  .repo-name {
+    font-family: var(--font-display);
+    font-size: 1.1rem;
+    font-weight: 700;
+    line-height: 1.35;
+    color: var(--color-text);
+    word-break: break-word;
+    overflow-wrap: anywhere;
+    margin: 0;
+    transition: color 200ms cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  .sub-card--link:hover .repo-name {
+    color: var(--color-accent);
+  }
+
+  .sub-card--link:hover .repo-arrow,
+  .sub-card--link:hover .work-arrow {
+    transform: translate(2px, -2px);
+  }
+
+  .repo-desc {
+    flex: 1;
+  }
+
+  .repo-meta {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 4px;
+  }
+
+  .lang-badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 2px 10px;
+    border-radius: 999px;
+    border: 1px solid var(--color-accent);
+    font-family: var(--font-display);
+    font-size: 0.78rem;
+    font-weight: 700;
+    color: var(--color-accent);
+    line-height: 1.5;
+  }
+
+  .meta-tag {
+    display: inline-flex;
+    align-items: center;
+    padding: 2px 10px;
+    border-radius: 999px;
+    border: 1px solid var(--color-card-border);
+    background-color: var(--color-bg);
+    font-size: 0.78rem;
+    font-weight: 600;
+    color: var(--color-text-muted);
+    line-height: 1.5;
+  }
+
+  /* c3. Marketing — Social Stats Row + Work Wall */
+  .social-stats-wrap {
+    margin-bottom: 28px;
+  }
+
+  .social-stats-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 16px;
+  }
+
+  .social-stat-card {
+    align-items: flex-start;
+    gap: 4px;
+  }
+
+  .social-stats-asof {
+    margin-top: 10px;
+    font-size: 0.85rem;
+    color: var(--color-text-muted);
+  }
+
+  .work-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 16px;
+  }
+
+  .work-card {
+    padding: 0;
+    overflow: hidden;
+    height: 100%;
+  }
+
+  .work-media {
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    overflow: hidden;
+    background-color: #161616;
+  }
+
+  .work-media :global(.work-photo-img) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+
+  .work-card-body {
+    padding: 22px 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    flex: 1;
+  }
+
+  .work-card-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  .work-type-tag {
+    display: inline-flex;
+    align-items: center;
+    padding: 3px 10px;
+    border-radius: 999px;
+    border: 1px solid rgba(242, 153, 68, 0.55);
+    font-size: 0.76rem;
+    font-weight: 700;
+    color: var(--color-accent);
+    line-height: 1.4;
+  }
+
+  .work-title {
+    transition: color 200ms cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  .sub-card--link:hover .work-title {
+    color: var(--color-accent);
+  }
+
+  .work-caption {
+    flex: 1;
+  }
+
+  .work-host {
+    font-family: ui-monospace, 'Cascadia Mono', 'SFMono-Regular', Menlo, monospace;
+    font-size: 0.78rem;
+    color: var(--color-text-muted);
+    opacity: 0.85;
+    margin-top: 4px;
+  }
+
+  /* d. Training Info Bar */
+  .training-bar {
+    background-color: var(--color-card);
+    border: 1px solid rgba(242, 153, 68, 0.35);
+    border-left: 4px solid var(--color-accent);
+    border-radius: var(--radius-md);
+    padding: 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+  }
+
+  .training-bar-lead {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .training-bar-eyebrow {
+    font-family: var(--font-display);
+    font-size: 0.76rem;
+    font-weight: 700;
+    letter-spacing: 0.18em;
+    color: var(--color-accent);
+    text-transform: uppercase;
+  }
+
+  .training-bar-primary {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+
+  .weekday-pill {
+    display: inline-flex;
+    align-items: center;
+    padding: 6px 14px;
+    border-radius: var(--radius-sm);
+    background-color: var(--color-accent);
+    color: var(--color-on-accent);
+    font-family: var(--font-display);
+    font-size: 0.92rem;
+    font-weight: 800;
+    letter-spacing: 0.03em;
+    line-height: 1.2;
+  }
+
+  .training-bar-time {
+    font-family: var(--font-display);
+    font-size: clamp(1.25rem, 2.5vw, 1.55rem);
+    font-weight: 800;
+    color: var(--color-text);
+    letter-spacing: -0.01em;
+  }
+
+  .training-bar-sublabel {
+    font-size: 0.92rem;
+    color: var(--color-text-muted);
+    margin: 0;
+  }
+
+  .training-bar-details {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    padding-top: 16px;
+    border-top: 1px solid var(--color-card-border);
+  }
+
+  .schedule-rows {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin: 0;
+  }
+
+  .schedule-row {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 6px;
+  }
+
+  .schedule-tag {
+    display: inline-flex;
+    align-items: center;
+    padding: 3px 10px;
+    border-radius: 999px;
+    border: 1px solid var(--color-accent);
+    font-size: 0.78rem;
+    font-weight: 700;
+    color: var(--color-accent);
+    line-height: 1.4;
+    white-space: nowrap;
+  }
+
+  .schedule-text {
+    font-size: 0.94rem;
+    color: var(--color-text);
+    margin: 0;
+    line-height: 1.55;
+  }
+
+  .schedule-note {
+    font-size: 0.88rem;
+    color: var(--color-text-muted);
+    margin: 2px 0 0;
+  }
+
+  /* e. Training Path (Vertical steps) */
+  .training-steps {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+  }
+
+  .training-step {
+    position: relative;
+    display: grid;
+    grid-template-columns: 40px minmax(0, 1fr);
+    gap: 16px;
+    align-items: stretch;
+  }
+
+  .training-step:not(:last-child)::before {
+    content: '';
+    position: absolute;
+    left: 19px;
+    top: 40px;
+    bottom: -24px;
+    width: 2px;
+    background-color: rgba(242, 153, 68, 0.3);
+  }
+
+  .training-step-marker {
+    display: flex;
+    justify-content: center;
+    padding-top: 4px;
+  }
+
+  .training-step-num {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    background-color: var(--color-bg);
+    border: 2px solid var(--color-accent);
+    color: var(--color-accent);
+    font-family: var(--font-display);
+    font-size: 0.84rem;
+    font-weight: 800;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    z-index: 1;
+  }
+
+  .training-step-card {
+    gap: 10px;
+  }
+
+  .training-step-meta {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+
+  .level-badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 3px 12px;
+    border-radius: 999px;
+    background-color: var(--color-accent);
+    color: var(--color-on-accent);
+    font-family: var(--font-display);
+    font-size: 0.78rem;
+    font-weight: 800;
+    line-height: 1.4;
+  }
+
+  .period-label {
+    font-family: var(--font-display);
+    font-size: 0.86rem;
+    font-weight: 600;
+    color: var(--color-text-muted);
+  }
+
+  /* f. Tools & Equipment (Tag Chips) */
+  .tools-groups {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+  }
+
+  .tools-group--categorized {
+    background-color: var(--color-card);
+    border: 1px solid var(--color-card-border);
+    border-radius: var(--radius-md);
+    padding: 20px 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .tools-cat-label {
+    font-family: var(--font-display);
+    font-size: 0.85rem;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    color: var(--color-accent);
+    text-transform: uppercase;
+    margin: 0;
+  }
+
+  .tools-chip-list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+
+  .tool-chip {
+    display: inline-flex;
+    align-items: center;
+    padding: 8px 16px;
+    border-radius: 999px;
+    background-color: var(--color-bg);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    font-size: 0.9rem;
+    font-weight: 500;
+    color: var(--color-text);
+    line-height: 1.3;
+  }
+
+  .tools-group:not(.tools-group--categorized) .tool-chip {
+    background-color: var(--color-card);
+  }
+
+  /* g. Closing CTA (matching ResourcePage & SteamPage) */
+  .subteam-cta-box {
+    padding: 24px;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 24px;
+  }
+
+  .subteam-cta-text {
+    min-width: 0;
+  }
+
+  .subteam-cta-title {
+    font-family: var(--font-display);
+    font-size: clamp(1.75rem, 2.6vw, 2.25rem);
+    font-weight: 800;
+    font-style: italic;
+    line-height: 1.15;
+    letter-spacing: -0.02em;
+    color: var(--color-text);
+    margin: 0;
+  }
+
+  .subteam-cta-desc {
+    margin-top: 12px;
+    margin-bottom: 0;
+  }
+
+  .subteam-cta-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+
+  .subteam-cta-actions .btn {
+    min-height: 44px;
+    transition:
+      background-color 200ms cubic-bezier(0.16, 1, 0.3, 1),
+      color 200ms cubic-bezier(0.16, 1, 0.3, 1),
+      border-color 200ms cubic-bezier(0.16, 1, 0.3, 1),
+      transform 200ms cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  .subteam-cta-actions .btn:focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 3px;
+  }
+
+  .slogan-line {
+    display: block;
+    white-space: nowrap;
+  }
+
+  /* Responsive Breakpoints (Mobile-first) */
+  @media (min-width: 640px) {
+    .subsystems-grid,
+    .work-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .term-row {
+      grid-template-columns: 140px minmax(0, 1fr);
+      gap: 12px;
+      align-items: baseline;
+    }
+
+    .term-val {
+      padding-left: 0;
+    }
+
+    .schedule-row {
+      flex-direction: row;
+      align-items: center;
+      gap: 12px;
+    }
+  }
+
+  @media (min-width: 768px) {
+    .subteam-hero-inner {
+      padding-bottom: 56px;
+    }
+
+    .subteam-section {
+      padding: 64px 0;
+    }
+
+    .subteam-section--tight {
+      padding: 40px 0;
+    }
+
+    .duty-grid {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 24px;
+    }
+
+    .repo-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 24px;
+    }
+
+    .work-grid {
+      gap: 24px;
+    }
+
+    .training-bar {
+      padding: 28px 32px;
+      flex-direction: row;
+      align-items: center;
+      justify-content: space-between;
+      gap: 36px;
+    }
+
+    .training-bar-lead {
+      flex: 0 0 auto;
+    }
+
+    .training-bar-details {
+      flex: 1;
+      padding-top: 0;
+      padding-left: 32px;
+      border-top: none;
+      border-left: 1px solid var(--color-card-border);
+    }
+
+    .subteam-cta-box {
+      padding: 32px 40px;
+      flex-direction: row;
+      align-items: center;
+      justify-content: space-between;
+      gap: 32px;
+    }
+
+    .subteam-cta-text {
+      flex: 1 1 380px;
+    }
+
+    .slogan-line {
+      display: inline;
+    }
+  }
+
+  @media (min-width: 900px) {
+    .subsystems-grid {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 18px;
+    }
+  }
+
+  @media (min-width: 1024px) {
+    /* Horizontal 5-step Build Process on desktop */
+    .blueprint-panel {
+      padding: 32px 28px;
+    }
+
+    .process-steps {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .process-step {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .process-track {
+      flex-direction: row;
+      align-items: center;
+    }
+
+    .process-connector {
+      width: auto;
+      height: 2px;
+      min-height: 0;
+      margin-top: 0;
+      margin-left: 8px;
+      margin-right: -14px;
+      flex: 1;
+    }
+
+    .process-card {
+      flex: 1;
+    }
+
+    .repo-grid,
+    .work-grid {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+</style>

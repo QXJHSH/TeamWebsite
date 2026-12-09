@@ -6,8 +6,15 @@ import SponsorPage from '../../components/SponsorPage.astro';
 import TeamPage from '../../components/TeamPage.astro';
 import ResourcePage from '../../components/ResourcePage.astro';
 import SteamPage from '../../components/SteamPage.astro';
+import SubteamPage from '../../components/SubteamPage.astro';
 import type { SubTab } from '../../components/Navbar.astro';
-import { getAllTopics, type TopicData } from '../../lib/content';
+import { getAllTopics, type SubteamSlug, type TopicData } from '../../lib/content';
+
+const SUBTEAM_SLUGS = new Set<SubteamSlug>([
+  'mechatronics',
+  'programming-controls',
+  'marketing-management',
+]);
 
 export function getStaticPaths() {
   const topics = getAllTopics();
@@ -44,7 +51,14 @@ const subTabs: SubTab[] = topic.isMultiPage
   description={topic.subtitle.en}
   subTabs={subTabs}
   currentPath={`/${topic.slug}`}
-  overlayNav={topic.isMultiPage || topic.slug === 'sponsor' || topic.slug === 'team' || topic.slug === 'resource' || topic.slug === 'steam'}
+  overlayNav={
+    topic.isMultiPage ||
+    topic.slug === 'sponsor' ||
+    topic.slug === 'team' ||
+    topic.slug === 'resource' ||
+    topic.slug === 'steam' ||
+    SUBTEAM_SLUGS.has(topic.slug as SubteamSlug)
+  }
 >
   {topic.isMultiPage ? (
     <ImpactOverview topic={topic} />
@@ -56,6 +70,8 @@ const subTabs: SubTab[] = topic.isMultiPage
     <ResourcePage />
   ) : topic.slug === 'steam' ? (
     <SteamPage />
+  ) : SUBTEAM_SLUGS.has(topic.slug as SubteamSlug) ? (
+    <SubteamPage slug={topic.slug as SubteamSlug} />
   ) : (
     <>
       <TopicHero
