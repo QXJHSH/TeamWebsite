@@ -1,0 +1,1006 @@
+---
+import { Image } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
+import { resolveContentImage } from '../lib/content';
+
+interface ImpactCarouselSlide {
+  index: string;
+  eyebrow: string;
+  titleEn: string;
+  titleZh: string;
+  descZh: string;
+  descEn: string;
+  href: string;
+  imagePath: string;
+  objectPosition: string;
+  image: ImageMetadata | null;
+}
+
+const HERO_WIDTHS = [640, 1024, 1440, 1920, 2560, 3200];
+
+function getEffectiveWidths(img: ImageMetadata): number[] {
+  const maxWidth = Math.min(img.width, 3200);
+  const filtered = HERO_WIDTHS.filter((w) => w <= maxWidth);
+  if (filtered.length === 0) return [maxWidth];
+  return filtered;
+}
+
+const slides: ImpactCarouselSlide[] = [
+  {
+    index: '01',
+    eyebrow: 'STUDENT CAMPS',
+    titleEn: 'Student Camps',
+    titleZh: '學生營隊',
+    descZh: '帶國中小學生動手做，從發光卡片開始，讓第一次接觸科技的孩子也能完成自己的作品。',
+    descEn: 'Hands-on camps where younger students build their first tech projects, starting with light-up cards.',
+    href: '/impact/student-camps',
+    imagePath: '03_STEAM/照片/paper-circuit.jpg',
+    objectPosition: 'center 30%',
+    image: resolveContentImage('03_STEAM/照片/paper-circuit.jpg'),
+  },
+  {
+    index: '02',
+    eyebrow: 'STEAM COURSES',
+    titleEn: 'STEAM Courses',
+    titleZh: 'STEAM 課程',
+    descZh: '在國中課堂帶入 MATRIX 機器人，讓學生把設計、程式和團隊合作用在真正的任務上。',
+    descEn: 'We bring MATRIX robotics into junior-high classes, where students apply design, coding, and teamwork to real challenges.',
+    href: '/steam',
+    imagePath: '03_STEAM/照片/stage-junior.jpg',
+    objectPosition: 'center 45%',
+    image: resolveContentImage('03_STEAM/照片/stage-junior.jpg'),
+  },
+  {
+    index: '03',
+    eyebrow: 'TEACHER WORKSHOPS',
+    titleEn: 'Teacher Workshops',
+    titleZh: '教師研習',
+    descZh: '和老師分享我們的教材與教學經驗，讓更多學校能自己開設機器人與 STEAM 課程。',
+    descEn: 'We share our materials and teaching experience so more schools can run their own robotics and STEAM classes.',
+    href: '/impact/teacher-workshops',
+    imagePath: '01_Impact/02_教師研習/照片/hero-04.jpg',
+    objectPosition: 'center 35%',
+    image: resolveContentImage('01_Impact/02_教師研習/照片/hero-04.jpg'),
+  },
+  {
+    index: '04',
+    eyebrow: 'EDUCATION KITS',
+    titleEn: 'Education Kits',
+    titleZh: '教育材料包',
+    descZh: '把課程整理成材料包，讓其他學校拿到就能直接上課。',
+    descEn: 'We package our lessons into ready-to-use kits that other schools can teach right away.',
+    href: '/impact/education-kits',
+    imagePath: '01_Impact/03_教育材料包/照片/hero-04.jpg',
+    objectPosition: 'center 35%',
+    image: resolveContentImage('01_Impact/03_教育材料包/照片/hero-04.jpg'),
+  },
+  {
+    index: '05',
+    eyebrow: 'OUTREACH',
+    titleEn: 'Outreach',
+    titleZh: '教育推廣',
+    descZh: '走出校園參加活動和展演，讓更多人認識 FIRST 和機器人教育。',
+    descEn: 'We take robotics beyond campus through events and demos, introducing more people to FIRST and STEM.',
+    href: '/impact/outreach',
+    imagePath: '01_Impact/04_教育推廣/照片/hero-02.jpg',
+    objectPosition: 'center 30%',
+    image: resolveContentImage('01_Impact/04_教育推廣/照片/hero-02.jpg'),
+  },
+  {
+    index: '06',
+    eyebrow: 'OPEN RESOURCES',
+    titleEn: 'Open Resources',
+    titleZh: '資源分享',
+    descZh: '公開我們的程式、設計和經驗，幫新隊伍少走彎路，讓更多新巢長出來。',
+    descEn: 'We open our code, designs, and lessons learned to help new teams grow, From One Nest to Many.',
+    href: '/resource',
+    imagePath: '03_Resource/照片/hero.jpg',
+    objectPosition: 'center 30%',
+    image: resolveContentImage('03_Resource/照片/hero.jpg'),
+  },
+];
+
+const totalCount = String(slides.length).padStart(2, '0');
+---
+
+<section
+  class="impact-carousel-hero"
+  data-hero-full
+  data-impact-carousel
+  aria-roledescription="carousel"
+  aria-label="FRC 10114 Impact Highlights"
+>
+  <!-- Background crossfade photo layer -->
+  <div class="hero-bg-layer" aria-hidden="true">
+    {slides.map((slide, idx) => (
+      <div
+        class:list={['hero-bg-slide', { 'is-active': idx === 0 }]}
+        data-carousel-bg={idx}
+      >
+        {slide.image && (
+          <Image
+            src={slide.image}
+            alt=""
+            widths={getEffectiveWidths(slide.image)}
+            sizes="100vw"
+            quality={85}
+            format="webp"
+            loading={idx === 0 ? 'eager' : 'lazy'}
+            fetchpriority={idx === 0 ? 'high' : undefined}
+            class="hero-bg-img"
+            style={`object-position: ${slide.objectPosition};`}
+          />
+        )}
+      </div>
+    ))}
+  </div>
+
+  <!-- Dark scrim layers for WCAG AA text contrast -->
+  <div class="hero-scrim-base" aria-hidden="true"></div>
+  <div class="hero-scrim-top" aria-hidden="true"></div>
+  <div class="hero-scrim-bottom" aria-hidden="true"></div>
+  <div class="hero-scrim-left" aria-hidden="true"></div>
+
+  <!-- Foreground content -->
+  <div class="container hero-foreground">
+    <!-- Fixed layer: stays stationary while slides transition -->
+    <header class="hero-fixed">
+      <div class="hero-fixed-eyebrow-row">
+        <span class="hero-skew-bar" aria-hidden="true"></span>
+        <p class="hero-fixed-eyebrow">FRC 10114 · IMPACT</p>
+      </div>
+      <h1 class="hero-fixed-title">From One Nest to Many</h1>
+      <p class="hero-fixed-subtitle i18n-zh">從一個巢出發，遍及整片森林</p>
+    </header>
+
+    <!-- Bottom carousel content + controls -->
+    <div class="hero-bottom">
+      <!-- Dynamic slide content layer -->
+      <div class="hero-slides-stage" data-carousel-stage aria-live="off">
+        {slides.map((slide, idx) => (
+          <article
+            class:list={['hero-slide-content', { 'is-active': idx === 0 }]}
+            data-carousel-panel={idx}
+            role="group"
+            aria-roledescription="slide"
+            aria-label={`${idx + 1} of ${slides.length}: ${slide.titleEn}`}
+            aria-hidden={idx === 0 ? 'false' : 'true'}
+          >
+            <div class="hero-slide-meta">
+              <span class="hero-slide-index">{slide.index} / {totalCount}</span>
+              <span class="hero-slide-divider" aria-hidden="true"></span>
+              <span class="hero-slide-eyebrow">{slide.eyebrow}</span>
+            </div>
+
+            <h2 class="hero-slide-title">
+              <span class="i18n-zh">{slide.titleZh}</span>
+              <span class="i18n-en">{slide.titleEn}</span>
+            </h2>
+
+            <p class="hero-slide-desc">
+              <span class="i18n-zh">{slide.descZh}</span>
+              <span class="i18n-en">{slide.descEn}</span>
+            </p>
+
+            <div class="hero-slide-actions">
+              <a
+                href={slide.href}
+                class="btn btn-primary hero-slide-cta"
+                tabindex={idx === 0 ? 0 : -1}
+                data-carousel-cta
+              >
+                <span class="i18n-zh">了解更多</span>
+                <span class="i18n-en">Learn more</span>
+                <span aria-hidden="true">&rarr;</span>
+              </a>
+            </div>
+          </article>
+        ))}
+      </div>
+
+      <!-- Controls bar: 44px circular thumbnails, orange progress bar, pause/play toggle -->
+      <div class="hero-controls">
+        <div class="hero-thumbs" role="group" aria-label="Choose impact slide">
+          {slides.map((slide, idx) => (
+            <button
+              type="button"
+              class:list={['hero-thumb-btn', { 'is-active': idx === 0 }]}
+              data-carousel-thumb={idx}
+              aria-label={`${slide.index} ${slide.titleEn} / ${slide.titleZh}`}
+              aria-current={idx === 0 ? 'true' : 'false'}
+            >
+              {slide.image ? (
+                <Image
+                  src={slide.image}
+                  alt=""
+                  width={160}
+                  quality={80}
+                  format="webp"
+                  loading="eager"
+                  class="hero-thumb-img"
+                  style={`object-position: ${slide.objectPosition};`}
+                />
+              ) : (
+                <span class="hero-thumb-fallback">{slide.index}</span>
+              )}
+            </button>
+          ))}
+        </div>
+
+        <div class="hero-playback-group">
+          <div class="hero-progress-track" aria-hidden="true">
+            <div class="hero-progress-fill" data-carousel-progress></div>
+          </div>
+
+          <button
+            type="button"
+            class="hero-pause-btn"
+            data-carousel-toggle
+            aria-label="暫停輪播 / Pause carousel"
+            aria-pressed="false"
+          >
+            <svg
+              class="hero-icon hero-icon-pause"
+              viewBox="0 0 24 24"
+              width="18"
+              height="18"
+              fill="currentColor"
+              aria-hidden="true"
+            >
+              <rect x="6" y="4" width="4" height="16" rx="1"></rect>
+              <rect x="14" y="4" width="4" height="16" rx="1"></rect>
+            </svg>
+            <svg
+              class="hero-icon hero-icon-play"
+              viewBox="0 0 24 24"
+              width="18"
+              height="18"
+              fill="currentColor"
+              aria-hidden="true"
+            >
+              <polygon points="7,4 20,12 7,20"></polygon>
+            </svg>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+  const carousel = document.querySelector<HTMLElement>('[data-impact-carousel]');
+
+  if (carousel) {
+    const bgSlides = Array.from(carousel.querySelectorAll<HTMLElement>('[data-carousel-bg]'));
+    const panels = Array.from(carousel.querySelectorAll<HTMLElement>('[data-carousel-panel]'));
+    const thumbs = Array.from(carousel.querySelectorAll<HTMLButtonElement>('[data-carousel-thumb]'));
+    const stage = carousel.querySelector<HTMLElement>('[data-carousel-stage]');
+    const progressFill = carousel.querySelector<HTMLElement>('[data-carousel-progress]');
+    const toggleBtn = carousel.querySelector<HTMLButtonElement>('[data-carousel-toggle]');
+
+    const total = panels.length;
+    const DURATION_MS = 6500;
+    const reducedMotionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+    let currentIdx = 0;
+    let isManuallyPaused = false;
+    let isHovered = false;
+    let isFocusedWithin = false;
+    let isReducedMotion = reducedMotionQuery.matches;
+    let elapsedMs = 0;
+    let lastFrameTime: number | null = null;
+    let rafId: number | null = null;
+
+    function isAutoplayBlocked(): boolean {
+      return (
+        isReducedMotion ||
+        isManuallyPaused ||
+        isHovered ||
+        isFocusedWithin ||
+        document.visibilityState === 'hidden'
+      );
+    }
+
+    function updateProgressBar() {
+      if (!progressFill) return;
+      if (isReducedMotion) {
+        progressFill.style.transform = 'scaleX(0)';
+        return;
+      }
+      const ratio = Math.max(0, Math.min(1, elapsedMs / DURATION_MS));
+      progressFill.style.transform = `scaleX(${ratio})`;
+    }
+
+    function updateToggleUi() {
+      if (!toggleBtn) return;
+      const effectivelyPaused = isManuallyPaused || isReducedMotion;
+      toggleBtn.classList.toggle('is-paused', effectivelyPaused);
+      toggleBtn.setAttribute('aria-pressed', String(effectivelyPaused));
+      toggleBtn.setAttribute(
+        'aria-label',
+        effectivelyPaused ? '播放輪播 / Play carousel' : '暫停輪播 / Pause carousel'
+      );
+    }
+
+    function goToSlide(nextIdx: number, announce = false) {
+      const target = ((nextIdx % total) + total) % total;
+      if (target !== currentIdx) {
+        const prevPanel = panels[currentIdx];
+        const nextPanel = panels[target];
+
+        bgSlides[currentIdx]?.classList.remove('is-active');
+        prevPanel?.classList.remove('is-active');
+        prevPanel?.setAttribute('aria-hidden', 'true');
+        prevPanel?.querySelector<HTMLElement>('[data-carousel-cta]')?.setAttribute('tabindex', '-1');
+        thumbs[currentIdx]?.classList.remove('is-active');
+        thumbs[currentIdx]?.setAttribute('aria-current', 'false');
+
+        currentIdx = target;
+
+        bgSlides[currentIdx]?.classList.add('is-active');
+        nextPanel?.classList.add('is-active');
+        nextPanel?.setAttribute('aria-hidden', 'false');
+        nextPanel?.querySelector<HTMLElement>('[data-carousel-cta]')?.setAttribute('tabindex', '0');
+        thumbs[currentIdx]?.classList.add('is-active');
+        thumbs[currentIdx]?.setAttribute('aria-current', 'true');
+
+        if (stage) {
+          stage.setAttribute('aria-live', announce ? 'polite' : 'off');
+        }
+      }
+
+      elapsedMs = 0;
+      lastFrameTime = null;
+      updateProgressBar();
+    }
+
+    function stopLoop() {
+      if (rafId !== null) {
+        cancelAnimationFrame(rafId);
+        rafId = null;
+      }
+      lastFrameTime = null;
+    }
+
+    function tick(now: number) {
+      if (isAutoplayBlocked()) {
+        stopLoop();
+        return;
+      }
+
+      if (lastFrameTime !== null) {
+        elapsedMs += now - lastFrameTime;
+      }
+      lastFrameTime = now;
+
+      if (elapsedMs >= DURATION_MS) {
+        goToSlide(currentIdx + 1, false);
+        lastFrameTime = now;
+      } else {
+        updateProgressBar();
+      }
+
+      rafId = requestAnimationFrame(tick);
+    }
+
+    function syncPlayback() {
+      updateToggleUi();
+      if (isAutoplayBlocked()) {
+        stopLoop();
+        updateProgressBar();
+      } else if (rafId === null) {
+        lastFrameTime = null;
+        rafId = requestAnimationFrame(tick);
+      }
+    }
+
+    // Thumbnail clicks
+    thumbs.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const idx = Number(btn.dataset.carouselThumb || 0);
+        goToSlide(idx, true);
+        syncPlayback();
+      });
+    });
+
+    // Pause / play button
+    toggleBtn?.addEventListener('click', () => {
+      if (isReducedMotion) {
+        // Respect prefers-reduced-motion: still allow manual stepping only, or toggle manual override if clicked
+        isReducedMotion = false;
+        isManuallyPaused = false;
+      } else {
+        isManuallyPaused = !isManuallyPaused;
+      }
+      syncPlayback();
+    });
+
+    // Pause on hover
+    carousel.addEventListener('mouseenter', () => {
+      isHovered = true;
+      syncPlayback();
+    });
+
+    carousel.addEventListener('mouseleave', () => {
+      isHovered = false;
+      syncPlayback();
+    });
+
+    // Pause when keyboard focus is inside carousel (avoid locking autoplay after mobile touch taps)
+    let lastPointerWasTouch = false;
+    carousel.addEventListener(
+      'pointerdown',
+      (e: PointerEvent) => {
+        lastPointerWasTouch = e.pointerType === 'touch';
+      },
+      { passive: true }
+    );
+
+    carousel.addEventListener('focusin', () => {
+      if (lastPointerWasTouch) {
+        lastPointerWasTouch = false;
+        return;
+      }
+      isFocusedWithin = true;
+      syncPlayback();
+    });
+
+    carousel.addEventListener('focusout', (e: FocusEvent) => {
+      const nextTarget = e.relatedTarget as Node | null;
+      if (!nextTarget || !carousel.contains(nextTarget)) {
+        isFocusedWithin = false;
+        syncPlayback();
+      }
+    });
+
+    // Keyboard Left / Right arrows
+    carousel.addEventListener('keydown', (e: KeyboardEvent) => {
+      if (e.altKey || e.ctrlKey || e.metaKey) return;
+      if (e.key === 'ArrowRight') {
+        e.preventDefault();
+        goToSlide(currentIdx + 1, true);
+      } else if (e.key === 'ArrowLeft') {
+        e.preventDefault();
+        goToSlide(currentIdx - 1, true);
+      }
+    });
+
+    // Touch swipe for mobile (horizontal swipe only; preserves vertical scroll)
+    let touchStartX = 0;
+    let touchStartY = 0;
+    let touchActive = false;
+
+    carousel.addEventListener(
+      'touchstart',
+      (e: TouchEvent) => {
+        if (e.touches.length !== 1) return;
+        touchStartX = e.touches[0].clientX;
+        touchStartY = e.touches[0].clientY;
+        touchActive = true;
+      },
+      { passive: true }
+    );
+
+    carousel.addEventListener(
+      'touchend',
+      (e: TouchEvent) => {
+        if (!touchActive || e.changedTouches.length === 0) return;
+        touchActive = false;
+        const dx = e.changedTouches[0].clientX - touchStartX;
+        const dy = e.changedTouches[0].clientY - touchStartY;
+        if (Math.abs(dx) >= 40 && Math.abs(dx) > Math.abs(dy) * 1.2) {
+          if (dx < 0) {
+            goToSlide(currentIdx + 1, true);
+          } else {
+            goToSlide(currentIdx - 1, true);
+          }
+          syncPlayback();
+        }
+      },
+      { passive: true }
+    );
+
+    // Tab visibility change
+    document.addEventListener('visibilitychange', () => {
+      syncPlayback();
+    });
+
+    // Reduced motion preference listener
+    reducedMotionQuery.addEventListener('change', (e) => {
+      isReducedMotion = e.matches;
+      syncPlayback();
+    });
+
+    // Start
+    syncPlayback();
+  }
+</script>
+
+<style>
+  .impact-carousel-hero {
+    position: relative;
+    width: 100vw;
+    margin-left: calc(50% - 50vw);
+    min-height: 560px;
+    min-height: max(560px, 100svh);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    background-color: var(--color-nav);
+    color: var(--color-text);
+  }
+
+  /* Background slides */
+  .hero-bg-layer {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+  }
+
+  .hero-bg-slide {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    z-index: 0;
+    transition: opacity 250ms cubic-bezier(0.16, 1, 0.3, 1);
+    will-change: opacity;
+    pointer-events: none;
+  }
+
+  .hero-bg-slide.is-active {
+    opacity: 1;
+    z-index: 1;
+  }
+
+  .hero-bg-img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+
+  /* Dark gradient scrims for WCAG AA contrast */
+  .hero-scrim-base {
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    background-color: rgba(10, 10, 10, 0.28);
+    pointer-events: none;
+  }
+
+  .hero-scrim-top {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 46%;
+    z-index: 2;
+    background: linear-gradient(
+      to bottom,
+      rgba(10, 10, 10, 0.8) 0%,
+      rgba(10, 10, 10, 0.48) 46%,
+      rgba(10, 10, 10, 0) 100%
+    );
+    pointer-events: none;
+  }
+
+  .hero-scrim-bottom {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    height: 70%;
+    z-index: 2;
+    background: linear-gradient(
+      to top,
+      rgba(10, 10, 10, 0.94) 0%,
+      rgba(10, 10, 10, 0.78) 38%,
+      rgba(10, 10, 10, 0.42) 70%,
+      rgba(10, 10, 10, 0) 100%
+    );
+    pointer-events: none;
+  }
+
+  .hero-scrim-left {
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    background: linear-gradient(
+      100deg,
+      rgba(10, 10, 10, 0.62) 0%,
+      rgba(10, 10, 10, 0.3) 48%,
+      rgba(10, 10, 10, 0.05) 100%
+    );
+    pointer-events: none;
+  }
+
+  /* Foreground container */
+  .hero-foreground {
+    position: relative;
+    z-index: 3;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 28px;
+    padding-top: calc(var(--nav-height) + 34px);
+    padding-bottom: 32px;
+  }
+
+  /* Fixed Top Layer */
+  .hero-fixed {
+    max-width: 780px;
+  }
+
+  .hero-fixed-eyebrow-row {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 10px;
+  }
+
+  .hero-skew-bar {
+    display: inline-block;
+    width: 18px;
+    height: 8px;
+    background-color: var(--color-accent);
+    transform: skewX(-16deg);
+    flex-shrink: 0;
+  }
+
+  .hero-fixed-eyebrow {
+    font-family: var(--font-display);
+    font-size: 0.84rem;
+    font-weight: 700;
+    letter-spacing: 0.16em;
+    color: var(--color-accent);
+    text-transform: uppercase;
+    text-shadow: 0 1px 10px rgba(0, 0, 0, 0.7);
+  }
+
+  .hero-fixed-title {
+    font-family: var(--font-display);
+    font-size: clamp(2.15rem, 5.2vw, 4rem);
+    font-weight: 800;
+    font-style: italic;
+    line-height: 1.06;
+    letter-spacing: -0.025em;
+    color: var(--color-text);
+    text-shadow: 0 2px 18px rgba(0, 0, 0, 0.65), 0 1px 3px rgba(0, 0, 0, 0.85);
+  }
+
+  .hero-fixed-subtitle {
+    margin-top: 8px;
+    font-size: clamp(1rem, 2vw, 1.32rem);
+    font-weight: 600;
+    color: rgba(255, 255, 255, 0.92);
+    letter-spacing: 0.04em;
+    text-shadow: 0 1px 12px rgba(0, 0, 0, 0.75);
+  }
+
+  /* Bottom Dynamic Carousel + Controls */
+  .hero-bottom {
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+    margin-top: auto;
+  }
+
+  .hero-slides-stage {
+    display: grid;
+    max-width: 680px;
+  }
+
+  .hero-slide-content {
+    grid-area: 1 / 1;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(6px);
+    pointer-events: none;
+    transition:
+      opacity 250ms cubic-bezier(0.16, 1, 0.3, 1),
+      transform 250ms cubic-bezier(0.16, 1, 0.3, 1),
+      visibility 0ms linear 250ms;
+  }
+
+  .hero-slide-content.is-active {
+    opacity: 1;
+    visibility: visible;
+    transform: translateY(0);
+    pointer-events: auto;
+    transition:
+      opacity 250ms cubic-bezier(0.16, 1, 0.3, 1),
+      transform 250ms cubic-bezier(0.16, 1, 0.3, 1),
+      visibility 0ms linear 0ms;
+  }
+
+  .hero-slide-meta {
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 10px;
+  }
+
+  .hero-slide-index {
+    font-family: var(--font-display);
+    font-size: 0.95rem;
+    font-weight: 800;
+    font-style: italic;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: 0.06em;
+    color: var(--color-accent);
+    text-shadow: 0 1px 10px rgba(0, 0, 0, 0.7);
+  }
+
+  .hero-slide-divider {
+    width: 24px;
+    height: 1.5px;
+    background-color: rgba(242, 153, 68, 0.65);
+  }
+
+  .hero-slide-eyebrow {
+    font-family: var(--font-display);
+    font-size: 0.82rem;
+    font-weight: 700;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: rgba(255, 255, 255, 0.9);
+    text-shadow: 0 1px 10px rgba(0, 0, 0, 0.7);
+  }
+
+  .hero-slide-title {
+    font-family: var(--font-display);
+    font-size: clamp(1.65rem, 3.2vw, 2.5rem);
+    font-weight: 800;
+    line-height: 1.15;
+    letter-spacing: -0.015em;
+    color: var(--color-text);
+    margin-bottom: 10px;
+    text-shadow: 0 2px 14px rgba(0, 0, 0, 0.7);
+  }
+
+  .hero-slide-desc {
+    font-size: clamp(0.96rem, 1.35vw, 1.08rem);
+    line-height: 1.65;
+    color: rgba(255, 255, 255, 0.92);
+    max-width: 58ch;
+    margin-bottom: 20px;
+    text-shadow: 0 1px 10px rgba(0, 0, 0, 0.8);
+  }
+
+  .hero-slide-actions {
+    display: flex;
+    align-items: center;
+  }
+
+  .hero-slide-cta {
+    min-height: 44px;
+    padding: 11px 24px;
+    transition:
+      background-color 250ms cubic-bezier(0.16, 1, 0.3, 1),
+      transform 250ms cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  .hero-slide-cta:focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 3px;
+  }
+
+  /* Controls Bar */
+  .hero-controls {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+    padding-top: 16px;
+    border-top: 1px solid rgba(255, 255, 255, 0.14);
+  }
+
+  .hero-thumbs {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-shrink: 0;
+  }
+
+  .hero-thumb-btn {
+    position: relative;
+    width: 44px;
+    height: 44px;
+    min-width: 44px;
+    min-height: 44px;
+    border-radius: 50%;
+    padding: 0;
+    overflow: hidden;
+    border: 2px solid rgba(255, 255, 255, 0.32);
+    background-color: rgba(10, 10, 10, 0.6);
+    opacity: 0.72;
+    transition:
+      border-color 250ms cubic-bezier(0.16, 1, 0.3, 1),
+      opacity 250ms cubic-bezier(0.16, 1, 0.3, 1),
+      transform 250ms cubic-bezier(0.16, 1, 0.3, 1),
+      box-shadow 250ms cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  .hero-thumb-btn:hover {
+    opacity: 1;
+    border-color: rgba(255, 255, 255, 0.85);
+    transform: translateY(-1px);
+  }
+
+  .hero-thumb-btn.is-active {
+    opacity: 1;
+    border: 2px solid var(--color-accent);
+    box-shadow: 0 0 0 3px rgba(242, 153, 68, 0.25);
+  }
+
+  .hero-thumb-btn:focus-visible {
+    opacity: 1;
+    outline: 2px solid var(--color-accent);
+    outline-offset: 3px;
+  }
+
+  .hero-thumb-img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+
+  .hero-thumb-fallback {
+    font-family: var(--font-display);
+    font-size: 0.75rem;
+    font-weight: 700;
+    color: var(--color-text);
+  }
+
+  /* Progress bar + Pause/Play button */
+  .hero-playback-group {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    flex: 1;
+    max-width: 340px;
+  }
+
+  .hero-progress-track {
+    position: relative;
+    flex: 1;
+    height: 4px;
+    border-radius: 999px;
+    background-color: rgba(255, 255, 255, 0.22);
+    overflow: hidden;
+  }
+
+  .hero-progress-fill {
+    position: absolute;
+    inset: 0;
+    border-radius: 999px;
+    background-color: var(--color-accent);
+    transform-origin: left center;
+    transform: scaleX(0);
+    will-change: transform;
+  }
+
+  .hero-pause-btn {
+    width: 44px;
+    height: 44px;
+    min-width: 44px;
+    min-height: 44px;
+    border-radius: 50%;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    color: var(--color-text);
+    background-color: rgba(10, 10, 10, 0.55);
+    border: 1.5px solid rgba(255, 255, 255, 0.35);
+    transition:
+      border-color 250ms cubic-bezier(0.16, 1, 0.3, 1),
+      color 250ms cubic-bezier(0.16, 1, 0.3, 1),
+      background-color 250ms cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  .hero-pause-btn:hover {
+    border-color: var(--color-accent);
+    color: var(--color-accent);
+    background-color: rgba(10, 10, 10, 0.8);
+  }
+
+  .hero-pause-btn:focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 3px;
+    border-color: var(--color-accent);
+  }
+
+  .hero-icon-play {
+    display: none;
+  }
+
+  .hero-pause-btn.is-paused .hero-icon-pause {
+    display: none;
+  }
+
+  .hero-pause-btn.is-paused .hero-icon-play {
+    display: block;
+  }
+
+  /* Responsive: account for mobile subtabs bar (<= 960px) */
+  @media (max-width: 960px) {
+    .hero-foreground {
+      padding-top: calc(var(--nav-height) + 64px);
+      padding-bottom: 24px;
+    }
+  }
+
+  @media (max-width: 768px) {
+    .hero-foreground {
+      gap: 20px;
+      padding-left: 18px;
+      padding-right: 18px;
+    }
+
+    .hero-fixed-eyebrow {
+      font-size: 0.76rem;
+    }
+
+    .hero-fixed-title {
+      font-size: clamp(1.85rem, 7.6vw, 2.6rem);
+    }
+
+    .hero-fixed-subtitle {
+      font-size: 0.98rem;
+      margin-top: 6px;
+    }
+
+    .hero-bottom {
+      gap: 18px;
+    }
+
+    .hero-slide-title {
+      font-size: clamp(1.45rem, 6vw, 1.95rem);
+      margin-bottom: 8px;
+    }
+
+    .hero-slide-desc {
+      font-size: 0.95rem;
+      line-height: 1.55;
+      margin-bottom: 16px;
+    }
+
+    .hero-controls {
+      flex-direction: column;
+      align-items: stretch;
+      gap: 12px;
+      padding-top: 14px;
+    }
+
+    .hero-thumbs {
+      justify-content: space-between;
+      gap: 6px;
+      max-width: 340px;
+    }
+
+    .hero-playback-group {
+      max-width: none;
+      width: 100%;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .hero-bg-slide,
+    .hero-slide-content,
+    .hero-thumb-btn,
+    .hero-pause-btn,
+    .hero-slide-cta {
+      transition: none;
+    }
+
+    .hero-slide-content {
+      transform: none;
+    }
+  }
+</style>

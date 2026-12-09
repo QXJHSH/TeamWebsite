@@ -129,6 +129,16 @@ function resolveImage(relativeFolderPath: string, filename: string): ImageMetada
   return found ? found[1].default : null;
 }
 
+export function resolveContentImage(relativePathFromContent: string): ImageMetadata | null {
+  if (!relativePathFromContent) return null;
+  const cleaned = relativePathFromContent.replace(/\\/g, '/').replace(/^\/+/, '');
+  const targetKey = `/內容/${cleaned}`;
+  const found = Object.entries(imageModules).find(
+    ([key]) => key.toLowerCase() === targetKey.toLowerCase()
+  );
+  return found ? found[1].default : null;
+}
+
 function loadGalleryImages(relativeFolderPath: string, heroFilename: string): GalleryPhoto[] {
   const photosDir = path.join(CONTENT_ROOT, relativeFolderPath, '照片');
   if (!fs.existsSync(photosDir)) return [];
