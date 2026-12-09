@@ -20,7 +20,12 @@ const heroWidths = home.heroImage
   : [640, 1024, 1440, 1920, 2560, 3200];
 ---
 
-<BaseLayout title={home.title.en} description={home.subtitle.en} currentPath="/" isHome={true}>
+<BaseLayout
+  title={home.title.en}
+  description="From One Nest to Many — FRC Team 10114 Phantom Talons builds robots, shares open STEM resources, and grows new teams across Taiwan."
+  currentPath="/"
+  isHome={true}
+>
   <!-- Fullscreen Hero (100vw x 100svh) -->
   <section class="home-hero" data-hero-full>
     {home.heroImage ? (

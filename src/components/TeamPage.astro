@@ -322,25 +322,10 @@ const ctaSloganParts = splitSlogan(team.cta.sloganZh);
       headingId="facility-heading"
     />
 
-    <div class="areas-grid">
-      {team.facility.areas.map((area, idx) => (
-        <article class="glass-card area-card">
-          <span class="card-num" aria-hidden="true">{String(idx + 1).padStart(2, '0')}</span>
-          <h3 class="area-title">
-            <span class="i18n-zh">{area.title.zh}</span>
-            <span class="i18n-en">{area.title.en}</span>
-          </h3>
-          <p class="area-text">
-            <span class="i18n-zh">{area.text.zh}</span>
-            <span class="i18n-en">{area.text.en}</span>
-          </p>
-        </article>
-      ))}
-    </div>
-
     <div class="equip-grid">
       {team.facility.photos.map((p) => {
         const hasCategory = Boolean(p.category.zh || p.category.en);
+        const hasDescription = Boolean(p.description.zh || p.description.en);
         return (
           <figure class="equip-card">
             <div class="equip-media">
@@ -372,6 +357,12 @@ const ctaSloganParts = splitSlogan(team.cta.sloganZh);
                 <span class="i18n-zh">{p.caption.zh}</span>
                 <span class="i18n-en">{p.caption.en}</span>
               </span>
+              {hasDescription && (
+                <span class="equip-desc">
+                  <span class="i18n-zh">{p.description.zh}</span>
+                  <span class="i18n-en">{p.description.en}</span>
+                </span>
+              )}
             </figcaption>
           </figure>
         );
@@ -1011,33 +1002,6 @@ const ctaSloganParts = splitSlogan(team.cta.sloganZh);
   }
 
   /* Facility */
-  .areas-grid {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 18px;
-    margin-bottom: 32px;
-  }
-
-  .area-card {
-    padding: 24px;
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-  }
-
-  .area-title {
-    font-size: 1.08rem;
-    font-weight: 700;
-    margin: 0;
-  }
-
-  .area-text {
-    font-size: 0.92rem;
-    color: var(--color-text-muted);
-    line-height: 1.65;
-    margin: 0;
-  }
-
   .equip-grid {
     display: grid;
     grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -1087,6 +1051,13 @@ const ctaSloganParts = splitSlogan(team.cta.sloganZh);
     font-size: 0.92rem;
     font-weight: 600;
     color: #ffffff;
+  }
+
+  .equip-desc {
+    font-size: 0.82rem;
+    line-height: 1.55;
+    color: var(--color-text-muted);
+    margin-top: 2px;
   }
 
   /* H: Competition Results */
@@ -1262,8 +1233,7 @@ const ctaSloganParts = splitSlogan(team.cta.sloganZh);
     .story-grid,
     .frc-grid,
     .subteams-grid,
-    .training-grid,
-    .areas-grid {
+    .training-grid {
       grid-template-columns: 1fr;
     }
 

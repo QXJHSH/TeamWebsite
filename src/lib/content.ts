@@ -223,9 +223,9 @@ function loadPageFolder(relativeFolderPath: string, folderName: string): PageCon
   const comingSoonZhMap: Record<string, { title: string; subtitle: string }> = {
     team: { title: '團隊', subtitle: '認識 FRC 10114 Phantom Talons 的學生、導師與團隊精神。' },
     sponsor: { title: '贊助我們', subtitle: '與 FRC 10114 一起投資未來的工程師與 STEM 人才。' },
-    mechatronics: { title: '機構與電控', subtitle: '精準設計、加工與配線，打造上得了賽場的機器人。' },
-    'programming-controls': { title: '程式與控制', subtitle: '自動程序、電腦視覺與靈敏的機器人控制系統。' },
-    'marketing-management': { title: '行銷與管理', subtitle: '品牌故事、贊助關係、影音製作與團隊營運。' },
+    mechatronics: { title: '機電整合組', subtitle: '精準設計、加工與配線，打造上得了賽場的機器人。' },
+    'programming-controls': { title: '程式控制組', subtitle: '自動程序、電腦視覺與靈敏的機器人控制系統。' },
+    'marketing-management': { title: '行銷管理組', subtitle: '品牌故事、贊助關係、影音製作與團隊營運。' },
     resource: { title: '資源分享', subtitle: '把我們在自己的巢裡學會的程式、教學與 STEAM 課程分享出去，幫助其他隊伍、學校和老師長出自己的巢，讓巢遍及整片森林。' },
     'contact-us': { title: '聯絡我們', subtitle: 'STEM 推廣合作、贊助洽詢與團隊交流，歡迎與我們聯繫。' },
   };
@@ -1077,6 +1077,7 @@ export interface TeamPageData {
       slot: ImpactPhotoSlot;
       category: { zh: string; en: string };
       caption: { zh: string; en: string };
+      description: { zh: string; en: string };
     }>;
   };
   competitionHistory: {
@@ -1293,6 +1294,7 @@ export function getTeamPageData(): TeamPageData {
         slot: slot(zp?.file),
         category: bi(zp?.category, eFPhotos[i]?.category),
         caption: bi(zp?.caption, eFPhotos[i]?.caption),
+        description: bi(zp?.description, eFPhotos[i]?.description),
       })),
     },
     competitionHistory: {

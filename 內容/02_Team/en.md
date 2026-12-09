@@ -138,9 +138,11 @@ facility:
     - file: "設備/07-team-studio.png"
       category: ""
       caption: "Student Team Studio"
+      description: "A key base for marketing, public relations, and strategy discussions, and a complete space for project management."
     - file: "設備/08-robot-test-field.jpg"
       category: ""
       caption: "Robot Test Field"
+      description: "A space that simulates the competition field, where the team tests and practices to build match-day adaptability."
 
 competitionHistory:
   eyebrow: "COMPETITION HISTORY"

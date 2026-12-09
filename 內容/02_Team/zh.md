@@ -139,9 +139,11 @@ facility:
     - file: "設備/07-team-studio.png"
       category: ""
       caption: "團隊選手工作室"
+      description: "作為行銷、公關與策略討論的重要基地，也提供團隊完整的專案管理空間。"
     - file: "設備/08-robot-test-field.jpg"
       category: ""
       caption: "機器人測試場地"
+      description: "設有模擬比賽場地的空間，供團隊進行測試與練習，提高比賽應變能力。"
 
 competitionHistory:
   eyebrow: "COMPETITION HISTORY"
