@@ -895,7 +895,14 @@ const orderedMechaItems = [
     line-height: 1.35;
     color: var(--color-text);
     word-break: break-word;
+    overflow-wrap: anywhere;
     margin: 0;
+  }
+
+  @media (min-width: 1024px) {
+    .repo-grid {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
   }
 
   .res-card--link:hover .repo-name {
