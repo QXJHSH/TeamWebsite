@@ -31,8 +31,8 @@ const slides: ImpactCarouselSlide[] = [
     eyebrow: 'STUDENT CAMPS',
     titleEn: 'Student Camps',
     titleZh: '學生營隊',
-    descZh: '帶國中小學生動手做，從發光卡片開始，讓第一次接觸科技的孩子也能完成自己的作品。',
-    descEn: 'Hands-on camps where younger students build their first tech projects, starting with light-up cards.',
+    descZh: '從 MATRIX 機器人、窗花翻轉燈到親子營隊，帶孩子動手做出第一個科技作品。',
+    descEn: 'From MATRIX robots to paper-cut flip lamps and parent-child camps, young students build their first tech projects with us.',
     href: '/impact/student-camps',
     imagePath: '03_STEAM/照片/paper-circuit.jpg',
     objectPosition: 'center 30%',
@@ -43,8 +43,8 @@ const slides: ImpactCarouselSlide[] = [
     eyebrow: 'STEAM COURSES',
     titleEn: 'STEAM Courses',
     titleZh: 'STEAM 課程',
-    descZh: '在國中課堂帶入 MATRIX 機器人，讓學生把設計、程式和團隊合作用在真正的任務上。',
-    descEn: 'We bring MATRIX robotics into junior-high classes, where students apply design, coding, and teamwork to real challenges.',
+    descZh: '從國小三年級到高中，用動手實作的課程，讓學生把設計、程式和團隊合作用在真正的任務上。',
+    descEn: 'From third grade to high school, our hands-on courses let students apply design, coding, and teamwork to real challenges.',
     href: '/steam',
     imagePath: '03_STEAM/照片/stage-junior.jpg',
     objectPosition: 'center 45%',
@@ -58,9 +58,9 @@ const slides: ImpactCarouselSlide[] = [
     descZh: '和老師分享我們的教材與教學經驗，讓更多學校能自己開設機器人與 STEAM 課程。',
     descEn: 'We share our materials and teaching experience so more schools can run their own robotics and STEAM classes.',
     href: '/impact/teacher-workshops',
-    imagePath: '01_Impact/02_教師研習/照片/hero-04.jpg',
-    objectPosition: 'center 35%',
-    image: resolveContentImage('01_Impact/02_教師研習/照片/hero-04.jpg'),
+    imagePath: '01_Impact/02_教師研習/照片/carousel-teacher.jpg',
+    objectPosition: 'center 25%',
+    image: resolveContentImage('01_Impact/02_教師研習/照片/carousel-teacher.jpg'),
   },
   {
     index: '04',
@@ -91,8 +91,8 @@ const slides: ImpactCarouselSlide[] = [
     eyebrow: 'OPEN RESOURCES',
     titleEn: 'Open Resources',
     titleZh: '資源分享',
-    descZh: '公開我們的程式、設計和經驗，幫新隊伍少走彎路，讓更多新巢長出來。',
-    descEn: 'We open our code, designs, and lessons learned to help new teams grow, From One Nest to Many.',
+    descZh: '分享我們整理的程式、資源和經驗，幫新隊伍少走彎路，讓更多新巢長出來。',
+    descEn: 'We share our code, resources, and lessons learned to help new teams grow, From One Nest to Many.',
     href: '/resource',
     imagePath: '03_Resource/照片/hero.jpg',
     objectPosition: 'center 30%',
@@ -164,7 +164,6 @@ const totalCount = String(slides.length).padStart(2, '0');
             aria-hidden={idx === 0 ? 'false' : 'true'}
           >
             <div class="hero-slide-meta">
-              <span class="hero-slide-divider" aria-hidden="true"></span>
               <span class="hero-slide-eyebrow">{slide.eyebrow}</span>
             </div>
 
@@ -681,12 +680,6 @@ const totalCount = String(slides.length).padStart(2, '0');
     align-items: center;
     gap: 12px;
     margin-bottom: 10px;
-  }
-
-  .hero-slide-divider {
-    width: 24px;
-    height: 1.5px;
-    background-color: rgba(242, 153, 68, 0.65);
   }
 
   .hero-slide-eyebrow {
