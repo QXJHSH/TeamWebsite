@@ -67,7 +67,7 @@ handsOn:
     - key: "flip-light"
       photo: "flip-light.jpg"
     - key: "paper-circuit"
-      photo: ""
+      photo: "paper-circuit.jpg"
 
 kitLink:
   text: "想申請實體教育材料包？"

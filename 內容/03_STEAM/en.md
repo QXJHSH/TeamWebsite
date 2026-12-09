@@ -67,7 +67,7 @@ handsOn:
     - key: "flip-light"
       photo: "flip-light.jpg"
     - key: "paper-circuit"
-      photo: ""
+      photo: "paper-circuit.jpg"
 
 kitLink:
   text: "Want to apply for a physical education kit?"
