@@ -141,20 +141,19 @@ const isExternalUrl = (url: string): boolean => /^https?:\/\//i.test(url);
       })}
     </ol>
 
-    <div class="pathway-meta-grid">
-      <div class="pathway-details">
-        <div class="pathway-info-row">
+    {(steam.pathway.plans.length > 0 || steam.pathway.downloads.length > 0) && (
+      <div class="res-card matrix-formats-block">
+        <div class="matrix-formats-header">
+          <h3 class="res-card-title matrix-formats-title">
+            <span class="matrix-formats-bar" aria-hidden="true"></span>
+            <span class="i18n-zh">{steam.pathway.downloadsTitle.zh}</span>
+            <span class="i18n-en">{steam.pathway.downloadsTitle.en}</span>
+          </h3>
           {(steam.pathway.audienceTag.zh || steam.pathway.audienceTag.en) && (
             <span class="meta-tag">
               <span class="i18n-zh">{steam.pathway.audienceTag.zh}</span>
               <span class="i18n-en">{steam.pathway.audienceTag.en}</span>
             </span>
-          )}
-          {(steam.pathway.info.zh || steam.pathway.info.en) && (
-            <p class="pathway-info-text">
-              <span class="i18n-zh">{steam.pathway.info.zh}</span>
-              <span class="i18n-en">{steam.pathway.info.en}</span>
-            </p>
           )}
         </div>
 
@@ -168,54 +167,50 @@ const isExternalUrl = (url: string): boolean => /^https?:\/\//i.test(url);
             ))}
           </div>
         )}
-      </div>
-    </div>
 
-    {steam.pathway.downloads.length > 0 && (
-      <div class="res-card pathway-downloads-card">
-        <h3 class="res-card-title">
-          <span class="i18n-zh">{steam.pathway.downloadsTitle.zh}</span>
-          <span class="i18n-en">{steam.pathway.downloadsTitle.en}</span>
-        </h3>
-        <div class="download-list download-list--two-col">
-          {steam.pathway.downloads.map((dl) => {
-            const hasHref = Boolean(dl.url);
-            const isExt = isExternalUrl(dl.url);
-            return hasHref ? (
-              <a
-                href={dl.url}
-                target={isExt ? '_blank' : undefined}
-                rel={isExt ? 'noopener' : undefined}
-                class="download-row download-row--link"
-              >
-                {(dl.typeLabel.zh || dl.typeLabel.en) && (
-                  <span class="type-tag">
-                    <span class="i18n-zh">{dl.typeLabel.zh}</span>
-                    <span class="i18n-en">{dl.typeLabel.en}</span>
-                  </span>
-                )}
-                <span class="download-label">
-                  <span class="i18n-zh">{dl.label.zh}</span>
-                  <span class="i18n-en">{dl.label.en}</span>
-                </span>
-                <span class="ext-arrow" aria-hidden="true">{isExt ? '↗' : '→'}</span>
-              </a>
-            ) : (
-              <div class="download-row">
-                {(dl.typeLabel.zh || dl.typeLabel.en) && (
-                  <span class="type-tag">
-                    <span class="i18n-zh">{dl.typeLabel.zh}</span>
-                    <span class="i18n-en">{dl.typeLabel.en}</span>
-                  </span>
-                )}
-                <span class="download-label">
-                  <span class="i18n-zh">{dl.label.zh}</span>
-                  <span class="i18n-en">{dl.label.en}</span>
-                </span>
-              </div>
-            );
-          })}
-        </div>
+        {steam.pathway.downloads.length > 0 && (
+          <div class="matrix-formats-downloads">
+            <div class="download-list download-list--two-col">
+              {steam.pathway.downloads.map((dl) => {
+                const hasHref = Boolean(dl.url);
+                const isExt = isExternalUrl(dl.url);
+                return hasHref ? (
+                  <a
+                    href={dl.url}
+                    target={isExt ? '_blank' : undefined}
+                    rel={isExt ? 'noopener' : undefined}
+                    class="download-row download-row--link"
+                  >
+                    {(dl.typeLabel.zh || dl.typeLabel.en) && (
+                      <span class="type-tag">
+                        <span class="i18n-zh">{dl.typeLabel.zh}</span>
+                        <span class="i18n-en">{dl.typeLabel.en}</span>
+                      </span>
+                    )}
+                    <span class="download-label">
+                      <span class="i18n-zh">{dl.label.zh}</span>
+                      <span class="i18n-en">{dl.label.en}</span>
+                    </span>
+                    <span class="ext-arrow" aria-hidden="true">{isExt ? '↗' : '→'}</span>
+                  </a>
+                ) : (
+                  <div class="download-row">
+                    {(dl.typeLabel.zh || dl.typeLabel.en) && (
+                      <span class="type-tag">
+                        <span class="i18n-zh">{dl.typeLabel.zh}</span>
+                        <span class="i18n-en">{dl.typeLabel.en}</span>
+                      </span>
+                    )}
+                    <span class="download-label">
+                      <span class="i18n-zh">{dl.label.zh}</span>
+                      <span class="i18n-en">{dl.label.en}</span>
+                    </span>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        )}
       </div>
     )}
   </div>
@@ -294,13 +289,6 @@ const isExternalUrl = (url: string): boolean => /^https?:\/\//i.test(url);
                 </span>
               )}
             </div>
-
-            {(steam.handsOn.info.zh || steam.handsOn.info.en) && (
-              <p class="handson-info">
-                <span class="i18n-zh">{steam.handsOn.info.zh}</span>
-                <span class="i18n-en">{steam.handsOn.info.en}</span>
-              </p>
-            )}
 
             {item.downloads.length > 0 && (
               <div class="download-list handson-downloads">
@@ -785,29 +773,36 @@ const isExternalUrl = (url: string): boolean => /^https?:\/\//i.test(url);
     font-weight: 500;
   }
 
-  /* Pathway info & 3 plans block directly beneath steps 1–3 */
-  .pathway-meta-grid {
-    margin-top: 24px;
-  }
-
-  .pathway-details {
-    display: flex;
-    flex-direction: column;
+  /* Combined MATRIX Formats & Materials Block */
+  .matrix-formats-block {
+    margin-top: 40px;
     gap: 16px;
   }
 
-  .pathway-info-row {
+  .matrix-formats-header {
     display: flex;
     flex-direction: column;
     align-items: flex-start;
-    gap: 8px;
+    gap: 12px;
   }
 
-  .pathway-info-text {
-    font-size: 0.92rem;
-    line-height: 1.65;
-    color: var(--color-text-muted);
-    margin: 0;
+  .matrix-formats-title {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .matrix-formats-bar {
+    display: inline-block;
+    width: 16px;
+    height: 3px;
+    background-color: var(--color-accent);
+    border-radius: 1px;
+    flex-shrink: 0;
+  }
+
+  .matrix-formats-header .meta-tag {
+    background-color: var(--color-bg);
   }
 
   .pathway-plans {
@@ -817,7 +812,7 @@ const isExternalUrl = (url: string): boolean => /^https?:\/\//i.test(url);
   }
 
   .plan-box {
-    background-color: var(--color-card);
+    background-color: var(--color-bg);
     border: 1px solid var(--color-card-border);
     border-left: 3px solid var(--color-accent);
     border-radius: var(--radius-sm);
@@ -828,9 +823,14 @@ const isExternalUrl = (url: string): boolean => /^https?:\/\//i.test(url);
     line-height: 1.45;
   }
 
-  /* MATRIX Course Materials Downloads */
-  .pathway-downloads-card {
-    margin-top: 32px;
+  .matrix-formats-downloads {
+    margin-top: 8px;
+    padding-top: 24px;
+    border-top: 1px solid rgba(255, 255, 255, 0.08);
+  }
+
+  .matrix-formats-downloads .download-list {
+    margin-top: 0;
   }
 
   /* Shared Download Rows (copied from ResourcePage, min-height 44px) */
@@ -934,13 +934,6 @@ const isExternalUrl = (url: string): boolean => /^https?:\/\//i.test(url);
 
   .handson-tags .meta-tag {
     background-color: var(--color-bg);
-  }
-
-  .handson-info {
-    font-size: 0.84rem;
-    line-height: 1.5;
-    color: var(--color-text-muted);
-    margin: 0;
   }
 
   .handson-downloads {
@@ -1057,6 +1050,11 @@ const isExternalUrl = (url: string): boolean => /^https?:\/\//i.test(url);
       padding: 64px 0;
     }
 
+    .matrix-formats-block {
+      margin-top: 48px;
+      padding: 32px;
+    }
+
     .download-list--two-col {
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -1124,16 +1122,6 @@ const isExternalUrl = (url: string): boolean => /^https?:\/\//i.test(url);
 
     .pathway-card-body {
       padding: 16px;
-    }
-
-    .pathway-meta-grid {
-      display: grid;
-      grid-template-columns: repeat(5, minmax(0, 1fr));
-      gap: 16px;
-    }
-
-    .pathway-details {
-      grid-column: 1 / 4;
     }
   }
 </style>

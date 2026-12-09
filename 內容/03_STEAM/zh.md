@@ -48,12 +48,11 @@ pathway:
       team: true
   teamTag: "Phantom Talons FRC"
   audienceTag: "國小三年級～高中"
-  info: "適合對象：國小三年級～高中｜體驗課約 3 小時，完整基礎課程約 6 小時，也可以用社團形式長期經營，學得更完整。"
   plans:
     - label: "體驗課｜3 小時"
     - label: "基礎課程｜6 小時"
     - label: "社團長期經營"
-  downloadsTitle: "MATRIX 教材下載"
+  downloadsTitle: "MATRIX 上課方式與教材"
   downloadsFrom: "matrix"
 
 handsOn:
@@ -62,7 +61,6 @@ handsOn:
   intro: "一堂課就能完成的手作專案，把電路概念變成孩子帶得回家的作品。"
   durationTag: "約 1.5 小時"
   audienceTag: "國小三～六年級"
-  info: "STEAM 手作｜約 1.5 小時｜國小三～六年級"
   items:
     - key: "flip-light"
       photo: "flip-light.jpg"

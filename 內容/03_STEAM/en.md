@@ -48,12 +48,11 @@ pathway:
       team: true
   teamTag: "Phantom Talons FRC"
   audienceTag: "Grade 3 – High school"
-  info: "For: Grade 3 through high school | A taster session takes about 3 hours and the full basics about 6 hours. It can also run as an ongoing school club for deeper learning."
   plans:
     - label: "Taster session · 3 hrs"
     - label: "Full basics · 6 hrs"
     - label: "Ongoing school club"
-  downloadsTitle: "MATRIX Course Materials"
+  downloadsTitle: "MATRIX: Class Formats & Materials"
   downloadsFrom: "matrix"
 
 handsOn:
@@ -62,7 +61,6 @@ handsOn:
   intro: "Single-session craft projects that turn circuit concepts into something children can take home."
   durationTag: "About 1.5 hrs"
   audienceTag: "Grades 3–6"
-  info: "Hands-on STEAM craft | About 1.5 hrs | Grades 3–6"
   items:
     - key: "flip-light"
       photo: "flip-light.jpg"
