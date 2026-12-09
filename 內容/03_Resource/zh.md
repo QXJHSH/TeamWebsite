@@ -139,10 +139,6 @@ mechatronicsGuides:
         - label: "Phantom Talons YouTube 全部播放清單"
           type: "video"
           url: "https://www.youtube.com/@FRCTeam-PhantomTalons/playlists"
-    - key: "open-cad"
-      title: "開源 CAD"
-      text: "分享我們設計的 CAD 檔案，讓其他隊伍可以直接參考、修改使用。"
-      downloads: []
     - key: "materials"
       title: "常用材料介紹"
       text: "快速了解機器人製造中常見的金屬材料、塑膠材料、傳動系統零件與 3D 列印材料，以及它們的特性與應用。"

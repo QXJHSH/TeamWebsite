@@ -139,10 +139,6 @@ mechatronicsGuides:
         - label: "All Phantom Talons YouTube Playlists"
           type: "video"
           url: "https://www.youtube.com/@FRCTeam-PhantomTalons/playlists"
-    - key: "open-cad"
-      title: "Open-Source CAD"
-      text: "CAD files we designed, shared so other teams can reference and adapt them."
-      downloads: []
     - key: "materials"
       title: "Common Materials"
       text: "A quick look at the metals, plastics, drivetrain parts, and 3D-printing materials commonly used in robot building, and their properties and uses."
