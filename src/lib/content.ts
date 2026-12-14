@@ -3,6 +3,19 @@ import path from 'node:path';
 import matter from 'gray-matter';
 import { marked } from 'marked';
 import type { ImageMetadata } from 'astro';
+import studentCampCardsRaw from '../data/student-camp-cards.json';
+
+interface StudentCampCardTypeEntry {
+  tag: { zh: string; en: string };
+  desc: { zh: string; en: string };
+}
+
+interface StudentCampCardsConfig {
+  types: Record<string, StudentCampCardTypeEntry>;
+  schools: Record<string, string>;
+}
+
+const studentCampCards = studentCampCardsRaw as unknown as StudentCampCardsConfig;
 
 // Eagerly import all images under /內容 so Astro's <Image /> can optimize them to WebP
 const imageModules = import.meta.glob<{ default: ImageMetadata }>(
@@ -566,6 +579,14 @@ export interface AboutCardItem {
   body: { zh: string; en: string };
 }
 
+export interface ProgramAlbumCard {
+  tagZh: string;
+  tagEn: string;
+  descZh: string;
+  descEn: string;
+  schoolEn: string;
+}
+
 export interface ProgramAlbumEntry {
   folderName: string;
   metaPrimary: string;
@@ -579,6 +600,7 @@ export interface ProgramAlbumEntry {
   photos: ImpactPhotoSlot[];
   sortKeyPrimary: string;
   sortKeySecondary: string;
+  card?: ProgramAlbumCard;
 }
 
 export interface ProgramPageData {
@@ -795,6 +817,17 @@ export function getProgramPageData(kind: ProgramKind): ProgramPageData {
         const school = readBiText(id.school).zh;
         const name = readBiText(id.name).zh;
         const title = school && name ? `${school}｜${name}` : String(id.title ?? (name || school)).trim();
+        const typeEntry = studentCampCards.types?.[name];
+        const schoolEn = studentCampCards.schools?.[school] ?? '';
+        const card: ProgramAlbumCard | undefined = typeEntry
+          ? {
+              tagZh: typeEntry.tag?.zh ?? '',
+              tagEn: typeEntry.tag?.en ?? '',
+              descZh: typeEntry.desc?.zh ?? '',
+              descEn: typeEntry.desc?.en ?? '',
+              schoolEn,
+            }
+          : undefined;
         albums.push({
           folderName,
           metaPrimary: displayDate,
@@ -808,6 +841,7 @@ export function getProgramPageData(kind: ProgramKind): ProgramPageData {
           photos,
           sortKeyPrimary: folderName,
           sortKeySecondary: '',
+          card,
         });
       }
     }

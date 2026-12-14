@@ -46,6 +46,7 @@ const ctaId = `cta-${kind}`;
   title={data.gallerySubtitle}
   emptyText={data.emptyGalleryText}
   items={data.albums}
+  variant={kind === 'student-camps' ? 'ring' : undefined}
 />
 
 <AboutCards
