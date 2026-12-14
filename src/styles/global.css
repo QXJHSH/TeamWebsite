@@ -1,8 +1,8 @@
 :root {
   /* Team Brand Palette — sampled from 內容/_品牌素材/logo-color.png */
-  --color-nav: #0A0A0A;
-  --color-bg: #1C1C1C;
-  --color-card: #2A2A2A;
+  --color-nav: #0E0C0B;
+  --color-bg: #161312;
+  --color-card: #221E1C;
   --color-card-border: rgba(255, 255, 255, 0.08);
   --color-text: #FFFFFF;
   --color-text-muted: #B3B3B3;
@@ -117,7 +117,7 @@ html:not([data-lang]) .i18n-en {
 .btn-outline {
   border: 1.5px solid rgba(255, 255, 255, 0.5);
   color: var(--color-text);
-  background-color: rgba(10, 10, 10, 0.35);
+  background-color: rgba(14, 12, 11, 0.35);
 }
 
 .btn-outline:hover {
