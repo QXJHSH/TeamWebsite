@@ -110,157 +110,152 @@ const totalCount = String(slides.length).padStart(2, '0');
   aria-roledescription="carousel"
   aria-label="FRC 10114 Impact Highlights"
 >
-  <!-- Background crossfade photo layer -->
-  <div class="hero-bg-layer" aria-hidden="true">
+  <!-- Fixed header (Right column top on desktop/tablet; top block on mobile) -->
+  <header class="hero-fixed">
+    <div class="hero-fixed-eyebrow-row">
+      <span class="hero-skew-bar" aria-hidden="true"></span>
+      <p class="hero-fixed-eyebrow">FRC 10114 · IMPACT</p>
+    </div>
+    <h1 class="hero-fixed-title">From One Nest to Many</h1>
+    <p class="hero-fixed-subtitle i18n-zh">從一個巢出發，遍及整片森林</p>
+    <div class="hero-divider" aria-hidden="true"></div>
+  </header>
+
+  <!-- Crossfade photo column (Left 7fr desktop / 6fr tablet; full-bleed 4:3 on mobile) -->
+  <div class="hero-media" aria-hidden="true">
+    <div class="hero-bg-layer">
+      {slides.map((slide, idx) => (
+        <div
+          class:list={['hero-bg-slide', { 'is-active': idx === 0 }]}
+          data-carousel-bg={idx}
+        >
+          {slide.image && (
+            <Image
+              src={slide.image}
+              alt=""
+              widths={getEffectiveWidths(slide.image)}
+              sizes="(min-width: 1024px) 58vw, (min-width: 768px) 50vw, 100vw"
+              quality={85}
+              format="webp"
+              loading={idx === 0 ? 'eager' : 'lazy'}
+              fetchpriority={idx === 0 ? 'high' : undefined}
+              class="hero-bg-img"
+              style={`object-position: ${slide.objectPosition};`}
+            />
+          )}
+        </div>
+      ))}
+    </div>
+    <div class="hero-media-edge-fade"></div>
+  </div>
+
+  <!-- Dynamic slide story stage (Right column middle on desktop/tablet; below photo on mobile) -->
+  <div class="hero-slides-stage" data-carousel-stage aria-live="off">
     {slides.map((slide, idx) => (
-      <div
-        class:list={['hero-bg-slide', { 'is-active': idx === 0 }]}
-        data-carousel-bg={idx}
+      <article
+        class:list={['hero-slide-content', { 'is-active': idx === 0 }]}
+        data-carousel-panel={idx}
+        role="group"
+        aria-roledescription="slide"
+        aria-label={`${idx + 1} of ${slides.length}: ${slide.titleEn}`}
+        aria-hidden={idx === 0 ? 'false' : 'true'}
       >
-        {slide.image && (
-          <Image
-            src={slide.image}
-            alt=""
-            widths={getEffectiveWidths(slide.image)}
-            sizes="100vw"
-            quality={85}
-            format="webp"
-            loading={idx === 0 ? 'eager' : 'lazy'}
-            fetchpriority={idx === 0 ? 'high' : undefined}
-            class="hero-bg-img"
-            style={`object-position: ${slide.objectPosition};`}
-          />
-        )}
-      </div>
+        <div class="hero-slide-meta">
+          <span class="hero-slide-counter">{slide.index} / {totalCount}</span>
+          <span class="hero-slide-meta-sep" aria-hidden="true"></span>
+          <span class="hero-slide-eyebrow">{slide.eyebrow}</span>
+        </div>
+
+        <h2 class="hero-slide-title">
+          <span class="i18n-zh">{slide.titleZh}</span>
+          <span class="i18n-en">{slide.titleEn}</span>
+        </h2>
+
+        <p class="hero-slide-desc">
+          <span class="i18n-zh">{slide.descZh}</span>
+          <span class="i18n-en">{slide.descEn}</span>
+        </p>
+
+        <div class="hero-slide-actions">
+          <a
+            href={slide.href}
+            class="btn btn-primary hero-slide-cta"
+            tabindex={idx === 0 ? 0 : -1}
+            data-carousel-cta
+          >
+            <span class="i18n-zh">了解更多</span>
+            <span class="i18n-en">Learn more</span>
+            <span aria-hidden="true">&rarr;</span>
+          </a>
+        </div>
+      </article>
     ))}
   </div>
 
-  <!-- Dark gradient scrim for text contrast -->
-  <div class="hero-scrim-left" aria-hidden="true"></div>
-
-  <!-- Foreground content -->
-  <div class="container hero-foreground">
-    <!-- Fixed layer: stays stationary while slides transition -->
-    <header class="hero-fixed">
-      <div class="hero-fixed-eyebrow-row">
-        <span class="hero-skew-bar" aria-hidden="true"></span>
-        <p class="hero-fixed-eyebrow">FRC 10114 · IMPACT</p>
-      </div>
-      <h1 class="hero-fixed-title">From One Nest to Many</h1>
-      <p class="hero-fixed-subtitle i18n-zh">從一個巢出發，遍及整片森林</p>
-    </header>
-
-    <!-- Bottom carousel content + controls -->
-    <div class="hero-bottom">
-      <!-- Dynamic slide content layer -->
-      <div class="hero-slides-stage" data-carousel-stage aria-live="off">
+  <!-- Controls bar pinned to bottom of right column (bottom block on mobile) -->
+  <div class="hero-controls">
+    <div class="hero-controls-inner">
+      <div class="hero-thumbs" role="group" aria-label="Choose impact slide">
         {slides.map((slide, idx) => (
-          <article
-            class:list={['hero-slide-content', { 'is-active': idx === 0 }]}
-            data-carousel-panel={idx}
-            role="group"
-            aria-roledescription="slide"
-            aria-label={`${idx + 1} of ${slides.length}: ${slide.titleEn}`}
-            aria-hidden={idx === 0 ? 'false' : 'true'}
+          <button
+            type="button"
+            class:list={['hero-thumb-btn', { 'is-active': idx === 0 }]}
+            data-carousel-thumb={idx}
+            aria-label={`${slide.index} ${slide.titleEn} / ${slide.titleZh}`}
+            aria-current={idx === 0 ? 'true' : 'false'}
           >
-            <div class="hero-slide-meta">
-              <span class="hero-slide-eyebrow">{slide.eyebrow}</span>
-            </div>
-
-            <h2 class="hero-slide-title">
-              <span class="i18n-zh">{slide.titleZh}</span>
-              <span class="i18n-en">{slide.titleEn}</span>
-            </h2>
-
-            <p class="hero-slide-desc">
-              <span class="i18n-zh">{slide.descZh}</span>
-              <span class="i18n-en">{slide.descEn}</span>
-            </p>
-
-            <div class="hero-slide-actions">
-              <a
-                href={slide.href}
-                class="btn btn-primary hero-slide-cta"
-                tabindex={idx === 0 ? 0 : -1}
-                data-carousel-cta
-              >
-                <span class="i18n-zh">了解更多</span>
-                <span class="i18n-en">Learn more</span>
-                <span aria-hidden="true">&rarr;</span>
-              </a>
-            </div>
-          </article>
+            {slide.image ? (
+              <Image
+                src={slide.image}
+                alt=""
+                width={160}
+                quality={80}
+                format="webp"
+                loading="eager"
+                class="hero-thumb-img"
+                style={`object-position: ${slide.objectPosition};`}
+              />
+            ) : (
+              <span class="hero-thumb-fallback">{slide.index}</span>
+            )}
+          </button>
         ))}
       </div>
 
-      <!-- Controls bar: 44px circular thumbnails, slide counter, orange progress bar, pause/play toggle -->
-      <div class="hero-controls">
-        <div class="hero-thumbs" role="group" aria-label="Choose impact slide">
-          {slides.map((slide, idx) => (
-            <button
-              type="button"
-              class:list={['hero-thumb-btn', { 'is-active': idx === 0 }]}
-              data-carousel-thumb={idx}
-              aria-label={`${slide.index} ${slide.titleEn} / ${slide.titleZh}`}
-              aria-current={idx === 0 ? 'true' : 'false'}
-            >
-              {slide.image ? (
-                <Image
-                  src={slide.image}
-                  alt=""
-                  width={160}
-                  quality={80}
-                  format="webp"
-                  loading="eager"
-                  class="hero-thumb-img"
-                  style={`object-position: ${slide.objectPosition};`}
-                />
-              ) : (
-                <span class="hero-thumb-fallback">{slide.index}</span>
-              )}
-            </button>
-          ))}
+      <div class="hero-playback-group">
+        <div class="hero-progress-track" aria-hidden="true">
+          <div class="hero-progress-fill" data-carousel-progress></div>
         </div>
 
-        <div class="hero-playback-group">
-          <span class="hero-slide-counter" data-carousel-counter>
-            {slides[0].index} / {totalCount}
-          </span>
-
-          <div class="hero-progress-track" aria-hidden="true">
-            <div class="hero-progress-fill" data-carousel-progress></div>
-          </div>
-
-          <button
-            type="button"
-            class="hero-pause-btn"
-            data-carousel-toggle
-            aria-label="暫停輪播 / Pause carousel"
-            aria-pressed="false"
+        <button
+          type="button"
+          class="hero-pause-btn"
+          data-carousel-toggle
+          aria-label="暫停輪播 / Pause carousel"
+          aria-pressed="false"
+        >
+          <svg
+            class="hero-icon hero-icon-pause"
+            viewBox="0 0 24 24"
+            width="18"
+            height="18"
+            fill="currentColor"
+            aria-hidden="true"
           >
-            <svg
-              class="hero-icon hero-icon-pause"
-              viewBox="0 0 24 24"
-              width="18"
-              height="18"
-              fill="currentColor"
-              aria-hidden="true"
-            >
-              <rect x="6" y="4" width="4" height="16" rx="1"></rect>
-              <rect x="14" y="4" width="4" height="16" rx="1"></rect>
-            </svg>
-            <svg
-              class="hero-icon hero-icon-play"
-              viewBox="0 0 24 24"
-              width="18"
-              height="18"
-              fill="currentColor"
-              aria-hidden="true"
-            >
-              <polygon points="7,4 20,12 7,20"></polygon>
-            </svg>
-          </button>
-        </div>
+            <rect x="6" y="4" width="4" height="16" rx="1"></rect>
+            <rect x="14" y="4" width="4" height="16" rx="1"></rect>
+          </svg>
+          <svg
+            class="hero-icon hero-icon-play"
+            viewBox="0 0 24 24"
+            width="18"
+            height="18"
+            fill="currentColor"
+            aria-hidden="true"
+          >
+            <polygon points="7,4 20,12 7,20"></polygon>
+          </svg>
+        </button>
       </div>
     </div>
   </div>
@@ -274,12 +269,10 @@ const totalCount = String(slides.length).padStart(2, '0');
     const panels = Array.from(carousel.querySelectorAll<HTMLElement>('[data-carousel-panel]'));
     const thumbs = Array.from(carousel.querySelectorAll<HTMLButtonElement>('[data-carousel-thumb]'));
     const stage = carousel.querySelector<HTMLElement>('[data-carousel-stage]');
-    const counterEl = carousel.querySelector<HTMLElement>('[data-carousel-counter]');
     const progressFill = carousel.querySelector<HTMLElement>('[data-carousel-progress]');
     const toggleBtn = carousel.querySelector<HTMLButtonElement>('[data-carousel-toggle]');
 
     const total = panels.length;
-    const totalFormatted = String(total).padStart(2, '0');
     const DURATION_MS = 6500;
     const reducedMotionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
 
@@ -300,11 +293,6 @@ const totalCount = String(slides.length).padStart(2, '0');
         isFocusedWithin ||
         document.visibilityState === 'hidden'
       );
-    }
-
-    function updateCounter() {
-      if (!counterEl) return;
-      counterEl.textContent = `${String(currentIdx + 1).padStart(2, '0')} / ${totalFormatted}`;
     }
 
     function updateProgressBar() {
@@ -349,7 +337,6 @@ const totalCount = String(slides.length).padStart(2, '0');
         nextPanel?.querySelector<HTMLElement>('[data-carousel-cta]')?.setAttribute('tabindex', '0');
         thumbs[currentIdx]?.classList.add('is-active');
         thumbs[currentIdx]?.setAttribute('aria-current', 'true');
-        updateCounter();
 
         if (stage) {
           stage.setAttribute('aria-live', announce ? 'polite' : 'off');
@@ -413,7 +400,6 @@ const totalCount = String(slides.length).padStart(2, '0');
     // Pause / play button
     toggleBtn?.addEventListener('click', () => {
       if (isReducedMotion) {
-        // Respect prefers-reduced-motion: still allow manual stepping only, or toggle manual override if clicked
         isReducedMotion = false;
         isManuallyPaused = false;
       } else {
@@ -519,30 +505,38 @@ const totalCount = String(slides.length).padStart(2, '0');
     });
 
     // Start
-    updateCounter();
     syncPlayback();
   }
 </script>
 
 <style>
+  /* Desktop (>= 1024px): Magazine 7:5 split hero */
   .impact-carousel-hero {
     position: relative;
-    width: 100vw;
-    margin-left: calc(50% - 50vw);
+    width: 100%;
     height: 100vh;
     min-height: 640px;
-    display: flex;
-    flex-direction: column;
+    max-height: 900px;
+    display: grid;
+    grid-template-columns: 7fr 5fr;
+    grid-template-rows: auto 1fr auto;
     overflow: hidden;
-    background-color: var(--color-nav);
+    background-color: var(--color-bg);
     color: var(--color-text);
   }
 
-  /* Background slides */
+  /* Left column: Full-bleed crossfade photos */
+  .hero-media {
+    grid-column: 1;
+    grid-row: 1 / 4;
+    position: relative;
+    overflow: hidden;
+    background-color: var(--color-nav);
+  }
+
   .hero-bg-layer {
     position: absolute;
     inset: 0;
-    z-index: 0;
   }
 
   .hero-bg-slide {
@@ -567,38 +561,37 @@ const totalCount = String(slides.length).padStart(2, '0');
     display: block;
   }
 
-  /* Dark gradient scrim for text contrast */
-  .hero-scrim-left {
+  /* Subtle right-edge fade into warm-black right column (no backdrop-filter) */
+  .hero-media-edge-fade {
     position: absolute;
-    inset: 0;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    width: 44px;
     z-index: 2;
-    background: linear-gradient(to right, rgba(0, 0, 0, 0.75) 0%, rgba(0, 0, 0, 0) 100%);
     pointer-events: none;
+    background: linear-gradient(
+      to right,
+      rgba(22, 19, 18, 0) 0%,
+      rgba(22, 19, 18, 0.4) 68%,
+      var(--color-bg) 100%
+    );
   }
 
-  /* Foreground container */
-  .hero-foreground {
-    position: relative;
-    z-index: 3;
-    flex: 1;
-    display: flex;
-    flex-direction: column;
-    justify-content: space-between;
-    gap: 28px;
-    padding-top: calc(var(--nav-height) + 34px);
-    padding-bottom: 32px;
-  }
-
-  /* Fixed Top Layer */
+  /* Right column — 1. Fixed header */
   .hero-fixed {
-    max-width: 600px;
+    grid-column: 2;
+    grid-row: 1;
+    min-width: 0;
+    padding: max(80px, calc(var(--nav-height) + 16px)) 56px 0 64px;
+    background-color: var(--color-bg);
   }
 
   .hero-fixed-eyebrow-row {
     display: inline-flex;
     align-items: center;
     gap: 10px;
-    margin-bottom: 10px;
+    margin-bottom: 12px;
   }
 
   .hero-skew-bar {
@@ -612,45 +605,48 @@ const totalCount = String(slides.length).padStart(2, '0');
 
   .hero-fixed-eyebrow {
     font-family: var(--font-display);
-    font-size: 0.84rem;
+    font-size: 0.8125rem;
     font-weight: 700;
     letter-spacing: 0.16em;
     color: var(--color-accent);
     text-transform: uppercase;
-    text-shadow: 0 1px 10px rgba(0, 0, 0, 0.7);
+    line-height: 1.2;
   }
 
   .hero-fixed-title {
     font-family: var(--font-display);
-    font-size: clamp(2.5rem, 5.2vw, 4rem);
+    font-size: clamp(40px, 4vw, 56px);
     font-weight: 800;
     font-style: italic;
     line-height: 1.06;
     letter-spacing: -0.025em;
     color: var(--color-text);
-    text-shadow: 0 2px 18px rgba(0, 0, 0, 0.65), 0 1px 3px rgba(0, 0, 0, 0.85);
   }
 
   .hero-fixed-subtitle {
     margin-top: 8px;
-    font-size: clamp(1rem, 2vw, 1.32rem);
+    font-size: 20px;
     font-weight: 600;
-    color: rgba(255, 255, 255, 0.92);
+    line-height: 1.4;
+    color: rgba(255, 255, 255, 0.9);
     letter-spacing: 0.04em;
-    text-shadow: 0 1px 12px rgba(0, 0, 0, 0.75);
   }
 
-  /* Bottom Dynamic Carousel + Controls */
-  .hero-bottom {
-    display: flex;
-    flex-direction: column;
-    gap: 24px;
-    margin-top: auto;
+  .hero-divider {
+    height: 1px;
+    background-color: rgba(255, 255, 255, 0.12);
+    margin-top: 24px;
   }
 
+  /* Right column — 2. Carousel story stage (opacity-only crossfade) */
   .hero-slides-stage {
+    grid-column: 2;
+    grid-row: 2;
+    min-width: 0;
     display: grid;
-    max-width: 680px;
+    align-content: start;
+    padding: 24px 56px 20px 64px;
+    background-color: var(--color-bg);
   }
 
   .hero-slide-content {
@@ -679,37 +675,53 @@ const totalCount = String(slides.length).padStart(2, '0');
     display: inline-flex;
     align-items: center;
     gap: 12px;
-    margin-bottom: 10px;
+    margin-bottom: 12px;
+  }
+
+  .hero-slide-counter {
+    font-family: var(--font-display);
+    font-size: 14px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: 0.06em;
+    color: var(--color-accent);
+    white-space: nowrap;
+    line-height: 1.2;
+  }
+
+  .hero-slide-meta-sep {
+    width: 1px;
+    height: 12px;
+    background-color: rgba(255, 255, 255, 0.22);
+    flex-shrink: 0;
   }
 
   .hero-slide-eyebrow {
     font-family: var(--font-display);
-    font-size: 0.82rem;
+    font-size: 0.75rem;
     font-weight: 700;
-    letter-spacing: 0.16em;
+    letter-spacing: 0.14em;
     text-transform: uppercase;
-    color: rgba(255, 255, 255, 0.9);
-    text-shadow: 0 1px 10px rgba(0, 0, 0, 0.7);
+    color: rgba(255, 255, 255, 0.74);
+    line-height: 1.2;
   }
 
   .hero-slide-title {
     font-family: var(--font-display);
-    font-size: clamp(1.65rem, 3.2vw, 2.5rem);
+    font-size: 32px;
     font-weight: 800;
-    line-height: 1.15;
+    line-height: 1.18;
     letter-spacing: -0.015em;
     color: var(--color-text);
-    margin-bottom: 10px;
-    text-shadow: 0 2px 14px rgba(0, 0, 0, 0.7);
+    margin-bottom: 12px;
   }
 
   .hero-slide-desc {
-    font-size: clamp(0.96rem, 1.35vw, 1.08rem);
+    font-size: 17px;
     line-height: 1.65;
-    color: rgba(255, 255, 255, 0.92);
-    max-width: 58ch;
-    margin-bottom: 20px;
-    text-shadow: 0 1px 10px rgba(0, 0, 0, 0.8);
+    color: rgba(255, 255, 255, 0.9);
+    max-width: 46ch;
+    margin-bottom: 24px;
   }
 
   .hero-slide-actions {
@@ -719,7 +731,7 @@ const totalCount = String(slides.length).padStart(2, '0');
 
   .hero-slide-cta {
     min-height: 44px;
-    padding: 11px 24px;
+    padding: 12px 24px;
     transition:
       background-color 250ms cubic-bezier(0.16, 1, 0.3, 1),
       transform 250ms cubic-bezier(0.16, 1, 0.3, 1);
@@ -730,21 +742,35 @@ const totalCount = String(slides.length).padStart(2, '0');
     outline-offset: 3px;
   }
 
-  /* Controls Bar */
+  /* Right column — 3. Controls pinned to bottom */
   .hero-controls {
+    grid-column: 2;
+    grid-row: 3;
+    min-width: 0;
+    margin-top: auto;
+    padding: 0 56px 48px 64px;
+    background-color: var(--color-bg);
+  }
+
+  .hero-controls-inner {
     display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 20px;
+    flex-direction: column;
+    gap: 16px;
     padding-top: 16px;
-    border-top: 1px solid rgba(255, 255, 255, 0.14);
+    border-top: 1px solid rgba(255, 255, 255, 0.12);
   }
 
   .hero-thumbs {
     display: flex;
     align-items: center;
-    gap: 10px;
+    gap: 8px;
     flex-shrink: 0;
+  }
+
+  @media (min-width: 1280px) {
+    .hero-thumbs {
+      gap: 10px;
+    }
   }
 
   .hero-thumb-btn {
@@ -756,26 +782,24 @@ const totalCount = String(slides.length).padStart(2, '0');
     border-radius: 50%;
     padding: 0;
     overflow: hidden;
-    border: 2px solid rgba(255, 255, 255, 0.32);
-    background-color: rgba(14, 12, 11, 0.6);
+    border: 2px solid rgba(255, 255, 255, 0.24);
+    background-color: var(--color-card);
     opacity: 0.72;
     transition:
       border-color 250ms cubic-bezier(0.16, 1, 0.3, 1),
       opacity 250ms cubic-bezier(0.16, 1, 0.3, 1),
-      transform 250ms cubic-bezier(0.16, 1, 0.3, 1),
-      box-shadow 250ms cubic-bezier(0.16, 1, 0.3, 1);
+      transform 250ms cubic-bezier(0.16, 1, 0.3, 1);
   }
 
   .hero-thumb-btn:hover {
     opacity: 1;
-    border-color: rgba(255, 255, 255, 0.85);
+    border-color: rgba(255, 255, 255, 0.8);
     transform: translateY(-1px);
   }
 
   .hero-thumb-btn.is-active {
     opacity: 1;
     border: 2px solid var(--color-accent);
-    box-shadow: 0 0 0 3px rgba(242, 153, 68, 0.25);
   }
 
   .hero-thumb-btn:focus-visible {
@@ -798,26 +822,12 @@ const totalCount = String(slides.length).padStart(2, '0');
     color: var(--color-text);
   }
 
-  /* Counter + Progress bar + Pause/Play button */
+  /* Progress bar + Pause/Play button (counter moved to story block) */
   .hero-playback-group {
     display: flex;
     align-items: center;
-    gap: 14px;
-    flex: 1;
-    max-width: 420px;
-  }
-
-  .hero-slide-counter {
-    font-family: var(--font-display);
-    font-size: 0.95rem;
-    font-weight: 800;
-    font-style: italic;
-    font-variant-numeric: tabular-nums;
-    letter-spacing: 0.06em;
-    color: var(--color-accent);
-    white-space: nowrap;
-    flex-shrink: 0;
-    text-shadow: 0 1px 10px rgba(0, 0, 0, 0.7);
+    gap: 16px;
+    width: 100%;
   }
 
   .hero-progress-track {
@@ -825,7 +835,7 @@ const totalCount = String(slides.length).padStart(2, '0');
     flex: 1;
     height: 4px;
     border-radius: 999px;
-    background-color: rgba(255, 255, 255, 0.22);
+    background-color: rgba(255, 255, 255, 0.16);
     overflow: hidden;
   }
 
@@ -850,8 +860,8 @@ const totalCount = String(slides.length).padStart(2, '0');
     justify-content: center;
     flex-shrink: 0;
     color: var(--color-text);
-    background-color: rgba(14, 12, 11, 0.55);
-    border: 1.5px solid rgba(255, 255, 255, 0.35);
+    background-color: rgba(255, 255, 255, 0.04);
+    border: 1.5px solid rgba(255, 255, 255, 0.28);
     transition:
       border-color 250ms cubic-bezier(0.16, 1, 0.3, 1),
       color 250ms cubic-bezier(0.16, 1, 0.3, 1),
@@ -861,7 +871,7 @@ const totalCount = String(slides.length).padStart(2, '0');
   .hero-pause-btn:hover {
     border-color: var(--color-accent);
     color: var(--color-accent);
-    background-color: rgba(14, 12, 11, 0.8);
+    background-color: rgba(255, 255, 255, 0.08);
   }
 
   .hero-pause-btn:focus-visible {
@@ -882,39 +892,111 @@ const totalCount = String(slides.length).padStart(2, '0');
     display: block;
   }
 
-  /* Responsive: account for mobile subtabs bar (<= 960px) */
-  @media (max-width: 960px) {
-    .hero-foreground {
-      padding-top: calc(var(--nav-height) + 64px);
-      padding-bottom: 24px;
+  /* Tablet (768px ~ 1023px): 6:6 split */
+  @media (max-width: 1023px) {
+    .impact-carousel-hero {
+      grid-template-columns: 6fr 6fr;
+    }
+
+    .hero-fixed {
+      padding: calc(var(--nav-height) + 16px) 32px 0 40px;
+    }
+
+    .hero-fixed-subtitle {
+      font-size: clamp(18px, 2vw, 20px);
+    }
+
+    .hero-divider {
+      margin-top: 20px;
+    }
+
+    .hero-slides-stage {
+      padding: 20px 32px 16px 40px;
+    }
+
+    .hero-slide-title {
+      font-size: clamp(26px, 3vw, 32px);
+    }
+
+    .hero-slide-desc {
+      font-size: clamp(16px, 1.7vw, 17px);
+      margin-bottom: 20px;
+    }
+
+    .hero-controls {
+      padding: 0 32px 32px 40px;
+    }
+
+    .hero-controls-inner {
+      gap: 12px;
     }
   }
 
-  @media (max-width: 768px) {
+  /* Account for mobile subtabs bar in Navbar (<= 960px) */
+  @media (max-width: 960px) {
+    .hero-fixed {
+      padding-top: calc(var(--nav-height) + 64px);
+    }
+  }
+
+  /* Compact vertical rhythm on short desktop/tablet viewports (<= 700px tall) */
+  @media (min-width: 961px) and (max-height: 700px) {
+    .hero-fixed {
+      padding-top: max(80px, calc(var(--nav-height) + 8px));
+    }
+  }
+
+  @media (min-width: 768px) and (max-height: 700px) {
+    .hero-divider {
+      margin-top: 16px;
+    }
+
+    .hero-slides-stage {
+      padding-top: 16px;
+      padding-bottom: 12px;
+    }
+
+    .hero-slide-meta {
+      margin-bottom: 8px;
+    }
+
+    .hero-slide-title {
+      margin-bottom: 8px;
+    }
+
+    .hero-slide-desc {
+      margin-bottom: 16px;
+    }
+
+    .hero-controls {
+      padding-bottom: 20px;
+    }
+
+    .hero-controls-inner {
+      gap: 10px;
+      padding-top: 12px;
+    }
+  }
+
+  /* Mobile (< 768px): Single column stacked (header -> 4:3 photo -> story -> controls) */
+  @media (max-width: 767px) {
     .impact-carousel-hero {
-      height: 88svh;
-      min-height: 560px;
+      height: auto;
+      min-height: 0;
+      max-height: none;
+      grid-template-columns: 1fr;
+      grid-template-rows: auto auto auto auto;
+      overflow: visible;
     }
 
-    .hero-scrim-left {
-      background:
-        linear-gradient(
-          to bottom,
-          rgba(0, 0, 0, 0.45) 0%,
-          rgba(0, 0, 0, 0.15) 38%,
-          rgba(0, 0, 0, 0.72) 100%
-        ),
-        linear-gradient(to right, rgba(0, 0, 0, 0.75) 0%, rgba(0, 0, 0, 0) 100%);
+    .hero-fixed {
+      grid-column: 1;
+      grid-row: 1;
+      padding: calc(var(--nav-height) + 64px) 20px 20px;
     }
 
-    .hero-foreground {
-      gap: 20px;
-      padding-left: 18px;
-      padding-right: 18px;
-    }
-
-    .hero-fixed-eyebrow {
-      font-size: 0.76rem;
+    .hero-fixed-eyebrow-row {
+      margin-bottom: 8px;
     }
 
     .hero-fixed-title {
@@ -922,41 +1004,58 @@ const totalCount = String(slides.length).padStart(2, '0');
     }
 
     .hero-fixed-subtitle {
-      font-size: 0.98rem;
+      font-size: 18px;
       margin-top: 6px;
     }
 
-    .hero-bottom {
-      gap: 18px;
+    .hero-divider {
+      display: none;
+    }
+
+    .hero-media {
+      grid-column: 1;
+      grid-row: 2;
+      width: 100%;
+      aspect-ratio: 4 / 3;
+    }
+
+    .hero-media-edge-fade {
+      display: none;
+    }
+
+    .hero-slides-stage {
+      grid-column: 1;
+      grid-row: 3;
+      padding: 24px 20px 20px;
     }
 
     .hero-slide-title {
-      font-size: clamp(1.45rem, 6vw, 1.95rem);
-      margin-bottom: 8px;
+      font-size: clamp(26px, 6.5vw, 32px);
+      margin-bottom: 10px;
     }
 
     .hero-slide-desc {
-      font-size: 0.95rem;
-      line-height: 1.55;
-      margin-bottom: 16px;
+      font-size: 17px;
+      line-height: 1.65;
+      margin-bottom: 20px;
     }
 
     .hero-controls {
-      flex-direction: column;
-      align-items: stretch;
+      grid-column: 1;
+      grid-row: 4;
+      margin-top: 0;
+      padding: 0 20px 32px;
+    }
+
+    .hero-controls-inner {
       gap: 12px;
-      padding-top: 14px;
+      padding-top: 16px;
     }
 
     .hero-thumbs {
       justify-content: space-between;
-      gap: 6px;
-      max-width: 340px;
-    }
-
-    .hero-playback-group {
-      max-width: none;
-      width: 100%;
+      gap: 4px;
+      max-width: 320px;
     }
   }
 
@@ -967,6 +1066,11 @@ const totalCount = String(slides.length).padStart(2, '0');
     .hero-pause-btn,
     .hero-slide-cta {
       transition: none;
+    }
+
+    .hero-thumb-btn:hover,
+    .hero-slide-cta:hover {
+      transform: none;
     }
   }
 </style>
