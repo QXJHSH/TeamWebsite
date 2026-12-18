@@ -576,4 +576,10 @@ const heroWidths = home.heroImage
       margin-bottom: 20px;
     }
   }
+
+  @media (orientation: portrait) and (min-width: 769px) {
+    .home-hero {
+      height: clamp(540px, 70vw, 820px);
+    }
+  }
 </style>

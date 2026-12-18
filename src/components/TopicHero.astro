@@ -109,4 +109,10 @@ const { title, subtitle, heroImage, eyebrow } = Astro.props;
     color: var(--color-text-muted);
     max-width: 680px;
   }
+
+  @media (orientation: portrait) and (min-width: 769px) {
+    .topic-hero {
+      min-height: clamp(380px, 48vw, 560px);
+    }
+  }
 </style>

@@ -24,7 +24,7 @@ const {
   heroTitle,
   subtitle,
   heroNote = '',
-  heroHeight = '1050px',
+  heroHeight = 'clamp(520px, 78svh, 880px)',
   tabletHeroHeight = '80vh',
   mobileHeroHeight = '72vh',
   statValue,
@@ -206,7 +206,7 @@ const {
     position: relative;
     width: 100vw;
     margin-left: calc(50% - 50vw);
-    height: var(--subpage-hero-height, 1050px);
+    height: var(--subpage-hero-height, clamp(520px, 78svh, 880px));
     overflow: hidden;
     background-color: #121212;
   }
@@ -533,6 +533,13 @@ const {
 
     .stat-label-text {
       padding-bottom: 0;
+    }
+  }
+
+  @media (orientation: portrait) and (min-width: 769px) {
+    .subpage-hero {
+      height: clamp(460px, 62vw, 720px);
+      min-height: 460px;
     }
   }
 </style>

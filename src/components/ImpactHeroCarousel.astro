@@ -879,8 +879,8 @@ const totalCount = String(slides.length).padStart(2, '0');
     }
   }
 
-  /* Mobile (< 768px): Single column stacked (header -> 4:3 photo -> story -> controls) */
-  @media (max-width: 767px) {
+  /* Mobile (< 768px) & Portrait monitors (<= 1200px): Single column stacked (header -> 4:3 photo -> story -> controls) */
+  @media (max-width: 767px), (orientation: portrait) and (max-width: 1200px) {
     .impact-carousel-hero {
       height: auto;
       min-height: 0;
