@@ -343,7 +343,7 @@ const suffixBi = toBilingual(statSuffix);
     display: flex;
     justify-content: space-between;
     align-items: flex-end;
-    gap: 28px;
+    gap: clamp(28px, 4vw, 64px);
   }
 
   .subpage-hero-titles {
@@ -380,6 +380,27 @@ const suffixBi = toBilingual(statSuffix);
     letter-spacing: 0.08em;
     color: rgba(255, 255, 255, 0.78);
     text-shadow: 0 1px 12px rgba(0, 0, 0, 0.75);
+  }
+
+  :global(html[data-lang='zh']) .subpage-hero-subtitle,
+  :global(html:not([data-lang])) .subpage-hero-subtitle,
+  :global(html[data-lang='zh']) .subpage-hero-note,
+  :global(html:not([data-lang])) .subpage-hero-note {
+    max-width: min(360px, 34vw);
+  }
+
+  :global(html[data-lang='zh']) .subpage-hero-subtitle,
+  :global(html:not([data-lang])) .subpage-hero-subtitle {
+    text-wrap: balance;
+  }
+
+  :global(html[data-lang='en']) .subpage-hero-subtitle,
+  :global(html[data-lang='en']) .subpage-hero-note {
+    max-width: min(480px, 42vw);
+  }
+
+  :global(html[data-lang='en']) .subpage-hero-subtitle {
+    text-wrap: balance;
   }
 
   .subpage-hero-stat {
@@ -539,7 +560,14 @@ const suffixBi = toBilingual(statSuffix);
       align-self: flex-start;
     }
 
-    .subpage-hero-subtitle {
+    .subpage-hero-subtitle,
+    .subpage-hero-note,
+    :global(html[data-lang='zh']) .subpage-hero-subtitle,
+    :global(html:not([data-lang])) .subpage-hero-subtitle,
+    :global(html[data-lang='zh']) .subpage-hero-note,
+    :global(html:not([data-lang])) .subpage-hero-note,
+    :global(html[data-lang='en']) .subpage-hero-subtitle,
+    :global(html[data-lang='en']) .subpage-hero-note {
       max-width: 100%;
     }
 

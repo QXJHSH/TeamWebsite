@@ -5,8 +5,8 @@ subtitle:
   zh: "由學生團隊設計、低門檻、可重複使用的 STEM 材料包，讓每間教室都能開始。"
   en: "Low-barrier, reusable STEM kits designed by our student team, so every classroom can get started."
 heroNote:
-  zh: "師生共同開發・申請暫停中・附教學簡報"
-  en: "Co-developed by students and teachers · Applications paused · Teaching slides included"
+  zh: "師生共同開發・每年開放申請・附教學簡報"
+  en: "Co-developed by students and teachers · Open annually · Teaching slides included"
 heroImage: ""
 slug: "education-kits"
 order: 3
@@ -39,11 +39,11 @@ ctaSubtitle:
   zh: "歡迎老師與學校申請，我們會與您聯繫寄送事宜。"
   en: "Teachers and schools are welcome to apply. We'll contact you to arrange delivery."
 ctaPausedButtonText:
-  zh: "申請暫停中"
-  en: "Applications Paused"
+  zh: "每年開放申請"
+  en: "Open Annually"
 ctaPausedNote:
-  zh: "2026 年 9 月至 2027 年 2 月的申請已暫停。目前已收到超過 1,000 份材料包申請，我們正陸續備齊材料並寄送至各校，請老師們耐心稍候。之後若有意願申請，請留意我們開放申請的消息。"
-  en: "Applications for September 2026 to February 2027 are paused. We have received more than 1,000 kit requests and are preparing materials and shipping them to schools. Thank you for your patience. If you'd like to apply later, please watch for our next application window."
+  zh: "教育材料包每年開放申請。本梯次已收到超過 1,000 份材料包申請，我們正陸續備齊材料並寄送至各校，請老師們耐心稍候。歡迎留意我們下一梯次的開放申請消息。"
+  en: "Education kit applications open annually. We have received more than 1,000 kit requests for the current round and are preparing materials and shipping them to schools. Thank you for your patience, and please watch for our next application window."
 ctaLink: "/contact-us"
 aboutCards:
   - title:
