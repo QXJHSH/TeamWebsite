@@ -10,8 +10,13 @@ interface StudentCampCardTypeEntry {
   desc: { zh: string; en: string };
 }
 
+interface StudentCampCardAlbumEntry {
+  desc: { zh: string; en: string };
+}
+
 interface StudentCampCardsConfig {
   types: Record<string, StudentCampCardTypeEntry>;
+  albums?: Record<string, StudentCampCardAlbumEntry>;
   schools: Record<string, string>;
 }
 
@@ -818,13 +823,15 @@ export function getProgramPageData(kind: ProgramKind): ProgramPageData {
         const name = readBiText(id.name).zh;
         const title = school && name ? `${school}｜${name}` : String(id.title ?? (name || school)).trim();
         const typeEntry = studentCampCards.types?.[name];
+        const albumEntry = studentCampCards.albums?.[folderName];
         const schoolEn = studentCampCards.schools?.[school] ?? '';
-        const card: ProgramAlbumCard | undefined = typeEntry
+        const desc = albumEntry?.desc ?? typeEntry?.desc;
+        const card: ProgramAlbumCard | undefined = typeEntry || albumEntry
           ? {
-              tagZh: typeEntry.tag?.zh ?? '',
-              tagEn: typeEntry.tag?.en ?? '',
-              descZh: typeEntry.desc?.zh ?? '',
-              descEn: typeEntry.desc?.en ?? '',
+              tagZh: typeEntry?.tag?.zh ?? '',
+              tagEn: typeEntry?.tag?.en ?? '',
+              descZh: desc?.zh ?? '',
+              descEn: desc?.en ?? '',
               schoolEn,
             }
           : undefined;
