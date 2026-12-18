@@ -384,14 +384,14 @@ const suffixBi = toBilingual(statSuffix);
 
   .subpage-hero-stat {
     display: inline-flex;
-    align-items: baseline;
-    gap: 12px;
+    align-items: flex-end;
+    gap: 14px;
     flex-shrink: 0;
   }
 
   .stat-label-text {
-    font-size: 0.95rem;
-    font-weight: 600;
+    font-size: clamp(1rem, 1.35vw, 1.25rem);
+    font-weight: 700;
     color: rgba(255, 255, 255, 0.92);
     letter-spacing: 0.04em;
     text-shadow: 0 2px 12px rgba(0, 0, 0, 0.7);
@@ -400,17 +400,18 @@ const suffixBi = toBilingual(statSuffix);
   .stat-slash {
     display: inline-block;
     width: 2px;
-    height: 14px;
+    height: clamp(20px, 2.2vw, 30px);
     background-color: var(--color-accent);
     transform: skewX(-18deg);
   }
 
   .stat-num {
     font-family: var(--font-display);
-    font-size: clamp(2rem, 3.6vw, 2.75rem);
+    font-size: clamp(3rem, 6vw, 5.5rem);
     font-weight: 800;
     font-style: italic;
     font-variant-numeric: tabular-nums;
+    white-space: nowrap;
     color: var(--color-accent);
     line-height: 0.88;
     text-shadow: 0 2px 16px rgba(0, 0, 0, 0.6);
@@ -554,7 +555,7 @@ const suffixBi = toBilingual(statSuffix);
     }
 
     .stat-num {
-      font-size: clamp(2rem, 9vw, 2.75rem);
+      font-size: clamp(2.5rem, 11vw, 3.5rem);
     }
   }
 
