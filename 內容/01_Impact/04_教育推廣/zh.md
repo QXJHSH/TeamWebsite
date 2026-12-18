@@ -10,7 +10,13 @@ heroNote:
 heroImage: "hero.jpg"
 slug: "outreach"
 order: 4
-sessions: ""
+sessions: 3500
+sessionsSuffix:
+  zh: "+"
+  en: "+"
+sessionsLabel:
+  zh: "教育推廣觸及人次"
+  en: "People reached"
 introTitle:
   zh: "關於教育推廣"
   en: "About Outreach"

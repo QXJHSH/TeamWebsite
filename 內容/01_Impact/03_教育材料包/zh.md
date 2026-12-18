@@ -10,13 +10,13 @@ heroNote:
 heroImage: ""
 slug: "education-kits"
 order: 3
-sessions: ""
+sessions: 5400
 sessionsSuffix:
-  zh: "+ 份"
-  en: "+ kits"
+  zh: "+"
+  en: "+"
 sessionsLabel:
-  zh: "材料包已送出"
-  en: "Kits delivered"
+  zh: "教育材料包已發送"
+  en: "Education kits distributed"
 introTitle:
   zh: "關於教育材料包"
   en: "About Education Kits"
