@@ -835,6 +835,7 @@ const serializedItems = await Promise.all(
 
     let refSlots = isMobile ? 14 : isPortraitDesktop ? 20 : 34;
     let slotDeg = 360 / refSlots;
+    let currentRadius = 1355;
     let ringPos = 0;
     let inertiaVelocity = 0; // cards per 16.667ms frame
     let rafId: number | null = null;
@@ -896,17 +897,20 @@ const serializedItems = await Promise.all(
       slotDeg = 360 / refSlots;
       const fallbackWidth = isMobile ? 210 : isPortraitDesktop ? 330 : 240;
       const cardWidth = trackEl.offsetWidth || ringCards[0]?.offsetWidth || fallbackWidth;
-      const radius = cardWidth / 2 / Math.tan(Math.PI / refSlots) + RING_GAP_EXTRA;
+      currentRadius = cardWidth / 2 / Math.tan(Math.PI / refSlots) + RING_GAP_EXTRA;
 
-      trackEl.style.setProperty('--ring-radius', `${radius.toFixed(1)}px`);
+      trackEl.style.setProperty('--ring-radius', `${currentRadius.toFixed(1)}px`);
       trackEl.style.setProperty('--ring-scale', '1');
+      trackEl.style.transform = `translate3d(0, 0, ${(-currentRadius).toFixed(1)}px)`;
     }
 
     function clear3DInlineStyles() {
+      trackEl.style.transform = '';
       trackEl.style.removeProperty('--ring-radius');
       trackEl.style.removeProperty('--ring-scale');
       for (let i = 0; i < count; i++) {
         const card = ringCards[i];
+        card.style.transform = '';
         card.style.opacity = '';
         card.style.visibility = '';
         card.style.pointerEvents = '';
@@ -955,7 +959,7 @@ const serializedItems = await Promise.all(
         const opacity = baseOpacity * Math.max(0, Math.min(1, edgeAlpha));
 
         const card = ringCards[i];
-        card.style.setProperty('--card-angle', `${angle.toFixed(3)}deg`);
+        card.style.transform = `rotateY(${angle.toFixed(3)}deg) translate3d(0, 0, ${currentRadius.toFixed(1)}px)`;
         card.style.setProperty('--ring-dim', dim.toFixed(3));
         if (isEdgeHidden || opacity <= 0.001) {
           card.style.opacity = '0';
@@ -2065,8 +2069,9 @@ const serializedItems = await Promise.all(
     position: relative;
     width: 240px;
     height: 320px;
+    -webkit-transform-style: preserve-3d;
     transform-style: preserve-3d;
-    transform: translateZ(calc(var(--ring-radius, 1355px) * -1));
+    transform: translate3d(0, 0, -1355px);
     will-change: transform;
   }
 
@@ -2087,7 +2092,6 @@ const serializedItems = await Promise.all(
     border: 1px solid rgba(255, 255, 255, 0.12);
     box-shadow: 0 18px 36px rgba(0, 0, 0, 0.45);
     backface-visibility: visible;
-    transform: rotateY(var(--card-angle, 0deg)) translateZ(var(--ring-radius, 1355px));
     transition: border-color 220ms cubic-bezier(0.16, 1, 0.3, 1);
   }
 
