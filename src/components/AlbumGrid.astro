@@ -226,13 +226,6 @@ const serializedItems = await Promise.all(
                 })}
               </div>
             </div>
-
-            <div class="album-ring-controls">
-              <p class="album-ring-hint">
-                <span class="i18n-zh">拖曳或按左右鍵瀏覽</span>
-                <span class="i18n-en">Drag or use arrow keys to browse</span>
-              </p>
-            </div>
           </div>
         )}
 
@@ -2252,23 +2245,6 @@ const serializedItems = await Promise.all(
     color: rgba(255, 255, 255, 0.9);
   }
 
-  /* Controls & Hint below stage */
-  .album-ring-controls {
-    margin-top: 20px;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 12px;
-  }
-
-  .album-ring-hint {
-    font-size: 0.78rem;
-    line-height: 1.4;
-    color: var(--color-text-muted);
-    letter-spacing: 0.02em;
-    text-align: center;
-  }
-
   /* Flat horizontal strip mode (< 6 albums or prefers-reduced-motion) */
   .album-ring-view.is-flat-strip .album-ring-stage {
     perspective: none;
@@ -2310,14 +2286,6 @@ const serializedItems = await Promise.all(
     opacity: 0 !important;
   }
 
-  .album-ring-view.is-flat-strip .album-ring-hint {
-    display: none;
-  }
-
-  .album-ring-view.is-flat-strip .album-ring-controls {
-    display: none;
-  }
-
   @media (prefers-reduced-motion: reduce) {
     .album-ring-stage {
       perspective: none;
@@ -2355,10 +2323,6 @@ const serializedItems = await Promise.all(
 
     .album-ring-card::after {
       opacity: 0 !important;
-    }
-
-    .album-ring-hint {
-      display: none;
     }
   }
 
