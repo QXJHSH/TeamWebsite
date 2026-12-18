@@ -812,35 +812,34 @@ const serializedItems = await Promise.all(
     const isSmallCount = count < 6;
     const RING_GAP_EXTRA = 60;
     const SECONDS_PER_CARD = 3;
-    const DRAG_PX_PER_CARD = 60;
+    const DRAG_PX_PER_CARD_DESKTOP = 60;
+    const DRAG_PX_PER_CARD_MOBILE = 45;
     const DRAG_THRESHOLD_PX = 6;
-    const RESUME_DELAY_MS = 600;
+    const RESUME_DELAY_DESKTOP_MS = 600;
+    const RESUME_DELAY_MOBILE_MS = 1200;
     const SNAP_DURATION_MS = 250;
-    const MOBILE_STEP_MS = 4000;
-    const MOBILE_GAP_PX = 14;
 
-    const desktopQuery = window.matchMedia('(min-width: 768px)');
+    const mobileQuery = window.matchMedia('(max-width: 768px)');
     const portraitDesktopQuery = window.matchMedia('(orientation: portrait) and (min-width: 769px)');
+    const hoverCapableQuery = window.matchMedia('(hover: hover)');
     const reducedMotionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
 
     let activeView: 'ring' | 'list' = 'ring';
-    let isDesktop = desktopQuery.matches;
+    let isMobile = mobileQuery.matches;
     let isPortraitDesktop = portraitDesktopQuery.matches;
     let isReducedMotion = reducedMotionQuery.matches;
     let isHoveringStage = false;
     let isFocusInRing = false;
     let isResumeDelayed = false;
     let isLightboxOpen = false;
-    let mobileTouchStopped = false;
 
-    let refSlots = isPortraitDesktop ? 20 : 34;
+    let refSlots = isMobile ? 14 : isPortraitDesktop ? 20 : 34;
     let slotDeg = 360 / refSlots;
     let ringPos = 0;
     let inertiaVelocity = 0; // cards per 16.667ms frame
     let rafId: number | null = null;
     let lastRafTime: number | null = null;
     let resumeTimerId: number | null = null;
-    let mobileTimerId: number | null = null;
 
     let snapActive = false;
     let snapStartTime = 0;
@@ -856,30 +855,16 @@ const serializedItems = await Promise.all(
     let suppressClearTimer: number | null = null;
 
     function is3DMode(): boolean {
-      return activeView === 'ring' && isDesktop && !isSmallCount && !isReducedMotion;
+      return activeView === 'ring' && !isSmallCount && !isReducedMotion;
     }
 
-    function isMobileStripMode(): boolean {
-      return activeView === 'ring' && !isDesktop;
-    }
-
-    function canAutoRotateDesktop(): boolean {
+    function canAutoRotate(): boolean {
       return (
         is3DMode() &&
         !isHoveringStage &&
         !isFocusInRing &&
         !isResumeDelayed &&
         !isPointerDown &&
-        !isLightboxOpen &&
-        document.visibilityState === 'visible'
-      );
-    }
-
-    function canAutoAdvanceMobile(): boolean {
-      return (
-        isMobileStripMode() &&
-        !isReducedMotion &&
-        !mobileTouchStopped &&
         !isLightboxOpen &&
         document.visibilityState === 'visible'
       );
@@ -896,18 +881,20 @@ const serializedItems = await Promise.all(
     function scheduleResumeAfterDelay() {
       clearResumeTimer();
       isResumeDelayed = true;
+      const delayMs = isMobile ? RESUME_DELAY_MOBILE_MS : RESUME_DELAY_DESKTOP_MS;
       resumeTimerId = window.setTimeout(() => {
         resumeTimerId = null;
         isResumeDelayed = false;
         syncPlayback();
-      }, RESUME_DELAY_MS);
+      }, delayMs);
     }
 
     function computeRingGeometry() {
+      isMobile = mobileQuery.matches;
       isPortraitDesktop = portraitDesktopQuery.matches;
-      refSlots = isPortraitDesktop ? 20 : 34;
+      refSlots = isMobile ? 14 : isPortraitDesktop ? 20 : 34;
       slotDeg = 360 / refSlots;
-      const fallbackWidth = isPortraitDesktop ? 330 : 240;
+      const fallbackWidth = isMobile ? 210 : isPortraitDesktop ? 330 : 240;
       const cardWidth = trackEl.offsetWidth || ringCards[0]?.offsetWidth || fallbackWidth;
       const radius = cardWidth / 2 / Math.tan(Math.PI / refSlots) + RING_GAP_EXTRA;
 
@@ -1005,32 +992,6 @@ const serializedItems = await Promise.all(
       lastRafTime = null;
     }
 
-    function stopMobileTimer() {
-      if (mobileTimerId !== null) {
-        window.clearInterval(mobileTimerId);
-        mobileTimerId = null;
-      }
-    }
-
-    function startMobileTimer() {
-      stopMobileTimer();
-      if (!canAutoAdvanceMobile()) return;
-      mobileTimerId = window.setInterval(() => {
-        if (!canAutoAdvanceMobile()) {
-          stopMobileTimer();
-          return;
-        }
-        const firstCard = ringCards[0];
-        const cardStep = (firstCard?.offsetWidth || 240) + MOBILE_GAP_PX;
-        const atEnd = trackEl.scrollLeft + trackEl.clientWidth >= trackEl.scrollWidth - 8;
-        if (atEnd) {
-          trackEl.scrollTo({ left: 0, behavior: 'smooth' });
-        } else {
-          trackEl.scrollBy({ left: cardStep, behavior: 'smooth' });
-        }
-      }, MOBILE_STEP_MS);
-    }
-
     function animateToPos(targetPos: number) {
       snapActive = true;
       snapStartTime = performance.now();
@@ -1074,7 +1035,7 @@ const serializedItems = await Promise.all(
           inertiaVelocity = 0;
         }
         changed = true;
-      } else if (canAutoRotateDesktop()) {
+      } else if (canAutoRotate()) {
         ringPos += dtMs / 1000 / SECONDS_PER_CARD;
         changed = true;
       }
@@ -1086,7 +1047,7 @@ const serializedItems = await Promise.all(
       const needsNextFrame =
         snapActive ||
         (!isPointerDown && Math.abs(inertiaVelocity) >= 0.001) ||
-        canAutoRotateDesktop();
+        canAutoRotate();
 
       if (needsNextFrame) {
         rafId = requestAnimationFrame(tick);
@@ -1104,18 +1065,17 @@ const serializedItems = await Promise.all(
     }
 
     function syncPlayback() {
-      const flatMode = isSmallCount || isReducedMotion || !isDesktop;
+      const flatMode = isSmallCount || isReducedMotion;
       viewEl.classList.toggle('is-flat-strip', flatMode);
 
       if (is3DMode()) {
-        stopMobileTimer();
         trackEl.scrollLeft = 0;
         computeRingGeometry();
         renderRing();
         if (
           snapActive ||
           (!isPointerDown && Math.abs(inertiaVelocity) >= 0.001) ||
-          canAutoRotateDesktop()
+          canAutoRotate()
         ) {
           ensureRaf();
         } else {
@@ -1126,11 +1086,6 @@ const serializedItems = await Promise.all(
         snapActive = false;
         inertiaVelocity = 0;
         clear3DInlineStyles();
-        if (canAutoAdvanceMobile()) {
-          startMobileTimer();
-        } else {
-          stopMobileTimer();
-        }
       }
     }
 
@@ -1153,16 +1108,16 @@ const serializedItems = await Promise.all(
       });
     });
 
-    // Hover pause on stage with 600ms resume delay
+    // Hover pause on stage (only on hover-capable devices to avoid mobile sticky hover)
     stageEl.addEventListener('mouseenter', () => {
-      if (!is3DMode()) return;
+      if (!is3DMode() || !hoverCapableQuery.matches) return;
       clearResumeTimer();
       isHoveringStage = true;
       syncPlayback();
     });
 
     stageEl.addEventListener('mouseleave', () => {
-      if (!isHoveringStage) return;
+      if (!hoverCapableQuery.matches || !isHoveringStage) return;
       isHoveringStage = false;
       if (is3DMode()) {
         scheduleResumeAfterDelay();
@@ -1244,7 +1199,8 @@ const serializedItems = await Promise.all(
       }
 
       if (hasDragged) {
-        const deltaPos = -stepDx / DRAG_PX_PER_CARD;
+        const dragPxPerCard = isMobile ? DRAG_PX_PER_CARD_MOBILE : DRAG_PX_PER_CARD_DESKTOP;
+        const deltaPos = -stepDx / dragPxPerCard;
         ringPos += deltaPos;
         inertiaVelocity = inertiaVelocity * 0.4 + deltaPos * 0.6;
         renderRing();
@@ -1279,6 +1235,8 @@ const serializedItems = await Promise.all(
           scheduleResumeAfterDelay();
         }
         ensureRaf();
+      } else if (is3DMode()) {
+        syncPlayback();
       }
     };
 
@@ -1317,15 +1275,6 @@ const serializedItems = await Promise.all(
       }
     });
 
-    // Mobile strip: permanently stop auto-advance on first touch/pointerdown
-    const stopMobileAutoOnTouch = () => {
-      if (!isMobileStripMode() || mobileTouchStopped) return;
-      mobileTouchStopped = true;
-      stopMobileTimer();
-    };
-    trackEl.addEventListener('touchstart', stopMobileAutoOnTouch, { passive: true });
-    trackEl.addEventListener('pointerdown', stopMobileAutoOnTouch, { passive: true });
-
     // Lightbox open/close coordination
     onLightboxStateChange = (open: boolean) => {
       isLightboxOpen = open;
@@ -1334,21 +1283,23 @@ const serializedItems = await Promise.all(
 
     // Responsive media queries & resize handling
     const handleMediaChange = () => {
-      isDesktop = desktopQuery.matches;
+      isMobile = mobileQuery.matches;
       isPortraitDesktop = portraitDesktopQuery.matches;
       isReducedMotion = reducedMotionQuery.matches;
       syncPlayback();
     };
 
-    desktopQuery.addEventListener('change', handleMediaChange);
+    mobileQuery.addEventListener('change', handleMediaChange);
     portraitDesktopQuery.addEventListener('change', handleMediaChange);
     reducedMotionQuery.addEventListener('change', handleMediaChange);
     window.addEventListener(
       'resize',
       () => {
-        const nextDesktop = desktopQuery.matches;
-        if (nextDesktop !== isDesktop) {
-          isDesktop = nextDesktop;
+        const nextMobile = mobileQuery.matches;
+        const nextPortrait = portraitDesktopQuery.matches;
+        if (nextMobile !== isMobile || nextPortrait !== isPortraitDesktop) {
+          isMobile = nextMobile;
+          isPortraitDesktop = nextPortrait;
           syncPlayback();
         } else if (is3DMode()) {
           computeRingGeometry();
@@ -2359,10 +2310,8 @@ const serializedItems = await Promise.all(
     display: none;
   }
 
-  @media (min-width: 768px) {
-    .album-ring-view.is-flat-strip .album-ring-controls {
-      display: none;
-    }
+  .album-ring-view.is-flat-strip .album-ring-controls {
+    display: none;
   }
 
   @media (prefers-reduced-motion: reduce) {
@@ -2409,64 +2358,35 @@ const serializedItems = await Promise.all(
     }
   }
 
-  /* Mobile (< 768px): Flat snap horizontal carousel, no 3D */
-  @media (max-width: 767.98px) {
+  /* Mobile (<= 768px): 3D Ring with 210x280 cards */
+  @media (max-width: 768px) {
     .album-gallery-shell.is-ring-ready .album-view-bar {
       margin-bottom: 16px;
     }
 
     .album-ring-stage {
-      perspective: none;
-      height: auto;
-      display: block;
-      cursor: default;
-      touch-action: auto;
+      height: 360px;
+      perspective: 1400px;
+      touch-action: pan-y;
     }
 
-    .album-ring,
-    .album-ring-view.is-flat-strip .album-ring {
-      position: static;
-      width: 100%;
-      height: auto;
-      transform-style: flat;
-      transform: none !important;
-      display: flex;
-      flex-direction: row;
-      gap: 14px;
-      overflow-x: auto;
-      overflow-y: hidden;
-      scroll-snap-type: x mandatory;
-      scroll-behavior: smooth;
-      padding: 8px calc(50% - min(36vw, 130px)) 12px;
-      scrollbar-width: none;
-      -ms-overflow-style: none;
+    .album-ring {
+      width: 210px;
+      height: 280px;
     }
 
-    .album-ring::-webkit-scrollbar,
-    .album-ring-view.is-flat-strip .album-ring::-webkit-scrollbar {
-      display: none;
+    .album-ring-panel {
+      padding: 10px 12px;
+      gap: 3px;
     }
 
-    .album-ring-card,
-    .album-ring-view.is-flat-strip .album-ring-card {
-      position: relative;
-      inset: auto;
-      flex: 0 0 min(72vw, 260px);
-      width: min(72vw, 260px);
-      height: auto;
-      aspect-ratio: 3 / 4;
-      scroll-snap-align: center;
-      transform: none !important;
-      opacity: 1 !important;
-      pointer-events: auto !important;
+    .album-ring-meta,
+    .album-ring-tag {
+      font-size: 0.72rem;
     }
 
-    .album-ring-card::after {
-      opacity: 0 !important;
-    }
-
-    .album-ring-hint {
-      display: none;
+    .album-ring-desc {
+      font-size: 0.75rem;
     }
   }
 
