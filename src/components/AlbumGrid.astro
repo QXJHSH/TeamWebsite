@@ -952,7 +952,8 @@ const serializedItems = await Promise.all(
         card.style.opacity = '';
         card.style.pointerEvents = '';
         card.style.removeProperty('--ring-dim');
-        card.classList.remove('is-front');
+        card.classList.remove('is-front', 'is-side-hidden');
+        card.querySelector<HTMLElement>('.album-ring-panel')?.removeAttribute('aria-hidden');
       }
     }
 
@@ -980,6 +981,17 @@ const serializedItems = await Promise.all(
         card.style.opacity = opacity.toFixed(3);
         card.style.setProperty('--ring-dim', dim.toFixed(3));
         card.style.pointerEvents = cos < -0.1 ? 'none' : 'auto';
+
+        const isSideHidden = cos < 0.5;
+        card.classList.toggle('is-side-hidden', isSideHidden);
+        const panel = card.querySelector<HTMLElement>('.album-ring-panel');
+        if (panel) {
+          if (isSideHidden) {
+            panel.setAttribute('aria-hidden', 'true');
+          } else {
+            panel.removeAttribute('aria-hidden');
+          }
+        }
       }
 
       for (let i = 0; i < count; i++) {
@@ -2227,6 +2239,11 @@ const serializedItems = await Promise.all(
     background-color: rgba(34, 30, 28, 0.72);
     border: 1px solid rgba(255, 255, 255, 0.12);
     overflow: hidden;
+    transition: opacity 200ms cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  .album-ring-card.is-side-hidden .album-ring-panel {
+    opacity: 0;
   }
 
   /* Subtle top edge white gradient highlight */
@@ -2523,6 +2540,7 @@ const serializedItems = await Promise.all(
   @media (prefers-reduced-motion: reduce) {
     .album-view-btn,
     .album-ring-card,
+    .album-ring-panel,
     .ring-pause-btn {
       transition: none;
     }
