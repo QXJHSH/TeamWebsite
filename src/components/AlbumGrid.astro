@@ -838,7 +838,6 @@ const serializedItems = await Promise.all(
     const count = ringCards.length;
     const isSmallCount = count < 6;
     const stepDeg = 360 / count;
-    const CARD_WIDTH = 240;
     const RING_GAP_EXTRA = 60;
     const MAX_RADIUS = 1100;
     const AUTO_SPEED_DEG_PER_SEC = 6; // 60s per full revolution
@@ -933,7 +932,8 @@ const serializedItems = await Promise.all(
     }
 
     function computeRingGeometry() {
-      const rawRadius = CARD_WIDTH / 2 / Math.tan(Math.PI / count) + RING_GAP_EXTRA;
+      const cardWidth = trackEl.offsetWidth || ringCards[0]?.offsetWidth || 240;
+      const rawRadius = cardWidth / 2 / Math.tan(Math.PI / count) + RING_GAP_EXTRA;
       const radius = Math.min(rawRadius, MAX_RADIUS);
       const scale = rawRadius > MAX_RADIUS ? Math.max(0.72, MAX_RADIUS / rawRadius) : 1;
 
@@ -2534,6 +2534,37 @@ const serializedItems = await Promise.all(
 
     .album-ring-hint {
       display: none;
+    }
+  }
+
+  /* Portrait monitors (>= 769px): Enlarge 3D ring cards to 330x440 */
+  @media (orientation: portrait) and (min-width: 769px) {
+    .album-ring-stage {
+      height: 580px;
+      perspective: 1800px;
+    }
+
+    .album-ring {
+      width: 330px;
+      height: 440px;
+    }
+
+    .album-ring-panel {
+      padding: 16px 18px;
+      gap: 6px;
+    }
+
+    .album-ring-meta,
+    .album-ring-tag {
+      font-size: 0.875rem;
+    }
+
+    .album-ring-fallback-name {
+      font-size: 1rem;
+    }
+
+    .album-ring-desc {
+      font-size: 0.925rem;
     }
   }
 
