@@ -6,8 +6,8 @@ slug: "mechatronics"
 order: 4
 
 hero:
-  eyebrow: "FRC 10114 · MECHANICAL INTEGRATION"
-  title: "Mechanical Integration"
+  eyebrow: "FRC 10114 · MECHATRONICS"
+  title: "Mechatronics"
   nameZh: "機電整合組"
   subtitle: "精準設計、加工與配線，打造上得了賽場的機器人。"
   heroImage: "hero.jpg"

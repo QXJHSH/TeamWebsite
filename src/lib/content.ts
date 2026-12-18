@@ -2671,7 +2671,7 @@ export function getContactPageData(): ContactPageData {
       title: bi(zDir.title, eDir.title),
       contactTitle: bi(zDir.contactTitle, eDir.contactTitle),
       emailLabel: bi(zDir.emailLabel, eDir.emailLabel),
-      email: String(zDir.email ?? eDir.email ?? 'zhien.7021@gmail.com').trim(),
+      email: String(zDir.email ?? eDir.email ?? 'frc10114@jhsh.ntpc.edu.tw').trim(),
       copyLabel: bi(zDir.copyLabel, eDir.copyLabel),
       copiedLabel: bi(zDir.copiedLabel, eDir.copiedLabel),
       schoolLabel: bi(zDir.schoolLabel, eDir.schoolLabel),

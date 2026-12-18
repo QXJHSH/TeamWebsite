@@ -16,8 +16,8 @@ whySection:
     zh: "點亮學子的夢想，從一個巢出發，遍及整片森林"
     en: "Lighting Up Students' Dreams: From One Nest to Many"
   body:
-    zh: "在 FRC 的旅程中，我們不僅是建造機器人，更是透過跨領域學習與團隊合作，培養未來的科技人才。我們從新北市立錦和高中出發，把在賽場上累積的工程知識帶進各地國小教室、教師研習與教育材料包，實現「From One Nest to Many（從一個巢出發，遍及整片森林）」的願景。這段旅程充滿挑戰，沒有社會各界的支持，我們難以走得更遠；每一份贊助，都是對學生夢想與 STEM 教育最堅實的肯定。"
-    en: "On our FRC journey, we do more than build robots—we cultivate future engineers and innovators through interdisciplinary learning and teamwork. Starting from New Taipei Municipal Jinhe High School, we bring the engineering skills we gain on the field into elementary classrooms, teacher workshops, and reusable STEM kits—bringing our vision of \"From One Nest to Many\" to life. Without support from partners like you, we could not go this far. Every sponsorship is a direct investment in students' dreams and accessible STEM education."
+    zh: "在 FRC 的旅程中，我們不僅是建造機器人，更是透過跨領域學習與團隊合作，培養未來的科技人才。我們從新北市立錦和高中出發，把在賽場上累積的工程知識帶進各地國小教室、教師研習與教育材料包，實現「From One Nest to Many（從一個巢出發，遍及整片森林）」的願景。這段旅程充滿挑戰，沒有社會各界的支持，我們難以走得更遠；每一份贊助，都是對學生夢想與 STEM 教育最實際的支持。"
+    en: "On our FRC journey, we do more than build robots—we cultivate future engineers and innovators through interdisciplinary learning and teamwork. Starting from New Taipei Municipal Jinhe High School, we bring the engineering skills we gain on the field into elementary classrooms, teacher workshops, and reusable STEM kits—bringing our vision of \"From One Nest to Many\" to life. Without support from partners like you, we could not go this far. Every sponsorship is the most practical support for students' dreams and accessible STEM education."
 
 fundingSection:
   eyebrow: "WHERE FUNDING GOES"
@@ -172,12 +172,12 @@ wireSection:
     zh: "備註"
     en: "Memo & Verification"
   noteText:
-    zh: "若使用臨櫃匯款，請於備註欄註記「FRC-您的姓名」；匯款後請填寫下方表單，方便我們核對資料並寄送感謝狀與捐款收據。"
-    en: "If transferring at a post office counter, please note \"FRC-[Your Name]\" in the memo field. After transferring, please complete the form below so we can verify your donation and send your receipt and certificate of appreciation."
+    zh: "若使用臨櫃匯款，請於備註欄註記「FRC-您的姓名」（例：FRC-王小明）；匯款後請填寫上方表單，方便我們核對資料並寄送感謝狀與捐款收據。"
+    en: "If transferring at a post office counter, please note \"FRC-[Your Name]\" (e.g., FRC-YourName) in the memo field. After transferring, please complete the form above so we can verify your donation and send your receipt and certificate of appreciation."
   formUrl: "https://forms.gle/DEwAU1Pzjz42Lkmv9"
   formLabel:
-    zh: "填寫匯款後核對表單"
-    en: "Donation Confirmation Form"
+    zh: "填寫贊助與捐款表單"
+    en: "Sponsor & Donation Form"
 
 ctaSection:
   eyebrow: "PARTNER WITH US"
@@ -187,7 +187,7 @@ ctaSection:
   body:
     zh: "除了直接贊助，我們誠摯地邀請您給予我們親自向貴公司報告募資計畫的機會，說明我們的成果、未來規劃與贊助所帶來的效益。"
     en: "Beyond direct sponsorship, we warmly invite you to give our team the opportunity to present our fundraising plan to your company—sharing our achievements, roadmap, and sponsorship benefits."
-  email: "zhien.7021@gmail.com"
+  email: "frc10114@jhsh.ntpc.edu.tw"
   emailButtonLabel:
     zh: "邀請我們到貴公司簡報"
     en: "Invite Us to Present at Your Company"

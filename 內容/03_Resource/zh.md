@@ -34,7 +34,7 @@ openSource:
   eyebrow: "OPEN-SOURCE CODE"
   anchor: "open-source"
   title: "開源程式碼"
-  body: "我們會實時開源我們的程式在 GitHub 上，希望可以通過開源的方式幫助到各隊伍學習！"
+  body: "我們會即時公開程式碼在 GitHub 上，希望可以透過開源的方式幫助到各隊伍學習！"
   primaryButton:
     label: "Visit Our GitHub"
     href: "https://github.com/FRC-Team-10114"
@@ -51,13 +51,13 @@ openSource:
       url: "https://github.com/FRC-Team-10114/2026-Competition"
       language: "Java"
       tag: "2026 賽季"
-      description: "2026 賽季比賽用機器人程式，包含 swerve 底盤、射擊、吸取、攀爬、儲球，以及視覺定位與自動路徑。"
+      description: "2026 賽季比賽用機器人程式，包含 swerve 底盤、射球機構、吸球機構、攀爬機構、儲球機構，以及視覺定位與自動路徑。"
     - key: "houston-alphabot"
       repo: "FRC-Team-10114-2026_Houston_AlphaBot"
       url: "https://github.com/FRC-Team-10114/FRC-Team-10114-2026_Houston_AlphaBot"
       language: "Java"
       tag: "AlphaBot"
-      description: "2026 休士頓 AlphaBot 程式，包含 swerve 底盤、射擊、吸取、儲球輸送與視覺定位。"
+      description: "2026 休士頓 AlphaBot 程式，包含 swerve 底盤、射球機構、吸球機構、儲球機構輸送與視覺定位。"
   allReposLink:
     label: "查看全部 repo"
     href: "https://github.com/FRC-Team-10114"
@@ -182,7 +182,7 @@ steamResources:
           url: "https://drive.google.com/file/d/1XwcbptAHeZITAAQ1nMPaHAqn6-YtPoMr"
     - key: "flip-light"
       title: "窗花翻轉燈"
-      text: "結合中華傳統窗花文化與現代科技的 STEAM 專案。學生親手製作翻轉燈，理解「電路通路與斷路」的概念，並透過設計窗花圖案，認識傳統工藝之美。"
+      text: "結合中華傳統窗花文化與現代科技的 STEAM 專案。學生親手製作翻轉燈，利用重力原理翻轉切換燈光、理解「電路通路與斷路」的概念，並透過設計窗花圖案，認識傳統工藝之美。"
       downloads:
         - label: "教學簡報（PDF）"
           type: "pdf"

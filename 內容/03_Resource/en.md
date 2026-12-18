@@ -182,7 +182,7 @@ steamResources:
           url: "https://drive.google.com/file/d/1XwcbptAHeZITAAQ1nMPaHAqn6-YtPoMr"
     - key: "flip-light"
       title: "Window-Lattice Flip Light"
-      text: "A STEAM project that brings together traditional Chinese window-lattice art and modern technology. By building a flip light, students learn about open and closed circuits, and by designing lattice patterns, they discover the beauty of traditional craft."
+      text: "A STEAM project that brings together traditional Chinese window-lattice art and modern technology. By building a flip light—using gravity to flip and switch the light on and off—students learn about open and closed circuits, and by designing lattice patterns, they discover the beauty of traditional craft."
       downloads:
         - label: "Teaching Slides (PDF)"
           type: "pdf"

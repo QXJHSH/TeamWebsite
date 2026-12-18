@@ -5,7 +5,13 @@ import Bilingual from '../components/Bilingual.astro';
 import { getHomeContent, getAllTopics, getSteamHeroPhoto } from '../lib/content';
 
 const home = getHomeContent();
-const topics = getAllTopics().filter((topic) => topic.slug !== 'steam');
+const allTopics = getAllTopics();
+const topics = allTopics
+  .map((topic, idx) => ({ topic, menuNum: String(idx + 1).padStart(2, '0') }))
+  .filter(({ topic }) => topic.slug !== 'steam');
+const steamMenuNum = String(
+  allTopics.findIndex((topic) => topic.slug === 'steam') + 1 || 4
+).padStart(2, '0');
 const steamHeroPhoto = getSteamHeroPhoto();
 const steamBannerWidths = steamHeroPhoto
   ? [640, 960, 1280, 1920].filter((w) => w <= steamHeroPhoto.width)
@@ -80,13 +86,13 @@ const heroWidths = home.heroImage
           <span class="i18n-zh">探索 Phantom Talons</span>
         </h2>
         <p class="section-subtitle">
-          <span class="i18n-en">Discover our engineering sub-teams, community outreach, resources, and partnership opportunities.</span>
-          <span class="i18n-zh">認識我們的工程小組、社區推廣、資源分享與合作機會。</span>
+          <span class="i18n-en">We start with Jinhe High School as our first nest—carrying the engineering and teaching skills we build here into more schools, helping them grow into self-sustaining new nests.</span>
+          <span class="i18n-zh">我們把錦和高中當作第一個巢——在這裡累積的工程與教學能量，再帶進更多學校，陪伴它們長出能自主運作的新巢。</span>
         </p>
       </div>
 
       <div class="topics-grid">
-        {topics.map((topic, idx) => (
+        {topics.map(({ topic, menuNum }, idx) => (
           <a
             href={`/${topic.slug}`}
             class:list={['card', 'topic-card', { 'topic-card--text-only': !topic.heroImage }]}
@@ -107,7 +113,7 @@ const heroWidths = home.heroImage
               </div>
             )}
             <div class="topic-card-body">
-              <span class="topic-card-num">{String(idx + 1).padStart(2, '0')}</span>
+              <span class="topic-card-num">{menuNum}</span>
               <h3 class="topic-card-title">
                 <Bilingual text={topic.title} />
               </h3>
@@ -141,7 +147,7 @@ const heroWidths = home.heroImage
           )}
         </div>
         <div class="steam-banner-body">
-          <span class="steam-banner-eyebrow">STEAM COURSES</span>
+          <span class="steam-banner-eyebrow">{steamMenuNum} · STEAM COURSES</span>
           <h3 class="steam-banner-title">
             <span class="i18n-en">STEAM Courses</span>
             <span class="i18n-zh">STEAM 課程</span>
@@ -174,7 +180,7 @@ const heroWidths = home.heroImage
     justify-content: center;
     padding-bottom: 10svh;
     overflow: hidden;
-    background-color: #0e0e0e;
+    background-color: var(--color-bg);
   }
 
   .home-hero-bg,
@@ -201,7 +207,7 @@ const heroWidths = home.heroImage
     position: absolute;
     inset: 0;
     z-index: 2;
-    background-color: rgba(0, 0, 0, 0.08);
+    background-color: rgba(0, 0, 0, 0.2);
     pointer-events: none;
   }
 
@@ -210,9 +216,9 @@ const heroWidths = home.heroImage
     left: 0;
     right: 0;
     top: 0;
-    height: 22%;
+    height: 24%;
     z-index: 2;
-    background: linear-gradient(to bottom, rgba(0, 0, 0, 0.25) 0%, rgba(0, 0, 0, 0) 100%);
+    background: linear-gradient(to bottom, rgba(0, 0, 0, 0.36) 0%, rgba(0, 0, 0, 0) 100%);
     pointer-events: none;
   }
 
@@ -221,13 +227,13 @@ const heroWidths = home.heroImage
     left: 0;
     right: 0;
     bottom: 0;
-    height: 60%;
+    height: 64%;
     z-index: 2;
     background: linear-gradient(
       to top,
-      rgba(0, 0, 0, 0.75) 0%,
-      rgba(0, 0, 0, 0.45) 45%,
-      rgba(0, 0, 0, 0) 100%
+      rgba(22, 19, 18, 0.9) 0%,
+      rgba(22, 19, 18, 0.58) 48%,
+      rgba(22, 19, 18, 0) 100%
     );
     pointer-events: none;
   }
@@ -250,8 +256,8 @@ const heroWidths = home.heroImage
     z-index: -1;
     background: radial-gradient(
       ellipse 85% 95% at 50% 70%,
-      rgba(0, 0, 0, 0.4) 0%,
-      rgba(0, 0, 0, 0.16) 48%,
+      rgba(0, 0, 0, 0.56) 0%,
+      rgba(0, 0, 0, 0.26) 48%,
       rgba(0, 0, 0, 0) 74%
     );
     pointer-events: none;

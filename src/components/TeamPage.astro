@@ -489,6 +489,41 @@ const ctaSloganParts = splitSlogan(team.cta.sloganZh);
   </div>
 </section>
 
+<!-- 12b. Join Us Recruitment Card -->
+<section id="join-us" class="section geo-section" aria-labelledby="join-us-heading">
+  <div class="container geo-content">
+    <SectionHeader
+      eyebrow="JOIN US"
+      title={{ zh: '加入我們', en: 'Join Us' }}
+      headingId="join-us-heading"
+    />
+
+    <div class="glass-card join-card" data-reveal style="--reveal-index: 0;">
+      <div class="join-copy">
+        <p class="join-desc">
+          <span class="i18n-zh">每年 8–9 月開放錦和高中校內新生招募，歡迎對機電整合、程式控制或行銷管理有興趣的同學加入我們，從第一個巢開始一起打造競賽機器人。</span>
+          <span class="i18n-en">New student recruitment at New Taipei Municipal Jinhe High School opens every August–September. Students interested in Mechatronics, Programming &amp; Controls, or Marketing &amp; Operations are welcome to join us.</span>
+        </p>
+      </div>
+      <div class="join-actions">
+        <span class="join-status-pill">
+          <span class="i18n-zh">報名表單尚未開放（預計每年 8–9 月開放）</span>
+          <span class="i18n-en">Application Form Not Yet Open (Opens Aug–Sep Annually)</span>
+        </span>
+        <a
+          href="https://www.instagram.com/frc_10114/"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="btn btn-outline join-ig-btn"
+        >
+          <span class="i18n-zh">追蹤 IG 掌握開放消息</span>
+          <span class="i18n-en">Follow on Instagram</span>
+        </a>
+      </div>
+    </div>
+  </div>
+</section>
+
 <!-- 13. G: Closing CTA -->
 <section class="section cta-section" aria-labelledby="team-cta-heading">
   <div class="container">
@@ -1188,9 +1223,53 @@ const ctaSloganParts = splitSlogan(team.cta.sloganZh);
   }
 
   .yt-play-btn:focus-visible,
+  .join-ig-btn:focus-visible,
   .team-cta-actions a:focus-visible {
     outline: 2px solid var(--color-accent);
     outline-offset: 3px;
+  }
+
+  /* Join Us */
+  .join-card {
+    padding: 32px 36px;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+  }
+
+  .join-desc {
+    margin: 0;
+    font-size: 1rem;
+    line-height: 1.75;
+    color: var(--color-text);
+    max-width: 72ch;
+  }
+
+  .join-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 14px;
+  }
+
+  .join-status-pill {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 8px 18px;
+    border-radius: 999px;
+    border: 1px solid rgba(242, 153, 68, 0.55);
+    background-color: rgba(242, 153, 68, 0.12);
+    color: var(--color-accent);
+    font-size: 0.92rem;
+    font-weight: 600;
+  }
+
+  .join-ig-btn {
+    min-height: 44px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
   }
 
   /* G: Closing CTA */

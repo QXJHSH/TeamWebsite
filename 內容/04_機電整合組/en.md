@@ -6,8 +6,8 @@ slug: "mechatronics"
 order: 4
 
 hero:
-  eyebrow: "FRC 10114 · MECHANICAL INTEGRATION"
-  title: "Mechanical Integration"
+  eyebrow: "FRC 10114 · MECHATRONICS"
+  title: "Mechatronics"
   nameZh: "機電整合組"
   subtitle: "Designing, machining, and wiring competition-ready robots with precision."
   heroImage: "hero.jpg"
@@ -15,7 +15,7 @@ hero:
 whatWeDo:
   eyebrow: "WHAT WE DO"
   title: "What We Do"
-  intro: "The Mechanical Integration Team turns designs into a robot that can compete. We design and build the chassis and mechanism parts, assemble the drivetrain, and wire the electrical system, working with the Programming Team to bring hardware and control together."
+  intro: "The Mechatronics turns designs into a robot that can compete. We design and build the chassis and mechanism parts, assemble the drivetrain, and wire the electrical system, working with the Programming & Controls to bring hardware and control together."
   cards:
     - number: "01"
       title: "Design & Build"
@@ -25,7 +25,7 @@ whatWeDo:
       text: "Assemble drivetrain components such as motors, gears, and bearings."
     - number: "03"
       title: "Machining & Teamwork"
-      text: "Operate tools such as drill presses, milling machines, laser cutters, and 3D printers, and work with the Programming Team to integrate hardware and control systems."
+      text: "Operate tools such as drill presses, milling machines, laser cutters, and 3D printers, and work with the Programming & Controls to integrate hardware and control systems."
 
 buildProcess:
   eyebrow: "BUILD PROCESS"
@@ -62,12 +62,12 @@ trainingSchedule:
   title: "Weekly Schedule"
   primaryDays: "Tue & Thu"
   primaryTime: "18:00–20:30"
-  primaryLabel: "Mechanical Integration training"
+  primaryLabel: "Mechatronics training"
   rows:
     - tag: "Mon & Thu · Lunch"
       text: "All-team meeting, 12:30–13:00."
     - tag: "Tue & Thu · Evening"
-      text: "Mechanical Integration training, 18:00–20:30."
+      text: "Mechatronics training, 18:00–20:30."
   note: "Weekend sessions are scheduled by course, including weekend CAD drafting training."
 
 trainingPath:

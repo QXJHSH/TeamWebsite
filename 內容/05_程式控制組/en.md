@@ -15,7 +15,7 @@ hero:
 whatWeDo:
   eyebrow: "WHAT WE DO"
   title: "What We Do"
-  intro: "The Programming Team is what makes the robot move. We write the control code, design autonomous modes, autonomous navigation, and sensor applications, and integrate vision tracking with motion logic, then keep testing and debugging so the code runs reliably."
+  intro: "The Programming & Controls is what makes the robot move. We write the control code, design autonomous modes, autonomous navigation, and sensor applications, and integrate vision tracking with motion logic, then keep testing and debugging so the code runs reliably."
   cards:
     - number: "01"
       title: "Control Code"

@@ -81,10 +81,19 @@ const hasPausedNote = Boolean(pausedNoteBi.zh || pausedNoteBi.en);
               <span class="i18n-en">{buttonBi.en}</span>
             </a>
           ) : (
-            <button type="button" class="btn btn-disabled" disabled>
-              <span class="i18n-zh">{pausedBtnBi.zh}</span>
-              <span class="i18n-en">{pausedBtnBi.en}</span>
-            </button>
+            <div class="cta-paused-controls">
+              <span class="status-pill">
+                <span class="i18n-zh">{pausedBtnBi.zh}</span>
+                <span class="i18n-en">{pausedBtnBi.en}</span>
+              </span>
+              <a
+                href="mailto:frc10114@jhsh.ntpc.edu.tw?subject=FRC%2010114%20Education%20Kit%20Notification"
+                class="btn btn-outline cta-notify-btn"
+              >
+                <span class="i18n-zh">寄信預約通知</span>
+                <span class="i18n-en">Email for Notification</span>
+              </a>
+            </div>
           )}
           {!applicationOpen && hasPausedNote && (
             <p class="cta-paused-note">
@@ -103,17 +112,9 @@ const hasPausedNote = Boolean(pausedNoteBi.zh || pausedNoteBi.en);
     position: relative;
     overflow: hidden;
     border-radius: 16px;
-    background-color: rgba(34, 30, 28, 0.9);
+    background-color: var(--color-card);
     border: 1px solid rgba(242, 153, 68, 0.22);
     box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
-  }
-
-  @supports (backdrop-filter: blur(12px)) or (-webkit-backdrop-filter: blur(12px)) {
-    .glass-card {
-      background-color: rgba(34, 30, 28, 0.55);
-      -webkit-backdrop-filter: blur(12px) saturate(140%);
-      backdrop-filter: blur(12px) saturate(140%);
-    }
   }
 
   .cta-box {
@@ -134,19 +135,36 @@ const hasPausedNote = Boolean(pausedNoteBi.zh || pausedNoteBi.en);
     display: flex;
     flex-direction: column;
     align-items: flex-end;
-    gap: 10px;
-    max-width: 440px;
+    gap: 12px;
+    max-width: 480px;
   }
 
-  .btn-disabled {
-    background-color: rgba(255, 255, 255, 0.14);
-    color: rgba(255, 255, 255, 0.55);
-    border: 1px solid rgba(255, 255, 255, 0.16);
-    cursor: not-allowed;
+  .cta-paused-controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 12px;
   }
 
-  .btn-disabled:hover {
-    transform: none;
+  .status-pill {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 8px 16px;
+    border-radius: 999px;
+    border: 1px solid rgba(242, 153, 68, 0.55);
+    background-color: rgba(242, 153, 68, 0.12);
+    color: var(--color-accent);
+    font-size: 0.9rem;
+    font-weight: 600;
+  }
+
+  .cta-notify-btn {
+    min-height: 44px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
   }
 
   .cta-paused-note {

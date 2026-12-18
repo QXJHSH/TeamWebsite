@@ -701,7 +701,7 @@ const orderedMechaItems = [
   }
 
   .resource-anchor-target {
-    scroll-margin-top: calc(var(--nav-height) + 64px);
+    scroll-margin-top: calc(var(--nav-height) + 84px);
   }
 
   .res-card {
@@ -712,6 +712,10 @@ const orderedMechaItems = [
     display: flex;
     flex-direction: column;
     gap: 12px;
+  }
+
+  .res-card:not(.res-card--link) {
+    cursor: default;
   }
 
   .res-card--link {
@@ -1015,6 +1019,10 @@ const orderedMechaItems = [
     border-radius: var(--radius-sm);
     background-color: var(--color-bg);
     border: 1px solid var(--color-card-border);
+  }
+
+  .download-row:not(.download-row--link) {
+    cursor: default;
   }
 
   .download-row--link {

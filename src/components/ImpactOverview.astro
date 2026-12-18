@@ -56,6 +56,10 @@ const data = getImpactOverviewZhData();
         </div>
       ))}
     </div>
+    <p class="metrics-footnote">
+      <span class="i18n-zh">2024–2026 年累計（截至 2026 年 12 月，對應 2025–2027 三賽季推廣紀錄；「新巢」指能自主開課或組隊運作之合作學校據點）</span>
+      <span class="i18n-en">Cumulative 2024–2026 (as of Dec 2026 · covering the 2025–2027 season cycle; "new nests" refers to partner school hubs running self-sustaining STEM programs or teams)</span>
+    </p>
   </div>
 </section>
 
@@ -461,6 +465,16 @@ const data = getImpactOverviewZhData();
     font-size: clamp(0.95rem, 1.1vw, 1.08rem);
     font-weight: 600;
     color: #E2E2E2;
+  }
+
+  .metrics-footnote {
+    position: relative;
+    z-index: 1;
+    margin-top: 18px;
+    font-size: 0.86rem;
+    line-height: 1.65;
+    color: var(--color-text-muted);
+    text-align: center;
   }
 
   /* 3. Three-Stage Model */

@@ -16,6 +16,78 @@ const heroSubSegments =
         line2: `遍及整片森林${heroSubZh.slice(sloganIdx + SLOGAN_ZH.length)}`,
       }
     : null;
+
+const SPONSOR_TIERS = [
+  {
+    nameZh: '小翅膀夥伴',
+    nameEn: 'Little Wing',
+    amount: 'NT$ 1,000+',
+    recommended: false,
+    itemsZh: [
+      '錦和高中正式捐贈收據與感謝狀',
+      '專屬感謝明信片與賽季限定紀念品',
+      '賽季電子感謝報告書',
+    ],
+    itemsEn: [
+      'Official donation receipt & certificate',
+      'Custom thank-you postcard & season keepsake',
+      'Digital season impact report',
+    ],
+  },
+  {
+    nameZh: '初爪夥伴',
+    nameEn: 'First Talon',
+    amount: 'NT$ 5,000+',
+    recommended: false,
+    itemsZh: [
+      '含小翅膀全部回饋',
+      '官網贊助專區常設企業 Logo 與連結',
+      '官方 FB／IG 專文感謝貼文',
+      '團隊布章與賽季限定紀念隊服',
+    ],
+    itemsEn: [
+      'All Little Wing benefits',
+      'Permanent Logo & link on our website',
+      'Dedicated FB/IG thank-you feature',
+      'Team patch & season jersey',
+    ],
+  },
+  {
+    nameZh: '強翼夥伴',
+    nameEn: 'Strong Wing',
+    amount: 'NT$ 10,000+',
+    recommended: false,
+    itemsZh: [
+      '含初爪全部回饋',
+      '比賽機器人車體 Logo 曝光',
+      '出賽隊服（肩部／袖口）Logo 曝光',
+      '美國賽事高畫質紀錄照與車體特寫',
+    ],
+    itemsEn: [
+      'All First Talon benefits',
+      'Logo on our competition robot & team jerseys (sleeve/shoulder)',
+      'High-res US regional photos & robot close-ups',
+    ],
+  },
+  {
+    nameZh: '領航夥伴',
+    nameEn: 'Lead Talon',
+    amount: 'NT$ 50,000+',
+    recommended: true,
+    itemsZh: [
+      '含強翼全部回饋',
+      '機器人主結構／隊服核心區／美國賽場 PIT 背板頂級尺寸 Logo',
+      '客製化 1–2 分鐘產學合作宣傳短片',
+      '團隊攜機器人赴企業總部／廠區展示交流',
+    ],
+    itemsEn: [
+      'All Strong Wing benefits',
+      'Premier Logo placement on robot, jerseys & US Pit backdrop',
+      'Custom 1–2 min partnership video',
+      'On-site robot demo & technical exchange',
+    ],
+  },
+];
 ---
 
 <!-- 1. Full-Bleed Hero -->
@@ -130,6 +202,10 @@ const heroSubSegments =
         </div>
       ))}
     </div>
+    <p class="metrics-footnote">
+      <span class="i18n-zh">2024–2026 年累計（截至 2026 年 12 月，對應 2025–2027 三賽季推廣紀錄；「新巢」指能自主開課或組隊運作之合作學校據點）</span>
+      <span class="i18n-en">Cumulative 2024–2026 (as of Dec 2026 · covering the 2025–2027 season cycle; "new nests" refers to partner school hubs running self-sustaining STEM programs or teams)</span>
+    </p>
     <div class="impact-cta-wrap">
       <a href="/impact" class="btn btn-outline">
         <span class="i18n-zh">{sponsor.impactSection.ctaLabel.zh}</span>
@@ -163,6 +239,85 @@ const heroSubSegments =
           </p>
         </article>
       ))}
+    </div>
+  </div>
+</section>
+
+<!-- 5b. Annual Sponsorship Tiers + Value-Add Partnerships -->
+<section id="sponsor-tiers" class="section geo-section" aria-labelledby="tiers-heading">
+  <div class="container geo-content">
+    <SectionHeader
+      eyebrow="SPONSORSHIP TIERS"
+      title={{ zh: '年度贊助層級（資金或等值物資皆適用）', en: 'Annual Sponsorship Tiers (Cash or In-Kind)' }}
+      headingId="tiers-heading"
+    />
+
+    <div class="tiers-grid">
+      {SPONSOR_TIERS.map((tier, idx) => (
+        <article
+          class:list={['tier-card', { 'tier-card--recommended': tier.recommended }]}
+          data-reveal
+          style={`--reveal-index: ${idx};`}
+        >
+          <div class="tier-header">
+            <div class="tier-title-row">
+              <h3 class="tier-name">
+                <span class="i18n-zh">{tier.nameZh}</span>
+                <span class="i18n-en">{tier.nameEn}</span>
+              </h3>
+              {tier.recommended && (
+                <span class="tier-badge">
+                  <span class="i18n-zh">企業推薦</span>
+                  <span class="i18n-en">Recommended</span>
+                </span>
+              )}
+            </div>
+            <div class="tier-amount">{tier.amount}</div>
+          </div>
+
+          <ul class="tier-list i18n-zh">
+            {tier.itemsZh.map((item) => (
+              <li>{item}</li>
+            ))}
+          </ul>
+          <ul class="tier-list i18n-en">
+            {tier.itemsEn.map((item) => (
+              <li>{item}</li>
+            ))}
+          </ul>
+
+          <a href="#wire-transfer" class="btn btn-outline tier-cta">
+            <span class="i18n-zh">前往匯款與填表</span>
+            <span class="i18n-en">Support at This Tier</span>
+          </a>
+        </article>
+      ))}
+    </div>
+
+    <div class="value-add-grid">
+      <article class="glass-card value-add-card" data-reveal style="--reveal-index: 0;">
+        <span class="card-num" aria-hidden="true">IN-KIND</span>
+        <h3 class="info-card-title">
+          <span class="i18n-zh">器材與耗材實物支援</span>
+          <span class="i18n-en">In-Kind Support</span>
+        </h3>
+        <p class="info-card-body">
+          <span class="i18n-zh">歡迎以五金配電耗材、電子連接器、專業手工具或 3D 列印／CNC 耗材支持製程，依等值折算享有對應贊助層級曝光與正式銘謝狀。</span>
+          <span class="i18n-en">Support robot fabrication with wiring hardware, connectors, hand tools, or 3D printing/CNC consumables, receiving equivalent tier recognition and an official certificate.</span>
+        </p>
+      </article>
+
+      <article class="glass-card value-add-card" data-reveal style="--reveal-index: 1;">
+        <span class="card-num" aria-hidden="true">CSR · NT$ 50,000+</span>
+        <h3 class="info-card-title">
+          <span class="i18n-zh">企業 CSR 教育推手方案（單筆 NT$ 50,000+）</span>
+          <span class="i18n-en">CSR Education Partner (NT$ 50,000+)</span>
+        </h3>
+        <p class="info-card-body">
+          <span class="i18n-zh">由團隊師生全額執行 1 場企業冠名科技營隊（20–30 人，可選 Matrix 機器人或 STEAM 手作；模式 A 偏鄉公益營隊／模式 B 企業親子家庭日），10 個工作天內交付精華短影音 1 支與高畫質相片全紀錄，對應 ESG（UN SDGs 4／9／17）。</span>
+          <span class="i18n-en">We run a named STEM camp (20–30 participants; Matrix Robotics or STEAM hands-on) either for rural schools or a corporate family day, delivering a highlight video and full photo set within 10 business days for ESG reporting (UN SDGs 4, 9 &amp; 17).</span>
+        </p>
+      </article>
     </div>
   </div>
 </section>
@@ -210,7 +365,7 @@ const heroSubSegments =
 </section>
 
 <!-- 7. Wire Transfer Card -->
-<section class="section geo-section" aria-labelledby="wire-heading">
+<section id="wire-transfer" class="section geo-section" aria-labelledby="wire-heading">
   <div class="container geo-content">
     <SectionHeader
       eyebrow={sponsor.wireSection.eyebrow}
@@ -250,6 +405,18 @@ const heroSubSegments =
                 <span class="i18n-en">{sponsor.wireSection.copiedLabel.en}</span>
               </span>
             </button>
+            {sponsor.wireSection.formUrl && (
+              <a
+                href={sponsor.wireSection.formUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                class="btn btn-primary wire-inline-form-btn"
+              >
+                <span class="i18n-zh">{sponsor.wireSection.formLabel.zh}</span>
+                <span class="i18n-en">{sponsor.wireSection.formLabel.en}</span>
+                <span aria-hidden="true">&rarr;</span>
+              </a>
+            )}
           </dd>
         </div>
         <div class="wire-row">
@@ -263,21 +430,6 @@ const heroSubSegments =
           </dd>
         </div>
       </dl>
-
-      {sponsor.wireSection.formUrl && (
-        <div class="wire-form-action">
-          <a
-            href={sponsor.wireSection.formUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            class="btn btn-primary"
-          >
-            <span class="i18n-zh">{sponsor.wireSection.formLabel.zh}</span>
-            <span class="i18n-en">{sponsor.wireSection.formLabel.en}</span>
-            <span aria-hidden="true">&rarr;</span>
-          </a>
-        </div>
-      )}
     </div>
   </div>
 </section>
@@ -635,7 +787,9 @@ const heroSubSegments =
 
   .sponsor-logo-frame {
     width: 100%;
-    height: 112px;
+    aspect-ratio: 16 / 10;
+    height: auto;
+    min-height: 112px;
     background: #ffffff;
     border-radius: 10px;
     padding: 12px;
@@ -716,15 +870,159 @@ const heroSubSegments =
   }
 
   .copy-btn {
+    min-height: 44px;
     border: 1px solid rgba(242, 153, 68, 0.55);
     background: rgba(242, 153, 68, 0.14);
     color: var(--color-accent);
-    padding: 5px 14px;
+    padding: 8px 16px;
     border-radius: 6px;
-    font-size: 0.85rem;
+    font-size: 0.88rem;
     font-weight: 600;
     cursor: pointer;
     transition: background-color 0.2s ease, color 0.2s ease;
+  }
+
+  .wire-inline-form-btn {
+    min-height: 44px;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .metrics-footnote {
+    margin-top: 16px;
+    font-size: 0.86rem;
+    line-height: 1.65;
+    color: var(--color-text-muted);
+    text-align: center;
+  }
+
+  /* Sponsorship Tiers */
+  .tiers-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 20px;
+    align-items: stretch;
+  }
+
+  .tier-card {
+    background-color: var(--color-card);
+    border: 1px solid var(--color-card-border);
+    border-radius: 14px;
+    padding: 26px 22px;
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+    transition:
+      transform var(--motion-fast) var(--motion-ease),
+      border-color var(--motion-fast) var(--motion-ease);
+  }
+
+  .tier-card:hover {
+    transform: translateY(-4px);
+    border-color: rgba(242, 153, 68, 0.45);
+  }
+
+  .tier-card--recommended {
+    border-color: rgba(242, 153, 68, 0.55);
+  }
+
+  .tier-header {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding-bottom: 14px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  }
+
+  .tier-title-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .tier-name {
+    font-family: var(--font-display);
+    font-size: 1.15rem;
+    font-weight: 700;
+    color: var(--color-text);
+    margin: 0;
+  }
+
+  .tier-badge {
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    color: var(--color-accent);
+    border: 1px solid rgba(242, 153, 68, 0.55);
+    background: rgba(242, 153, 68, 0.12);
+    padding: 3px 8px;
+    border-radius: 999px;
+    white-space: nowrap;
+  }
+
+  .tier-amount {
+    font-family: var(--font-display);
+    font-size: clamp(1.55rem, 2.2vw, 1.9rem);
+    font-weight: 800;
+    font-style: italic;
+    color: var(--color-accent);
+    letter-spacing: -0.02em;
+  }
+
+  .tier-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    flex: 1;
+    font-size: 0.92rem;
+    line-height: 1.55;
+    color: var(--color-text-muted);
+  }
+
+  .tier-list li {
+    position: relative;
+    padding-left: 16px;
+  }
+
+  .tier-list li::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 9px;
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background-color: var(--color-accent);
+  }
+
+  .tier-cta {
+    min-height: 44px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    text-align: center;
+    margin-top: auto;
+  }
+
+  .value-add-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px;
+    margin-top: 24px;
+  }
+
+  .value-add-card {
+    padding: 28px 26px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
   }
 
   .copy-btn:hover {
@@ -785,6 +1083,14 @@ const heroSubSegments =
       grid-template-columns: 1fr;
     }
 
+    .tiers-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .value-add-grid {
+      grid-template-columns: 1fr;
+    }
+
     .metrics-grid {
       grid-template-columns: repeat(2, minmax(0, 1fr));
     }
@@ -795,6 +1101,9 @@ const heroSubSegments =
   }
 
   @media (max-width: 640px) {
+    .tiers-grid {
+      grid-template-columns: 1fr;
+    }
     .sponsor-hero {
       height: 76vh;
       min-height: 480px;
