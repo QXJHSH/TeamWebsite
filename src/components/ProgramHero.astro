@@ -162,7 +162,7 @@ const suffixBi = toBilingual(statSuffix);
     if (reduceMotion || target <= 0) {
       statNum.textContent = `${target.toLocaleString('en-US')}${suffix}`;
     } else {
-      const duration = 900;
+      const duration = 600;
       const start = performance.now();
       const tick = (now: number) => {
         const t = Math.min(1, (now - start) / duration);

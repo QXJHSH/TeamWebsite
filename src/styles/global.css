@@ -19,6 +19,9 @@
   --radius-sm: 6px;
   --radius-md: 12px;
   --transition: 0.22s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+  --motion-fast: 180ms;
+  --motion-base: 280ms;
+  --motion-ease: cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 *,
@@ -88,6 +91,40 @@ html:not([data-lang]) .i18n-en {
   display: none;
 }
 
+@keyframes i18nFadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+html[data-lang='zh'] .i18n-zh,
+html[data-lang='en'] .i18n-en {
+  animation: i18nFadeIn 150ms var(--motion-ease);
+}
+
+/* Scroll reveal */
+:where([data-reveal]) {
+  opacity: 0;
+  transform: translateY(16px);
+  transition:
+    opacity var(--motion-base) var(--motion-ease) calc(min(var(--reveal-index, 0), 5) * 50ms),
+    transform var(--motion-base) var(--motion-ease) calc(min(var(--reveal-index, 0), 5) * 50ms),
+    border-color var(--motion-fast) var(--motion-ease);
+}
+
+:where([data-reveal]).is-visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+:where([data-reveal]).is-visible:hover,
+:where([data-reveal]).is-visible:active {
+  transition-delay: 0ms;
+}
+
 /* Buttons — orange accent only for buttons, active tab underline, numbers, and hover */
 .btn {
   display: inline-flex;
@@ -154,12 +191,18 @@ html:not([data-lang]) .i18n-en {
   background-color: var(--color-card);
   border: 1px solid var(--color-card-border);
   border-radius: var(--radius-md);
-  transition: border-color var(--transition), transform var(--transition);
+  transition:
+    border-color var(--motion-fast) var(--motion-ease),
+    transform var(--motion-fast) var(--motion-ease);
 }
 
 .card:hover {
-  border-color: var(--color-accent);
-  transform: translateY(-3px);
+  border-color: rgba(242, 153, 68, 0.45);
+  transform: translateY(-2px);
+}
+
+.card:active {
+  transform: scale(0.98);
 }
 
 /* Accent numbers */
@@ -218,5 +261,18 @@ html:not([data-lang]) .i18n-en {
 
   .section {
     padding: 56px 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-reveal] {
+    opacity: 1 !important;
+    transform: none !important;
+    transition: none !important;
+  }
+
+  html[data-lang='zh'] .i18n-zh,
+  html[data-lang='en'] .i18n-en {
+    animation: none;
   }
 }

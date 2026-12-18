@@ -49,7 +49,7 @@ const hasAboutContent = cards.length > 0 || Boolean(fallbackHtml.trim());
           const bodyZh = card.body.zh;
           const bodyEn = card.body.en || card.body.zh;
           return (
-            <article class="glass-card about-card">
+            <article class="glass-card about-card" data-reveal style={`--reveal-index: ${idx};`}>
               <span class="about-card-num" aria-hidden="true">{num}</span>
               <div class="about-card-content">
                 <h3 class="about-card-title">

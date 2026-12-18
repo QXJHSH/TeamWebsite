@@ -76,8 +76,8 @@ const visibleSocialStats = subteam.socialStats
     />
 
     <div class="duty-grid">
-      {subteam.whatWeDo.cards.map((card) => (
-        <article class="sub-card duty-card">
+      {subteam.whatWeDo.cards.map((card, idx) => (
+        <article class="sub-card duty-card" data-reveal style={`--reveal-index: ${idx};`}>
           <span class="card-num" aria-hidden="true">{card.number}</span>
           <h3 class="sub-card-title">
             <span class="i18n-zh">{card.title.zh}</span>
@@ -114,7 +114,7 @@ const visibleSocialStats = subteam.socialStats
                   {!isLast && <span class="process-connector"></span>}
                 </div>
 
-                <div class="process-card">
+                <div class="process-card" data-reveal style={`--reveal-index: ${idx};`}>
                   {step.photo.image && (
                     <div class="process-photo-wrap">
                       <OverviewPhoto
@@ -467,12 +467,12 @@ const visibleSocialStats = subteam.socialStats
     />
 
     <ol class="training-steps">
-      {subteam.trainingPath.stages.map((stage) => (
+      {subteam.trainingPath.stages.map((stage, idx) => (
         <li class="training-step">
           <div class="training-step-marker" aria-hidden="true">
             <span class="training-step-num">{stage.number}</span>
           </div>
-          <div class="sub-card training-step-card">
+          <div class="sub-card training-step-card" data-reveal style={`--reveal-index: ${idx};`}>
             <div class="training-step-meta">
               <span class="level-badge">
                 <span class="i18n-zh">{stage.level.zh}</span>
@@ -719,13 +719,17 @@ const visibleSocialStats = subteam.socialStats
 
   .sub-card--link {
     transition:
-      border-color 200ms cubic-bezier(0.16, 1, 0.3, 1),
-      transform 200ms cubic-bezier(0.16, 1, 0.3, 1);
+      border-color var(--motion-fast) var(--motion-ease),
+      transform var(--motion-fast) var(--motion-ease);
   }
 
   .sub-card--link:hover {
-    border-color: var(--color-accent);
+    border-color: rgba(242, 153, 68, 0.45);
     transform: translateY(-2px);
+  }
+
+  .sub-card--link:active {
+    transform: scale(0.98);
   }
 
   .sub-card--link:focus-visible {

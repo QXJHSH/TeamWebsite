@@ -87,7 +87,12 @@ const heroWidths = home.heroImage
 
       <div class="topics-grid">
         {topics.map((topic, idx) => (
-          <a href={`/${topic.slug}`} class:list={['card', 'topic-card', { 'topic-card--text-only': !topic.heroImage }]}>
+          <a
+            href={`/${topic.slug}`}
+            class:list={['card', 'topic-card', { 'topic-card--text-only': !topic.heroImage }]}
+            data-reveal
+            style={`--reveal-index: ${idx};`}
+          >
             {topic.heroImage && (
               <div class="topic-card-media">
                 <Image

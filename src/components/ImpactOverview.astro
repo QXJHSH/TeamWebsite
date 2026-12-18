@@ -87,7 +87,7 @@ const data = getImpactOverviewZhData();
     <ol class="stages-track">
       {data.stages.map((stage, idx) => (
         <li class="stage-step">
-          <article class="card stage-card">
+          <article class="card stage-card" data-reveal style={`--reveal-index: ${idx};`}>
             <!-- Stage Header -->
             <header class="stage-header">
               <div class="stage-num-row">
@@ -182,7 +182,7 @@ const data = getImpactOverviewZhData();
 
     <div class="programs-grid">
       {data.programs.map((prog, idx) => (
-        <a href={`/${topic.slug}/${prog.slug}`} class="card program-card">
+        <a href={`/${topic.slug}/${prog.slug}`} class="card program-card" data-reveal style={`--reveal-index: ${idx};`}>
           <div class="program-card-top">
             <span class="program-num">{String(idx + 1).padStart(2, '0')}</span>
             <span class="program-en">{prog.enTitle}</span>
@@ -234,7 +234,7 @@ const data = getImpactOverviewZhData();
       return;
     }
 
-    const duration = 1100;
+    const duration = 600;
     const start = performance.now();
 
     function tick(now: number) {
