@@ -5,7 +5,7 @@ subtitle: "從一個巢出發，遍及整片森林"
 bottomMotto: "Teach One. Reach Many.／教一個人，影響更多人"
 heroImage: "hero.jpg"
 slug: "overview"
-topicTitle: "Impact"
+topicTitle: "社會影響"
 topicSlug: "impact"
 order: 0
 

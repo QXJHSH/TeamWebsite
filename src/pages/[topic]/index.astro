@@ -7,6 +7,7 @@ import TeamPage from '../../components/TeamPage.astro';
 import ResourcePage from '../../components/ResourcePage.astro';
 import SteamPage from '../../components/SteamPage.astro';
 import SubteamPage from '../../components/SubteamPage.astro';
+import ContactPage from '../../components/ContactPage.astro';
 import type { SubTab } from '../../components/Navbar.astro';
 import { getAllTopics, type SubteamSlug, type TopicData } from '../../lib/content';
 
@@ -57,6 +58,7 @@ const subTabs: SubTab[] = topic.isMultiPage
     topic.slug === 'team' ||
     topic.slug === 'resource' ||
     topic.slug === 'steam' ||
+    topic.slug === 'contact-us' ||
     SUBTEAM_SLUGS.has(topic.slug as SubteamSlug)
   }
 >
@@ -70,6 +72,8 @@ const subTabs: SubTab[] = topic.isMultiPage
     <ResourcePage />
   ) : topic.slug === 'steam' ? (
     <SteamPage />
+  ) : topic.slug === 'contact-us' ? (
+    <ContactPage />
   ) : SUBTEAM_SLUGS.has(topic.slug as SubteamSlug) ? (
     <SubteamPage slug={topic.slug as SubteamSlug} />
   ) : (

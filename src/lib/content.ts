@@ -2525,3 +2525,169 @@ export function getSubteamPageData(slug: SubteamSlug): SubteamPageData {
     },
   };
 }
+
+export interface ContactChannelCard {
+  title: ResourceBiText;
+  description: ResourceBiText;
+  buttonLabel: ResourceBiText;
+  buttonHref: string;
+  secondaryLabel?: ResourceBiText;
+  secondaryHref?: string;
+}
+
+export interface ContactFaqItem {
+  question: ResourceBiText;
+  answer: ResourceBiText;
+  links: Array<{
+    label: ResourceBiText;
+    href: string;
+  }>;
+}
+
+export interface ContactPageData {
+  hero: {
+    eyebrow: string;
+    title: string;
+    subtitle: ResourceBiText;
+    photo: ImpactPhotoSlot;
+  };
+  channelsSection: {
+    eyebrow: string;
+    title: ResourceBiText;
+    cards: ContactChannelCard[];
+  };
+  directSection: {
+    eyebrow: string;
+    title: ResourceBiText;
+    contactTitle: ResourceBiText;
+    emailLabel: ResourceBiText;
+    email: string;
+    copyLabel: ResourceBiText;
+    copiedLabel: ResourceBiText;
+    schoolLabel: ResourceBiText;
+    schoolName: ResourceBiText;
+    schoolUrl: string;
+    addressLabel: ResourceBiText;
+    address: ResourceBiText;
+    mapsButtonLabel: ResourceBiText;
+    mapsUrl: string;
+    socialsTitle: ResourceBiText;
+    mapTitle: ResourceBiText;
+  };
+  faqSection: {
+    eyebrow: string;
+    title: ResourceBiText;
+    items: ContactFaqItem[];
+  };
+}
+
+export function getContactPageData(): ContactPageData {
+  const rel = '08_Contact us';
+  const zhDoc = readMarkdownFile(path.join(CONTENT_ROOT, rel, 'zh.md'));
+  const enDoc = readMarkdownFile(path.join(CONTENT_ROOT, rel, 'en.md'));
+  const zd = (zhDoc?.data ?? {}) as Record<string, any>;
+  const ed = (enDoc?.data ?? {}) as Record<string, any>;
+
+  const bi = (zhVal: unknown, enVal: unknown): ResourceBiText => {
+    const zh = String(zhVal ?? '').trim();
+    const en = String(enVal ?? '').trim() || zh;
+    return { zh, en };
+  };
+
+  const zHero = (zd.hero ?? {}) as Record<string, any>;
+  const eHero = (ed.hero ?? {}) as Record<string, any>;
+  const zChan = (zd.channelsSection ?? {}) as Record<string, any>;
+  const eChan = (ed.channelsSection ?? {}) as Record<string, any>;
+  const zDir = (zd.directSection ?? {}) as Record<string, any>;
+  const eDir = (ed.directSection ?? {}) as Record<string, any>;
+  const zFaq = (zd.faqSection ?? {}) as Record<string, any>;
+  const eFaq = (ed.faqSection ?? {}) as Record<string, any>;
+
+  const zCards: any[] = Array.isArray(zChan.cards) ? zChan.cards : [];
+  const eCards: any[] = Array.isArray(eChan.cards) ? eChan.cards : [];
+  const cards: ContactChannelCard[] = Array.from(
+    { length: Math.max(zCards.length, eCards.length) },
+    (_, i) => {
+      const zc = zCards[i] ?? {};
+      const ec = eCards[i] ?? {};
+      const hasSec = Boolean(zc.secondaryLabel || ec.secondaryLabel);
+      return {
+        title: bi(zc.title, ec.title),
+        description: bi(zc.description, ec.description),
+        buttonLabel: bi(zc.buttonLabel, ec.buttonLabel),
+        buttonHref: String(zc.buttonHref ?? ec.buttonHref ?? '#').trim(),
+        ...(hasSec
+          ? {
+              secondaryLabel: bi(zc.secondaryLabel, ec.secondaryLabel),
+              secondaryHref: String(zc.secondaryHref ?? ec.secondaryHref ?? '#').trim(),
+            }
+          : {}),
+      };
+    }
+  );
+
+  const zItems: any[] = Array.isArray(zFaq.items) ? zFaq.items : [];
+  const eItems: any[] = Array.isArray(eFaq.items) ? eFaq.items : [];
+  const faqItems: ContactFaqItem[] = Array.from(
+    { length: Math.max(zItems.length, eItems.length) },
+    (_, i) => {
+      const zi = zItems[i] ?? {};
+      const ei = eItems[i] ?? {};
+      const zLinks: any[] = Array.isArray(zi.links) ? zi.links : [];
+      const eLinks: any[] = Array.isArray(ei.links) ? ei.links : [];
+      return {
+        question: bi(zi.question, ei.question),
+        answer: bi(zi.answer, ei.answer),
+        links: Array.from(
+          { length: Math.max(zLinks.length, eLinks.length) },
+          (_, j) => ({
+            label: bi(zLinks[j]?.label, eLinks[j]?.label),
+            href: String(zLinks[j]?.href ?? eLinks[j]?.href ?? '/').trim(),
+          })
+        ),
+      };
+    }
+  );
+
+  const heroFilename = String(zd.heroImage ?? ed.heroImage ?? 'hero.jpg').trim();
+
+  return {
+    hero: {
+      eyebrow: String(eHero.eyebrow ?? zHero.eyebrow ?? 'CONTACT US'),
+      title: String(eHero.title ?? zHero.title ?? 'Contact Us'),
+      subtitle: bi(zHero.subtitle ?? zd.subtitle, eHero.subtitle ?? ed.subtitle),
+      photo: {
+        filename: heroFilename,
+        image: resolveImage(rel, heroFilename),
+      },
+    },
+    channelsSection: {
+      eyebrow: String(eChan.eyebrow ?? zChan.eyebrow ?? 'INQUIRY CHANNELS'),
+      title: bi(zChan.title, eChan.title),
+      cards,
+    },
+    directSection: {
+      eyebrow: String(eDir.eyebrow ?? zDir.eyebrow ?? 'DIRECT CONTACT'),
+      title: bi(zDir.title, eDir.title),
+      contactTitle: bi(zDir.contactTitle, eDir.contactTitle),
+      emailLabel: bi(zDir.emailLabel, eDir.emailLabel),
+      email: String(zDir.email ?? eDir.email ?? 'zhien.7021@gmail.com').trim(),
+      copyLabel: bi(zDir.copyLabel, eDir.copyLabel),
+      copiedLabel: bi(zDir.copiedLabel, eDir.copiedLabel),
+      schoolLabel: bi(zDir.schoolLabel, eDir.schoolLabel),
+      schoolName: bi(zDir.schoolName, eDir.schoolName),
+      schoolUrl: String(zDir.schoolUrl ?? eDir.schoolUrl ?? 'https://www.jhsh.ntpc.edu.tw/').trim(),
+      addressLabel: bi(zDir.addressLabel, eDir.addressLabel),
+      address: bi(zDir.address, eDir.address),
+      mapsButtonLabel: bi(zDir.mapsButtonLabel, eDir.mapsButtonLabel),
+      mapsUrl: String(zDir.mapsUrl ?? eDir.mapsUrl ?? 'https://maps.app.goo.gl/cRXogQK7DGZYTMV9A').trim(),
+      socialsTitle: bi(zDir.socialsTitle, eDir.socialsTitle),
+      mapTitle: bi(zDir.mapTitle, eDir.mapTitle),
+    },
+    faqSection: {
+      eyebrow: String(eFaq.eyebrow ?? zFaq.eyebrow ?? 'QUICK ANSWERS'),
+      title: bi(zFaq.title, eFaq.title),
+      items: faqItems,
+    },
+  };
+}

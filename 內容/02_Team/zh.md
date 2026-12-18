@@ -1,5 +1,5 @@
 ---
-title: "團隊"
+title: "關於團隊"
 subtitle: "FRC 10114 Phantom Talons 是錦和高中的第一支 FRC 隊伍。我們從一個巢出發，在每一次挑戰中持續學習、創造與成長。"
 heroImage: "hero.jpg"
 slug: "team"

@@ -1,5 +1,5 @@
 ---
-title: "資源分享"
+title: "資源共享"
 subtitle: "把我們在自己的巢裡學會的程式、教學與 STEAM 課程分享出去，幫助其他隊伍、學校和老師長出自己的巢，讓巢遍及整片森林。"
 heroImage: "hero.jpg"
 slug: "resource"

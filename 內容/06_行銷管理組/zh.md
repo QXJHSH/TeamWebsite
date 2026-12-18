@@ -1,5 +1,5 @@
 ---
-title: "行銷管理組"
+title: "行銷管理"
 subtitle: "品牌故事、贊助關係、影音製作與團隊營運。"
 heroImage: "hero.jpg"
 slug: "marketing-management"

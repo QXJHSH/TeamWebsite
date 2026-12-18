@@ -1,5 +1,5 @@
 ---
-title: "機電整合組"
+title: "機電整合"
 subtitle: "精準設計、加工與配線，打造上得了賽場的機器人。"
 heroImage: "hero.jpg"
 slug: "mechatronics"

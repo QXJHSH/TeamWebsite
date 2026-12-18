@@ -1,5 +1,5 @@
 ---
-title: "程式控制組"
+title: "程式控制"
 subtitle: "自動程序、電腦視覺與靈敏的機器人控制系統。"
 heroImage: "hero.jpg"
 slug: "programming-controls"
