@@ -840,13 +840,9 @@ const serializedItems = await Promise.all(
     const trackEl = ringTrack;
     const count = ringCards.length;
     const isSmallCount = count < 6;
-    const stepDeg = 360 / count;
     const RING_GAP_EXTRA = 60;
-    const MAX_RADIUS = 2000;
     const SECONDS_PER_CARD = 3;
-    const AUTO_SPEED_DEG_PER_SEC = stepDeg / SECONDS_PER_CARD;
     const DRAG_PX_PER_CARD = 60;
-    const DRAG_DEG_PER_PX = stepDeg / DRAG_PX_PER_CARD;
     const DRAG_THRESHOLD_PX = 6;
     const RESUME_DELAY_MS = 600;
     const SNAP_DURATION_MS = 250;
@@ -854,10 +850,12 @@ const serializedItems = await Promise.all(
     const MOBILE_GAP_PX = 14;
 
     const desktopQuery = window.matchMedia('(min-width: 768px)');
+    const portraitDesktopQuery = window.matchMedia('(orientation: portrait) and (min-width: 769px)');
     const reducedMotionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
 
     let activeView: 'ring' | 'list' = 'ring';
     let isDesktop = desktopQuery.matches;
+    let isPortraitDesktop = portraitDesktopQuery.matches;
     let isReducedMotion = reducedMotionQuery.matches;
     let isManuallyPaused = false;
     let isHoveringStage = false;
@@ -866,8 +864,10 @@ const serializedItems = await Promise.all(
     let isLightboxOpen = false;
     let mobileTouchStopped = false;
 
-    let ringAngle = 0;
-    let inertiaVelocity = 0;
+    let refSlots = isPortraitDesktop ? 20 : 34;
+    let slotDeg = 360 / refSlots;
+    let ringPos = 0;
+    let inertiaVelocity = 0; // cards per 16.667ms frame
     let rafId: number | null = null;
     let lastRafTime: number | null = null;
     let resumeTimerId: number | null = null;
@@ -875,8 +875,8 @@ const serializedItems = await Promise.all(
 
     let snapActive = false;
     let snapStartTime = 0;
-    let snapStartAngle = 0;
-    let snapEndAngle = 0;
+    let snapStartPos = 0;
+    let snapEndPos = 0;
 
     let isPointerDown = false;
     let hasDragged = false;
@@ -937,25 +937,26 @@ const serializedItems = await Promise.all(
     }
 
     function computeRingGeometry() {
-      const cardWidth = trackEl.offsetWidth || ringCards[0]?.offsetWidth || 240;
-      const rawRadius = cardWidth / 2 / Math.tan(Math.PI / count) + RING_GAP_EXTRA;
-      const radius = Math.min(rawRadius, MAX_RADIUS);
-      const scale = rawRadius > MAX_RADIUS ? Math.max(0.72, MAX_RADIUS / rawRadius) : 1;
+      isPortraitDesktop = portraitDesktopQuery.matches;
+      refSlots = isPortraitDesktop ? 20 : 34;
+      slotDeg = 360 / refSlots;
+      const fallbackWidth = isPortraitDesktop ? 330 : 240;
+      const cardWidth = trackEl.offsetWidth || ringCards[0]?.offsetWidth || fallbackWidth;
+      const radius = cardWidth / 2 / Math.tan(Math.PI / refSlots) + RING_GAP_EXTRA;
 
       trackEl.style.setProperty('--ring-radius', `${radius.toFixed(1)}px`);
-      trackEl.style.setProperty('--ring-scale', scale.toFixed(4));
-
-      for (let i = 0; i < count; i++) {
-        ringCards[i].style.setProperty('--card-angle', `${(i * stepDeg).toFixed(4)}deg`);
-      }
+      trackEl.style.setProperty('--ring-scale', '1');
     }
 
     function clear3DInlineStyles() {
-      trackEl.style.removeProperty('--ring-angle');
+      trackEl.style.removeProperty('--ring-radius');
+      trackEl.style.removeProperty('--ring-scale');
       for (let i = 0; i < count; i++) {
         const card = ringCards[i];
         card.style.opacity = '';
+        card.style.visibility = '';
         card.style.pointerEvents = '';
+        card.style.removeProperty('--card-angle');
         card.style.removeProperty('--ring-dim');
         card.classList.remove('is-front', 'is-side-hidden');
         card.querySelector<HTMLElement>('.album-ring-panel')?.removeAttribute('aria-hidden');
@@ -963,14 +964,14 @@ const serializedItems = await Promise.all(
     }
 
     function renderRing() {
-      trackEl.style.setProperty('--ring-angle', `${ringAngle.toFixed(3)}deg`);
-
+      const pos = ((ringPos % count) + count) % count;
       let bestCos = -2;
       let frontIdx = 0;
 
       for (let i = 0; i < count; i++) {
-        const deg = i * stepDeg + ringAngle;
-        const rad = (deg * Math.PI) / 180;
+        const rel = ((((i - pos + count / 2) % count) + count) % count) - count / 2;
+        const angle = rel * slotDeg;
+        const rad = (angle * Math.PI) / 180;
         const cos = Math.cos(rad);
         if (cos > bestCos) {
           bestCos = cos;
@@ -979,13 +980,38 @@ const serializedItems = await Promise.all(
 
         const front = Math.max(0, cos);
         const curve = Math.pow(front, 2.2);
-        const opacity = 0.35 + 0.65 * (0.15 * ((cos + 1) / 2) + 0.85 * curve);
+        const baseOpacity = 0.35 + 0.65 * (0.15 * ((cos + 1) / 2) + 0.85 * curve);
         const dim = (1 - curve) * 0.62;
 
+        const absAngle = Math.abs(angle);
+        const absRel = Math.abs(rel);
+        const wrapLimit = count / 2 - 0.8;
+        const isEdgeHidden = absAngle > 80 || absRel >= wrapLimit;
+        let edgeAlpha = 1;
+        if (isEdgeHidden) {
+          edgeAlpha = 0;
+        } else {
+          if (absAngle > 70) {
+            edgeAlpha = Math.min(edgeAlpha, (80 - absAngle) / 10);
+          }
+          if (absRel > wrapLimit - 0.6) {
+            edgeAlpha = Math.min(edgeAlpha, (wrapLimit - absRel) / 0.6);
+          }
+        }
+        const opacity = baseOpacity * Math.max(0, Math.min(1, edgeAlpha));
+
         const card = ringCards[i];
-        card.style.opacity = opacity.toFixed(3);
+        card.style.setProperty('--card-angle', `${angle.toFixed(3)}deg`);
         card.style.setProperty('--ring-dim', dim.toFixed(3));
-        card.style.pointerEvents = cos < -0.1 ? 'none' : 'auto';
+        if (isEdgeHidden || opacity <= 0.001) {
+          card.style.opacity = '0';
+          card.style.visibility = 'hidden';
+          card.style.pointerEvents = 'none';
+        } else {
+          card.style.opacity = opacity.toFixed(3);
+          card.style.visibility = 'visible';
+          card.style.pointerEvents = 'auto';
+        }
 
         const isSideHidden = cos < 0.5;
         card.classList.toggle('is-side-hidden', isSideHidden);
@@ -1050,19 +1076,18 @@ const serializedItems = await Promise.all(
       }, MOBILE_STEP_MS);
     }
 
-    function animateToAngle(targetAngle: number) {
+    function animateToPos(targetPos: number) {
       snapActive = true;
       snapStartTime = performance.now();
-      snapStartAngle = ringAngle;
-      snapEndAngle = targetAngle;
+      snapStartPos = ringPos;
+      snapEndPos = targetPos;
       inertiaVelocity = 0;
       ensureRaf();
     }
 
-    function getShortestTargetAngleForIndex(idx: number): number {
-      const desiredMod = -idx * stepDeg;
-      const diff = ((((desiredMod - ringAngle) % 360) + 540) % 360) - 180;
-      return ringAngle + diff;
+    function getShortestTargetPosForIndex(idx: number): number {
+      const diff = ((((idx - ringPos + count / 2) % count) + count) % count) - count / 2;
+      return ringPos + diff;
     }
 
     function tick(now: number) {
@@ -1080,22 +1105,22 @@ const serializedItems = await Promise.all(
       if (snapActive) {
         const progress = Math.min(1, (now - snapStartTime) / SNAP_DURATION_MS);
         const eased = 1 - Math.pow(1 - progress, 3);
-        ringAngle = snapStartAngle + (snapEndAngle - snapStartAngle) * eased;
+        ringPos = snapStartPos + (snapEndPos - snapStartPos) * eased;
         changed = true;
         if (progress >= 1) {
-          ringAngle = snapEndAngle;
+          ringPos = snapEndPos;
           snapActive = false;
         }
-      } else if (!isPointerDown && Math.abs(inertiaVelocity) >= 0.01) {
+      } else if (!isPointerDown && Math.abs(inertiaVelocity) >= 0.001) {
         const frameScale = dtMs / 16.667;
-        ringAngle += inertiaVelocity * frameScale;
+        ringPos += inertiaVelocity * frameScale;
         inertiaVelocity *= Math.pow(0.95, frameScale);
-        if (Math.abs(inertiaVelocity) < 0.01) {
+        if (Math.abs(inertiaVelocity) < 0.001) {
           inertiaVelocity = 0;
         }
         changed = true;
       } else if (canAutoRotateDesktop()) {
-        ringAngle -= AUTO_SPEED_DEG_PER_SEC * (dtMs / 1000);
+        ringPos += dtMs / 1000 / SECONDS_PER_CARD;
         changed = true;
       }
 
@@ -1105,7 +1130,7 @@ const serializedItems = await Promise.all(
 
       const needsNextFrame =
         snapActive ||
-        (!isPointerDown && Math.abs(inertiaVelocity) >= 0.01) ||
+        (!isPointerDown && Math.abs(inertiaVelocity) >= 0.001) ||
         canAutoRotateDesktop();
 
       if (needsNextFrame) {
@@ -1135,7 +1160,7 @@ const serializedItems = await Promise.all(
         renderRing();
         if (
           snapActive ||
-          (!isPointerDown && Math.abs(inertiaVelocity) >= 0.01) ||
+          (!isPointerDown && Math.abs(inertiaVelocity) >= 0.001) ||
           canAutoRotateDesktop()
         ) {
           ensureRaf();
@@ -1228,7 +1253,7 @@ const serializedItems = await Promise.all(
         if (cardBtn) {
           const idx = Number(cardBtn.dataset.ringCardIndex || '0');
           if (!Number.isNaN(idx)) {
-            animateToAngle(getShortestTargetAngleForIndex(idx));
+            animateToPos(getShortestTargetPosForIndex(idx));
           }
         }
         syncPlayback();
@@ -1281,9 +1306,9 @@ const serializedItems = await Promise.all(
       }
 
       if (hasDragged) {
-        const deltaDeg = stepDx * DRAG_DEG_PER_PX;
-        ringAngle += deltaDeg;
-        inertiaVelocity = inertiaVelocity * 0.4 + deltaDeg * 0.6;
+        const deltaPos = -stepDx / DRAG_PX_PER_CARD;
+        ringPos += deltaPos;
+        inertiaVelocity = inertiaVelocity * 0.4 + deltaPos * 0.6;
         renderRing();
       }
     });
@@ -1343,14 +1368,14 @@ const serializedItems = await Promise.all(
 
       if (e.key === 'ArrowRight') {
         e.preventDefault();
-        const base = snapActive ? snapEndAngle : ringAngle;
-        const target = Math.round(base / stepDeg) * stepDeg - stepDeg;
-        animateToAngle(target);
+        const base = snapActive ? snapEndPos : ringPos;
+        const target = Math.round(base) + 1;
+        animateToPos(target);
       } else if (e.key === 'ArrowLeft') {
         e.preventDefault();
-        const base = snapActive ? snapEndAngle : ringAngle;
-        const target = Math.round(base / stepDeg) * stepDeg + stepDeg;
-        animateToAngle(target);
+        const base = snapActive ? snapEndPos : ringPos;
+        const target = Math.round(base) - 1;
+        animateToPos(target);
       }
     });
 
@@ -1373,11 +1398,13 @@ const serializedItems = await Promise.all(
     // Responsive media queries & resize handling
     const handleMediaChange = () => {
       isDesktop = desktopQuery.matches;
+      isPortraitDesktop = portraitDesktopQuery.matches;
       isReducedMotion = reducedMotionQuery.matches;
       syncPlayback();
     };
 
     desktopQuery.addEventListener('change', handleMediaChange);
+    portraitDesktopQuery.addEventListener('change', handleMediaChange);
     reducedMotionQuery.addEventListener('change', handleMediaChange);
     window.addEventListener(
       'resize',
@@ -2125,7 +2152,7 @@ const serializedItems = await Promise.all(
     position: relative;
     width: 100%;
     height: 440px;
-    perspective: 1400px;
+    perspective: 2200px;
     perspective-origin: 50% 50%;
     display: flex;
     align-items: center;
@@ -2134,10 +2161,6 @@ const serializedItems = await Promise.all(
     touch-action: pan-y;
     user-select: none;
     outline: none;
-  }
-
-  .album-ring-view.is-large-ring .album-ring-stage {
-    perspective: 2200px;
   }
 
   .album-ring-stage:focus-visible {
@@ -2155,7 +2178,7 @@ const serializedItems = await Promise.all(
     width: 240px;
     height: 320px;
     transform-style: preserve-3d;
-    transform: translateZ(calc(var(--ring-radius, 818px) * -1)) rotateY(var(--ring-angle, 0deg));
+    transform: translateZ(calc(var(--ring-radius, 1355px) * -1));
     will-change: transform;
   }
 
@@ -2176,7 +2199,7 @@ const serializedItems = await Promise.all(
     border: 1px solid rgba(255, 255, 255, 0.12);
     box-shadow: 0 18px 36px rgba(0, 0, 0, 0.45);
     backface-visibility: visible;
-    transform: rotateY(var(--card-angle, 0deg)) translateZ(var(--ring-radius, 818px)) scale(var(--ring-scale, 1));
+    transform: rotateY(var(--card-angle, 0deg)) translateZ(var(--ring-radius, 1355px));
     transition: border-color 220ms cubic-bezier(0.16, 1, 0.3, 1);
   }
 
