@@ -135,7 +135,10 @@ const serializedItems = await Promise.all(
 
         {isRingVariant && (
           <div
-            class:list={['album-ring-view', { 'is-flat-strip': isFlatStripCount }]}
+            class:list={[
+              'album-ring-view',
+              { 'is-flat-strip': isFlatStripCount, 'is-large-ring': items.length > 24 },
+            ]}
             data-album-ring-view
             data-album-count={items.length}
           >
@@ -145,7 +148,7 @@ const serializedItems = await Promise.all(
               tabindex="0"
               role="region"
               aria-roledescription="carousel"
-              aria-label="學生營隊相簿旋轉檢視 / Student camp albums ring view"
+              aria-label="活動相簿旋轉檢視 / Activity albums ring view"
             >
               <div class="album-ring" data-ring-track>
                 {preparedItems.map(({ item, idx, coverPhoto, photoCount, isNearFront }) => {
@@ -839,7 +842,7 @@ const serializedItems = await Promise.all(
     const isSmallCount = count < 6;
     const stepDeg = 360 / count;
     const RING_GAP_EXTRA = 60;
-    const MAX_RADIUS = 1100;
+    const MAX_RADIUS = 2000;
     const AUTO_SPEED_DEG_PER_SEC = 6; // 60s per full revolution
     const DRAG_DEG_PER_PX = 0.3;
     const DRAG_THRESHOLD_PX = 6;
@@ -2124,6 +2127,10 @@ const serializedItems = await Promise.all(
     outline: none;
   }
 
+  .album-ring-view.is-large-ring .album-ring-stage {
+    perspective: 2200px;
+  }
+
   .album-ring-stage:focus-visible {
     outline: 2px solid var(--color-accent);
     outline-offset: 4px;
@@ -2541,7 +2548,7 @@ const serializedItems = await Promise.all(
   @media (orientation: portrait) and (min-width: 769px) {
     .album-ring-stage {
       height: 580px;
-      perspective: 1800px;
+      perspective: 2200px;
     }
 
     .album-ring {
