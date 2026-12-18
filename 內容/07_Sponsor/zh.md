@@ -156,8 +156,8 @@ wireSection:
     zh: "郵局"
     en: "Post Office"
   postOfficeValue:
-    zh: "中和中正路郵局（代碼：700）"
-    en: "Zhonghe Zhongzheng Rd. Post Office (Bank Code: 700)"
+    zh: "中華郵政（代碼：700）中和中正路郵局"
+    en: "Chunghwa Post (Code: 700), Zhonghe Zhongzheng Rd. Branch"
   accountNumberLabel:
     zh: "帳號"
     en: "Account Number"
@@ -172,9 +172,9 @@ wireSection:
     zh: "備註"
     en: "Memo & Verification"
   noteText:
-    zh: "感謝您的支持，如蒙捐款，請於匯款備註欄填寫「捐助FRC」，匯款後請填寫下方表單，讓我們可以核對您的資料，以利寄送感謝狀與捐款收據給您。"
-    en: "Thank you for your support. If you choose to donate, please write \"捐助FRC\" in the transfer remarks field. After completing your transfer, please fill out the form below so we can verify your details and send your certificate of appreciation and donation receipt."
-  formUrl: "https://docs.google.com/forms/d/e/1FAIpQLSe4AchnlwVJWwa2zyldEFJ13KxberlxgVrBhldIntLPW7efWQ/viewform"
+    zh: "若使用臨櫃匯款，請於備註欄註記「FRC-您的姓名」；匯款後請填寫下方表單，方便我們核對資料並寄送感謝狀與捐款收據。"
+    en: "If transferring at a post office counter, please note \"FRC-[Your Name]\" in the memo field. After transferring, please complete the form below so we can verify your donation and send your receipt and certificate of appreciation."
+  formUrl: "https://forms.gle/DEwAU1Pzjz42Lkmv9"
   formLabel:
     zh: "填寫匯款後核對表單"
     en: "Donation Confirmation Form"
