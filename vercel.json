@@ -7,6 +7,12 @@
       "permanent": true
     }
   ],
+  "rewrites": [
+    {
+      "source": "/api/public-calendar",
+      "destination": "https://frc10114-team-manage.vercel.app/api/public-calendar"
+    }
+  ],
   "headers": [
     {
       "source": "/(.*)",
@@ -25,7 +31,7 @@
         },
         {
           "key": "Content-Security-Policy",
-          "value": "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: https://i.ytimg.com; connect-src 'self'; frame-src https://www.youtube-nocookie.com https://maps.google.com https://www.google.com; frame-ancestors 'none'; base-uri 'self'; form-action 'self'"
+          "value": "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: https://i.ytimg.com; connect-src 'self' https://frc10114-team-manage.vercel.app; frame-src https://www.youtube-nocookie.com https://maps.google.com https://www.google.com; frame-ancestors 'none'; base-uri 'self'; form-action 'self'"
         }
       ]
     }

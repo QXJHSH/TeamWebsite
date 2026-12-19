@@ -135,6 +135,18 @@ const navLogo = brandAssets.logoColor ?? brandAssets.markCircle;
           </li>
         );
       })}
+      <li>
+        <a
+          href="/calendar"
+          class:list={['menu-topic-link', { active: currentPath === '/calendar' || currentPath.startsWith('/calendar/') }]}
+        >
+          <span class="menu-topic-index">{String(topics.length + 1).padStart(2, '0')}</span>
+          <span class="menu-topic-name">
+            <span class="i18n-zh">活動行事曆</span>
+            <span class="i18n-en">Calendar</span>
+          </span>
+        </a>
+      </li>
     </ul>
   </nav>
 
