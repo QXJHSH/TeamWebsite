@@ -1,6 +1,7 @@
 ---
 import '../styles/global.css';
 import Navbar, { type SubTab } from '../components/Navbar.astro';
+import FloatingNav from '../components/FloatingNav.astro';
 import Footer from '../components/Footer.astro';
 import { getAllTopics } from '../lib/content';
 
@@ -77,6 +78,7 @@ const canonicalUrl = Astro.site
   </head>
   <body class:list={[{ 'has-mobile-subtabs': hasMobileSubtabs, 'is-overlay-nav': overlayNav }]}>
     <Navbar topics={topics} subTabs={subTabs} currentPath={currentPath} overlayNav={overlayNav} />
+    <FloatingNav currentPath={currentPath} />
     <main class="main-content">
       <slot />
     </main>

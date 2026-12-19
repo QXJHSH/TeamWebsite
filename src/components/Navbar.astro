@@ -19,14 +19,6 @@ interface Props {
 const { topics, subTabs = [], currentPath, overlayNav = false } = Astro.props;
 const brandAssets = getBrandAssets();
 const navLogo = brandAssets.logoColor ?? brandAssets.markCircle;
-
-const CORE_NAV_ITEMS = [
-  { href: '/impact', zh: '社會影響', en: 'Impact' },
-  { href: '/team', zh: '關於團隊', en: 'Team' },
-  { href: '/resource', zh: '資源共享', en: 'Resources' },
-  { href: '/sponsor', zh: '贊助支持', en: 'Sponsorship' },
-  { href: '/contact-us', zh: '聯絡我們', en: 'Contact' },
-];
 ---
 
 <header id="site-header" class:list={['site-header', { 'is-overlay': overlayNav }]}>
@@ -46,17 +38,15 @@ const CORE_NAV_ITEMS = [
       <span class="brand-text">Phantom Talons <span class="brand-num">10114</span></span>
     </a>
 
-    <nav class="desktop-core-nav" aria-label="Primary navigation">
-      {CORE_NAV_ITEMS.map((item) => {
-        const isActive = currentPath === item.href || currentPath.startsWith(`${item.href}/`);
-        return (
-          <a href={item.href} class:list={['core-nav-link', { active: isActive }]}>
-            <span class="i18n-zh">{item.zh}</span>
-            <span class="i18n-en">{item.en}</span>
+    {subTabs.length > 0 && (
+      <nav class="subtabs-desktop" aria-label="Section navigation">
+        {subTabs.map((tab) => (
+          <a href={tab.href} class:list={['subtab-link', { active: tab.active }]}>
+            <Bilingual text={tab.label} />
           </a>
-        );
-      })}
-    </nav>
+        ))}
+      </nav>
+    )}
 
     <div class="nav-actions">
       <button
@@ -320,12 +310,8 @@ const CORE_NAV_ITEMS = [
   }
 
   .site-header.is-overlay {
-    background: linear-gradient(
-      to bottom,
-      rgba(14, 12, 11, 0.78) 0%,
-      rgba(14, 12, 11, 0.38) 65%,
-      rgba(14, 12, 11, 0) 100%
-    );
+    background: transparent;
+    background-color: transparent;
     border-bottom: 1px solid transparent;
   }
 
@@ -379,7 +365,6 @@ const CORE_NAV_ITEMS = [
   }
 
   .brand:focus-visible,
-  .core-nav-link:focus-visible,
   .subtab-link:focus-visible,
   .lang-btn:focus-visible,
   .hamburger-btn:focus-visible,
@@ -413,56 +398,14 @@ const CORE_NAV_ITEMS = [
     transition: color var(--transition);
   }
 
-  /* Desktop center core nav (>= 1024px) */
-  .desktop-core-nav {
+  /* Desktop center sub-tabs */
+  .subtabs-desktop {
     display: flex;
     align-items: center;
     justify-content: center;
-    gap: 28px;
+    gap: 26px;
     height: 100%;
-  }
-
-  .core-nav-link {
-    position: relative;
-    display: inline-flex;
-    align-items: center;
-    min-height: 44px;
-    height: 100%;
-    padding: 0 4px;
-    font-size: 0.94rem;
-    font-weight: 600;
-    color: rgba(255, 255, 255, 0.92);
-    white-space: nowrap;
-    transition: color var(--transition);
-  }
-
-  .core-nav-link::after {
-    content: '';
-    position: absolute;
-    left: 0;
-    right: 0;
-    bottom: 0;
-    height: 2px;
-    background-color: var(--color-accent);
-    opacity: 0;
-    transition: opacity var(--transition);
-  }
-
-  .core-nav-link:hover {
-    color: var(--color-accent);
-  }
-
-  .core-nav-link:hover::after {
-    opacity: 1;
-  }
-
-  .core-nav-link.active {
-    color: var(--color-accent);
-    font-weight: 700;
-  }
-
-  .core-nav-link.active::after {
-    opacity: 1;
+    overflow-x: auto;
   }
 
   .subtab-link {
@@ -470,7 +413,7 @@ const CORE_NAV_ITEMS = [
     display: inline-flex;
     align-items: center;
     height: 100%;
-    font-size: 0.9rem;
+    font-size: 0.92rem;
     font-weight: 500;
     color: rgba(255, 255, 255, 0.85);
     white-space: nowrap;
@@ -508,44 +451,10 @@ const CORE_NAV_ITEMS = [
     opacity: 1;
   }
 
-  /* Secondary sub-tabs bar (shown when subTabs.length > 0) */
-  .subtabs-mobile-wrap {
-    display: block;
-    position: relative;
-    border-top: 1px solid rgba(255, 255, 255, 0.08);
-    background-color: rgba(14, 12, 11, 0.88);
-  }
-
+  /* Mobile horizontal scrollable sub-tabs */
+  .subtabs-mobile-wrap,
   .subtabs-mobile {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 24px;
-    padding: 0 24px;
-    height: 44px;
-    overflow-x: auto;
-    -webkit-overflow-scrolling: touch;
-    scrollbar-width: none;
-  }
-
-  .subtabs-mobile::-webkit-scrollbar {
     display: none;
-  }
-
-  .subtabs-fade-right {
-    position: absolute;
-    top: 0;
-    right: 0;
-    bottom: 0;
-    width: 44px;
-    background: linear-gradient(to left, rgba(14, 12, 11, 0.94) 15%, rgba(14, 12, 11, 0) 100%);
-    pointer-events: none;
-    opacity: 0;
-    transition: opacity 0.2s ease;
-  }
-
-  .subtabs-mobile-wrap.has-more-right .subtabs-fade-right {
-    opacity: 1;
   }
 
   .nav-actions {
@@ -777,18 +686,46 @@ const CORE_NAV_ITEMS = [
     display: none;
   }
 
-  @media (max-width: 1023px) {
-    .desktop-core-nav {
+  @media (max-width: 960px) {
+    .subtabs-desktop {
       display: none;
     }
-  }
 
-  @media (max-width: 960px) {
+    .subtabs-mobile-wrap {
+      display: block;
+      position: relative;
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
     .subtabs-mobile {
-      justify-content: flex-start;
+      display: flex;
+      align-items: center;
       gap: 22px;
       padding: 0 28px 0 20px;
       height: 46px;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: none;
+    }
+
+    .subtabs-fade-right {
+      position: absolute;
+      top: 0;
+      right: 0;
+      bottom: 0;
+      width: 44px;
+      background: linear-gradient(to left, rgba(14, 12, 11, 0.94) 15%, rgba(14, 12, 11, 0) 100%);
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.2s ease;
+    }
+
+    .subtabs-mobile-wrap.has-more-right .subtabs-fade-right {
+      opacity: 1;
+    }
+
+    .subtabs-mobile::-webkit-scrollbar {
+      display: none;
     }
 
     .menu-topic-list {
