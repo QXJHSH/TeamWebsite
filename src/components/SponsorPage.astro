@@ -203,8 +203,13 @@ const SPONSOR_TIERS = [
       ))}
     </div>
     <p class="metrics-footnote">
-      <span class="i18n-zh">2024–2026 年累計（截至 2026 年 12 月，對應 2025–2027 三賽季推廣紀錄；「新巢」指能自主開課或組隊運作之合作學校據點）</span>
-      <span class="i18n-en">Cumulative 2024–2026 (as of Dec 2026 · covering the 2025–2027 season cycle; "new nests" refers to partner school hubs running self-sustaining STEM programs or teams)</span>
+      <span class="i18n-zh">2024–2026 年累計（截至 2026 年 12 月，對應 2025–2027 三賽季推廣紀錄）</span>
+      <span class="i18n-en">Cumulative 2024–2026 (as of Dec 2026 · covering the 2025–2027 season cycle)</span>
+      {' '}
+      <a href="/impact#origin-story" class="metrics-origin-link">
+        <span class="i18n-zh">了解「從一個巢出發」的故事 &rarr;</span>
+        <span class="i18n-en">Read our "One Nest" story &rarr;</span>
+      </a>
     </p>
     <div class="impact-cta-wrap">
       <a href="/impact" class="btn btn-outline">
@@ -895,6 +900,26 @@ const SPONSOR_TIERS = [
     line-height: 1.65;
     color: var(--color-text-muted);
     text-align: center;
+  }
+
+  .metrics-origin-link {
+    display: inline-block;
+    margin-left: 6px;
+    color: var(--color-accent);
+    font-weight: 600;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    transition: color var(--motion-fast) var(--motion-ease);
+  }
+
+  .metrics-origin-link:hover {
+    color: #ffffff;
+  }
+
+  .metrics-origin-link:focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 3px;
+    border-radius: 4px;
   }
 
   /* Sponsorship Tiers */

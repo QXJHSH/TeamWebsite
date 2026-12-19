@@ -57,9 +57,58 @@ const data = getImpactOverviewZhData();
       ))}
     </div>
     <p class="metrics-footnote">
-      <span class="i18n-zh">2024–2026 年累計（截至 2026 年 12 月，對應 2025–2027 三賽季推廣紀錄；「新巢」指能自主開課或組隊運作之合作學校據點）</span>
-      <span class="i18n-en">Cumulative 2024–2026 (as of Dec 2026 · covering the 2025–2027 season cycle; "new nests" refers to partner school hubs running self-sustaining STEM programs or teams)</span>
+      <span class="i18n-zh">2024–2026 年累計（截至 2026 年 12 月，對應 2025–2027 三賽季推廣紀錄）</span>
+      <span class="i18n-en">Cumulative 2024–2026 (as of Dec 2026 · covering the 2025–2027 season cycle)</span>
     </p>
+  </div>
+</section>
+
+<!-- 2b. Origin Story (From One Nest to Many) -->
+<section id="origin-story" class="section origin-section" aria-labelledby="origin-heading">
+  <div class="container origin-layout">
+    <div class="origin-sticky">
+      <span class="origin-eyebrow">OUR ORIGIN · FROM ONE NEST TO MANY</span>
+      <h2 id="origin-heading" class="origin-title">
+        <span class="i18n-zh">為什麼是「巢」？從一個巢出發，遍及整片森林</span>
+        <span class="i18n-en">Why "One Nest"? From One Nest to Many</span>
+      </h2>
+      <blockquote class="origin-quote">
+        <p class="i18n-zh">「真正的 Impact，不只是我們影響了多少人，而是有多少人因為我們，開始有能力影響更多人。」</p>
+        <p class="i18n-en">"True impact is not just about how many people we reach—it is about how many people we empower to reach others." — Teach One. Reach Many.</p>
+      </blockquote>
+    </div>
+
+    <div class="origin-timeline">
+      <article class="origin-step" data-reveal style="--reveal-index: 0;">
+        <span class="origin-dot" aria-hidden="true"></span>
+        <h3 class="origin-step-title">
+          <span class="i18n-zh">01｜第一個巢：從學習者到創造者</span>
+          <span class="i18n-en">01 · The First Nest: From Learners to Creators</span>
+        </h3>
+        <p class="origin-step-body i18n-zh">每一隻貓頭鷹，都需要一個能夠學習與成長的巢。我們的使命始於指導老師長期投入的科技教育推廣；當我們加入 FRC 10114 Phantom Talons，不只學習機構、電控、程式與製造，更參與研發課程與製作教具——這座位於錦和高中的基地，就是我們的第一個巢。</p>
+        <p class="origin-step-body i18n-en">Every owl needs a nest where it can learn and grow. Our mission began with our coach's long-standing commitment to technology education. Joining FRC 10114 Phantom Talons turned us from learners into creators—transforming engineering skills into STEM lessons and hands-on kits at our home base in Jinhe High School, our first nest.</p>
+      </article>
+
+      <article class="origin-step" data-reveal style="--reveal-index: 1;">
+        <span class="origin-dot" aria-hidden="true"></span>
+        <h3 class="origin-step-title">
+          <span class="i18n-zh">02｜關鍵轉折：當我們離開教室之後？</span>
+          <span class="i18n-en">02 · The Turning Point: What Happens After We Leave?</span>
+        </h3>
+        <p class="origin-step-body i18n-zh">我們走出校園舉辦營隊與展覽，但很快發現：如果每一堂課都必須由我們親自到場，影響力永遠會受限於時間與人力。於是我們開始思考一個更根本的問題——當我們離開教室後，科技教育能不能依然持續發生？</p>
+        <p class="origin-step-body i18n-en">We took our lessons into schools through camps and exhibitions, but soon realized that if every class depended on our presence, our impact would always be limited by time and manpower. So we asked a deeper question: What happens after we leave?</p>
+      </article>
+
+      <article class="origin-step origin-step--highlight" data-reveal style="--reveal-index: 2;">
+        <span class="origin-dot origin-dot--accent" aria-hidden="true"></span>
+        <h3 class="origin-step-title">
+          <span class="i18n-zh">03｜什麼是「新巢」：讓知識自主生根與倍增</span>
+          <span class="i18n-en">03 · What Is a "New Nest"? Self-Sustaining Growth</span>
+        </h3>
+        <p class="origin-step-body i18n-zh">於是我們透過教師研習、開源教材與材料包共享，協助合作教師把課程帶回自己的學校獨立授課。<strong>每一間不必等待我們到訪、就能自主開課的教室，以及進一步自編教材、帶領學生參賽或成為下一批講師的夥伴學校，就是一個正在生根的「新巢」。</strong> 一座森林的成長，從不只靠最初的那個巢，而是當一個巢開始啟發更多新巢。</p>
+        <p class="origin-step-body i18n-en">Through teacher workshops, open resources, and shared teaching kits, we help educators bring STEM back to their own schools. <strong>Every classroom that teaches independently without waiting for our visit—and every partner school that goes on to create lessons, mentor students, or train other teachers—is a new nest taking root.</strong> A forest does not grow from its first nest alone; it grows when one nest inspires many.</p>
+      </article>
+    </div>
   </div>
 </section>
 
@@ -475,6 +524,161 @@ const data = getImpactOverviewZhData();
     line-height: 1.65;
     color: var(--color-text-muted);
     text-align: center;
+  }
+
+  /* 2b. Origin Story */
+  .origin-section {
+    scroll-margin-top: 88px;
+    padding-top: 64px;
+    padding-bottom: 64px;
+  }
+
+  .origin-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 38%) minmax(0, 62%);
+    gap: 48px;
+    align-items: start;
+  }
+
+  .origin-sticky {
+    position: sticky;
+    top: 104px;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+  }
+
+  .origin-eyebrow {
+    display: inline-block;
+    font-family: var(--font-display);
+    font-size: 0.8rem;
+    font-weight: 700;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--color-accent);
+  }
+
+  .origin-title {
+    font-family: var(--font-display);
+    font-size: clamp(1.6rem, 2.5vw, 2.15rem);
+    font-weight: 800;
+    line-height: 1.3;
+    letter-spacing: -0.02em;
+    color: var(--color-text);
+    margin: 0;
+  }
+
+  .origin-quote {
+    margin: 4px 0 0;
+    padding: 16px 20px;
+    border-left: 3px solid var(--color-accent);
+    background-color: rgba(242, 153, 68, 0.06);
+    border-radius: 0 8px 8px 0;
+  }
+
+  .origin-quote p {
+    margin: 0;
+    font-size: 0.96rem;
+    line-height: 1.7;
+    color: var(--color-text);
+  }
+
+  .origin-timeline {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 32px;
+    padding-left: 28px;
+    border-left: 1px solid rgba(255, 255, 255, 0.12);
+  }
+
+  .origin-step {
+    position: relative;
+    padding: 4px 0 8px;
+  }
+
+  .origin-step--highlight {
+    background-color: var(--color-card);
+    border: 1px solid rgba(242, 153, 68, 0.32);
+    border-radius: 14px;
+    padding: 24px 28px;
+  }
+
+  .origin-dot {
+    position: absolute;
+    left: -33px;
+    top: 10px;
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background-color: rgba(255, 255, 255, 0.28);
+    border: 2px solid var(--color-bg);
+  }
+
+  .origin-step--highlight .origin-dot--accent {
+    left: -34px;
+    top: 28px;
+    width: 11px;
+    height: 11px;
+    background-color: var(--color-accent);
+  }
+
+  .origin-step-title {
+    font-family: var(--font-display);
+    font-size: 1.15rem;
+    font-weight: 700;
+    line-height: 1.4;
+    color: var(--color-text);
+    margin: 0 0 12px;
+  }
+
+  .origin-step--highlight .origin-step-title {
+    color: var(--color-accent);
+  }
+
+  .origin-step-body {
+    font-size: 0.98rem;
+    line-height: 1.8;
+    color: var(--color-text-muted);
+    margin: 0;
+  }
+
+  .origin-step--highlight .origin-step-body {
+    color: rgba(255, 255, 255, 0.88);
+  }
+
+  .origin-step--highlight .origin-step-body strong {
+    color: #ffffff;
+    font-weight: 700;
+  }
+
+  @media (max-width: 1023px) {
+    .origin-layout {
+      grid-template-columns: 1fr;
+      gap: 32px;
+    }
+
+    .origin-sticky {
+      position: static;
+    }
+
+    .origin-timeline {
+      padding-left: 24px;
+      gap: 24px;
+    }
+
+    .origin-dot {
+      left: -29px;
+    }
+
+    .origin-step--highlight {
+      padding: 20px;
+    }
+
+    .origin-step--highlight .origin-dot--accent {
+      left: -30px;
+      top: 24px;
+    }
   }
 
   /* 3. Three-Stage Model */
