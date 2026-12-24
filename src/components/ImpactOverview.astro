@@ -63,6 +63,50 @@ const data = getImpactOverviewZhData();
   </div>
 </section>
 
+<!-- 2a. Geographic Reach Map Preview (lightweight video, links to /impact-map) -->
+<section id="reach-map" class="section reach-map-section" aria-labelledby="reach-map-heading">
+  <div class="container">
+    <div class="reach-map-header" data-reveal>
+      <div class="reach-map-copy">
+        <span class="reach-map-eyebrow">GEOGRAPHIC REACH</span>
+        <h2 id="reach-map-heading" class="reach-map-title">From One Nest Across Taiwan</h2>
+        <p class="reach-map-desc">
+          <span class="i18n-zh">從錦和高中出發，我們的實地營隊、偏鄉服務與教育材料包已走進雙北、瑞芳、基隆、花蓮與臺東的合作學校。</span>
+          <span class="i18n-en">From Jinhe High School, our on-site camps, rural service, and teaching kits reach partner schools across Greater Taipei, Ruifang, Keelung, Hualien, and Taitung.</span>
+        </p>
+      </div>
+      <a href="/impact-map" class="reach-map-cta">
+        <span class="i18n-zh">探索互動地圖 →</span>
+        <span class="i18n-en">Explore Interactive Map →</span>
+      </a>
+    </div>
+
+    <div class="reach-map-frame" data-reveal style="--reveal-index: 1;">
+      <video
+        class="reach-map-video"
+        autoplay
+        muted
+        loop
+        playsinline
+        preload="metadata"
+        poster="/impact-map/poster.jpg"
+        aria-label="3D expansion map animation showing partner schools across Taiwan"
+      >
+        <source src="/impact-map/preview.webm" type="video/webm" />
+      </video>
+      <img
+        class="reach-map-poster-fallback"
+        src="/impact-map/poster.jpg"
+        alt="All-Taiwan partner school reach map from Jinhe High School"
+        width="1280"
+        height="720"
+        loading="lazy"
+        decoding="async"
+      />
+    </div>
+  </div>
+</section>
+
 <!-- 2b. Origin Story (From One Nest to Many) -->
 <section id="origin-story" class="section origin-section" aria-labelledby="origin-heading">
   <div class="container origin-layout">
@@ -1093,6 +1137,151 @@ const data = getImpactOverviewZhData();
 
     .subitem-thumb {
       width: 76px;
+    }
+  }
+
+  /* 2a. Geographic Reach Map Preview */
+  .reach-map-section {
+    padding-top: 24px;
+    padding-bottom: 48px;
+  }
+
+  .reach-map-header {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 24px;
+    margin-bottom: 24px;
+    flex-wrap: wrap;
+  }
+
+  .reach-map-copy {
+    max-width: 720px;
+  }
+
+  .reach-map-eyebrow {
+    display: inline-block;
+    font-size: 0.78rem;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    color: var(--color-accent, #F29944);
+    margin-bottom: 8px;
+  }
+
+  .reach-map-title {
+    margin: 0 0 12px;
+    font-size: clamp(1.65rem, 3vw, 2.35rem);
+    font-weight: 800;
+    line-height: 1.15;
+    color: #FFFFFF;
+  }
+
+  .reach-map-desc {
+    margin: 0;
+    font-size: 0.98rem;
+    line-height: 1.65;
+    color: rgba(255, 255, 255, 0.78);
+  }
+
+  .reach-map-cta {
+    min-height: 44px;
+    padding: 0 22px;
+    border-radius: 999px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background-color: #221E1C;
+    border: 1px solid rgba(242, 153, 68, 0.55);
+    color: #FFFFFF;
+    font-size: 0.92rem;
+    font-weight: 700;
+    text-decoration: none;
+    white-space: nowrap;
+    flex-shrink: 0;
+    transition:
+      background-color 220ms cubic-bezier(0.16, 1, 0.3, 1),
+      border-color 220ms cubic-bezier(0.16, 1, 0.3, 1),
+      color 220ms cubic-bezier(0.16, 1, 0.3, 1),
+      transform 180ms cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  .reach-map-cta:hover {
+    background-color: #F29944;
+    border-color: #F29944;
+    color: #0E0C0B;
+    transform: translateY(-1px);
+  }
+
+  .reach-map-cta:active {
+    transform: translateY(0);
+  }
+
+  .reach-map-cta:focus-visible {
+    outline: 2px solid #F29944;
+    outline-offset: 3px;
+  }
+
+  .reach-map-frame {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    border-radius: 16px;
+    overflow: hidden;
+    background-color: #0A0A0A;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    box-shadow: 0 14px 36px rgba(0, 0, 0, 0.38);
+  }
+
+  .reach-map-video,
+  .reach-map-poster-fallback {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .reach-map-poster-fallback {
+    display: none;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .reach-map-video {
+      display: none;
+    }
+
+    .reach-map-poster-fallback {
+      display: block;
+    }
+
+    .reach-map-cta {
+      transition: none;
+    }
+
+    .reach-map-cta:hover {
+      transform: none;
+    }
+  }
+
+  @media (max-width: 768px) {
+    .reach-map-section {
+      padding-top: 16px;
+      padding-bottom: 36px;
+    }
+
+    .reach-map-header {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 16px;
+      margin-bottom: 18px;
+    }
+
+    .reach-map-cta {
+      width: auto;
+      max-width: 100%;
+    }
+
+    .reach-map-frame {
+      border-radius: 12px;
     }
   }
 </style>
