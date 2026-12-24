@@ -164,10 +164,12 @@ const geoJson = JSON.stringify(geoData).replace(/</g, '\\u003c');
   const originRaw = rawSchools.find((s) => s.isOrigin) || rawSchools[0];
   const originPos = project(originRaw.lat, originRaw.lng);
 
-  // 2-stage camera timeline (12.5s total + 2.0s hold in record mode = ~14.5s export)
-  const STAGE1_END = 5.5; // Greater Taipei overview
-  const STAGE2_END = 10.5; // Smooth pull-back to all-Taiwan + 3 long parabolic arcs
-  const TOTAL_DURATION = 12.5; // Slow drift hold
+  // 2-stage camera timeline + Mia 3-beat Taipei opening (14.0s total + 2.0s hold = ~16.0s export)
+  const ONE_NEST_END = 0.8; // One Nest solo hold
+  const BLOOM_END = 5.3; // Taipei/NTPC + Northeast Coast bloom (d: 6.5 -> 9.5)
+  const HOLD_END = 6.5; // 1.2s breathing hold (d: 9.5 -> 9.8)
+  const STAGE2_END = 11.5; // Smooth pull-back to all-Taiwan + 3 long arcs
+  const TOTAL_DURATION = 14.0; // All-Taiwan hold + KPI landing
   const RECORD_HOLD = 2.0;
 
   // Partition schools into:
@@ -207,36 +209,37 @@ const geoJson = JSON.stringify(geoData).replace(/</g, '\\u003c');
     .filter((s) => s.isCrossCounty)
     .sort((a, b) => a.distKm - b.distKm);
 
-  // Stage 1 (0.4s–4.6s): Greater Taipei + Northeast Coast stagger near -> far
+  // Beat 2 (0.8s–4.8s): Greater Taipei + Northeast Coast stagger near -> far
   stage1Schools.forEach((s, idx) => {
     const r = stage1Schools.length > 1 ? idx / (stage1Schools.length - 1) : 0;
-    s.launchTime = 0.4 + r * 3.6;
+    s.launchTime = 0.8 + r * 3.45;
     if (s.isShuanghe) {
       s.arcFlight = 0;
       s.arriveTime = s.launchTime;
     } else {
-      s.arcFlight = s.category === 'on-site' ? 0.62 : 0.52;
+      s.arcFlight = s.category === 'on-site' ? 0.6 : 0.5;
       s.arriveTime = s.launchTime + s.arcFlight;
     }
     if (s.zhName === '鼻頭國小') {
-      s.labelStart = 5.4;
-      s.labelEnd = TOTAL_DURATION + 0.5;
+      // Shines during breathing hold & early pull-back, fades cleanly BEFORE Xiding arrives
+      s.labelStart = 4.65;
+      s.labelEnd = 7.35;
     } else if (s.featuredWide) {
       s.labelStart = s.arriveTime;
-      s.labelEnd = 6.2;
+      s.labelEnd = 6.35;
     } else {
       s.labelStart = s.arriveTime;
-      s.labelEnd = Math.min(STAGE1_END + 0.35, s.arriveTime + 1.45);
+      s.labelEnd = Math.min(HOLD_END - 0.1, s.arriveTime + 1.45);
     }
   });
 
-  // Stage 2 (5.8s–9.5s): 3 high parabolic arcs (Keelung Xiding, Hualien High, Taitung Tuban)
+  // Pull-back (6.8s–10.2s): 3 high parabolic arcs (Keelung Xiding, Hualien High, Taitung Tuban)
   crossCountySchools.forEach((s, idx) => {
     const r = crossCountySchools.length > 1 ? idx / (crossCountySchools.length - 1) : 0;
-    s.launchTime = 5.8 + r * 2.25;
+    s.launchTime = 6.8 + r * 2.05;
     s.arcFlight = 1.35;
     s.arriveTime = s.launchTime + s.arcFlight;
-    s.labelStart = s.arriveTime - 0.15;
+    s.labelStart = s.zhName === '西定國小' ? 7.85 : s.arriveTime - 0.15;
     s.labelEnd = TOTAL_DURATION + 0.5;
   });
 
@@ -253,10 +256,10 @@ const geoJson = JSON.stringify(geoData).replace(/</g, '\\u003c');
     labelEnd: 999,
   };
 
-  // Three.js Scene setup
+  // Three.js Scene setup (pure #0A0A0A background, softer fog to avoid banding)
   const scene = new THREE.Scene();
   scene.background = new THREE.Color('#0A0A0A');
-  scene.fog = new THREE.FogExp2('#0A0A0A', 0.012);
+  scene.fog = new THREE.FogExp2('#0A0A0A', 0.008);
 
   const renderer = new THREE.WebGLRenderer({
     canvas: glCanvas,
@@ -286,7 +289,7 @@ const geoJson = JSON.stringify(geoData).replace(/</g, '\\u003c');
   scene.add(mapGroup);
 
   const baseCountyMat = new THREE.MeshStandardMaterial({
-    color: '#171717',
+    color: '#1B1B1B',
     roughness: 0.9,
     metalness: 0.08,
   });
@@ -361,16 +364,11 @@ const geoJson = JSON.stringify(geoData).replace(/</g, '\\u003c');
     }
   }
 
-  // Subtle floor grid under Taiwan
-  const grid = new THREE.GridHelper(64, 48, '#1E1E1E', '#111111');
-  grid.position.y = -0.02;
-  scene.add(grid);
-
   const BASE_TOP_Y = SLAB_HEIGHT + 0.04;
 
-  // Origin beacon (FRC 10114 · One Nest) — slim architectural proportions
+  // Origin beacon (FRC 10114 · One Nest) — slim architectural proportions, kept visible in close-up
   const originGroup = new THREE.Group();
-  originGroup.position.set(originPos.x, BASE_TOP_Y, originPos.z);
+  originGroup.position.set(originPos.x, BASE_TOP_Y + 0.03, originPos.z);
   scene.add(originGroup);
 
   const originPillarGeom = new THREE.CylinderGeometry(0.012, 0.022, 0.48, 20);
@@ -379,6 +377,7 @@ const geoJson = JSON.stringify(geoData).replace(/</g, '\\u003c');
     originPillarGeom,
     new THREE.MeshBasicMaterial({ color: '#F29944', transparent: true, opacity: 0.95 })
   );
+  originPillar.renderOrder = 10;
   originGroup.add(originPillar);
 
   const originCore = new THREE.Mesh(
@@ -386,6 +385,7 @@ const geoJson = JSON.stringify(geoData).replace(/</g, '\\u003c');
     new THREE.MeshBasicMaterial({ color: '#FFFFFF' })
   );
   originCore.position.y = 0.028;
+  originCore.renderOrder = 11;
   originGroup.add(originCore);
 
   const originRingGeom = new THREE.RingGeometry(0.11, 0.128, 48);
@@ -403,6 +403,7 @@ const geoJson = JSON.stringify(geoData).replace(/</g, '\\u003c');
       })
     );
     r.position.y = 0.04;
+    r.renderOrder = 9;
     originGroup.add(r);
     originRings.push(r);
   }
@@ -560,6 +561,11 @@ const geoJson = JSON.stringify(geoData).replace(/</g, '\\u003c');
     return c < 0.5 ? 4 * c * c * c : 1 - Math.pow(-2 * c + 2, 3) / 2;
   }
 
+  function smootherstep(t: number): number {
+    const c = Math.max(0, Math.min(1, t));
+    return c * c * c * (c * (c * 6 - 15) + 10);
+  }
+
   function drawHud(
     ctx: CanvasRenderingContext2D,
     width: number,
@@ -576,21 +582,22 @@ const geoJson = JSON.stringify(geoData).replace(/</g, '\\u003c');
     const fontMain = `${Math.round(12.5 * scale)}px Inter, "Segoe UI", system-ui, "Noto Sans TC", sans-serif`;
     const fontSub = `${Math.round(10.5 * scale)}px Inter, "Segoe UI", system-ui, "Noto Sans TC", sans-serif`;
 
-    // Collision avoidance bounding-box tracker
+    // Generous collision avoidance padding (+16px horizontal, +10px vertical)
     type Box = { x: number; y: number; w: number; h: number };
-    const padMargin = 8 * scale;
+    const padMarginX = 16 * scale;
+    const padMarginY = 10 * scale;
     const placedBoxes: Box[] = [];
     const overlapsAny = (a: Box): boolean =>
       placedBoxes.some(
         (b) =>
-          a.x - padMargin < b.x + b.w &&
-          a.x + a.w + padMargin > b.x &&
-          a.y - padMargin < b.y + b.h &&
-          a.y + a.h + padMargin > b.y
+          a.x - padMarginX < b.x + b.w &&
+          a.x + a.w + padMarginX > b.x &&
+          a.y - padMarginY < b.y + b.h &&
+          a.y + a.h + padMarginY > b.y
       );
 
     // Reserve origin label box first (FRC 10114 · One Nest)
-    const oPos = worldToScreen(originSchool.x, BASE_TOP_Y + 0.58, originSchool.z, width, height);
+    const oPos = worldToScreen(originSchool.x, BASE_TOP_Y + 0.61, originSchool.z, width, height);
     const originTitle = 'FRC 10114 · One Nest';
     const originSub = lang === 'en' ? 'Jinhe High School · Zhonghe' : '錦和高中 · 中和區';
     let originBox: Box | null = null;
@@ -610,23 +617,25 @@ const geoJson = JSON.stringify(geoData).replace(/</g, '\\u003c');
         h: oBoxH,
       };
       placedBoxes.push(originBox);
-      // Also reserve a slim exclusion zone around the beacon/dot so nearby labels push left/right
+      // Reserve slim exclusion zone around the beacon/dot so nearby labels push left/right
       const dotPos = worldToScreen(originSchool.x, BASE_TOP_Y + 0.06, originSchool.z, width, height);
       if (dotPos.visible) {
+        const coreHalfW = t < HOLD_END ? 68 * scale : 28 * scale;
         placedBoxes.push({
-          x: dotPos.x - 24 * scale,
-          y: Math.min(oPos.y, dotPos.y) - 6 * scale,
-          w: 48 * scale,
-          h: Math.abs(dotPos.y - oPos.y) + 28 * scale,
+          x: dotPos.x - coreHalfW,
+          y: Math.min(oPos.y, dotPos.y) - 8 * scale,
+          w: coreHalfW * 2,
+          h: Math.abs(dotPos.y - oPos.y) + 36 * scale,
         });
       }
     }
 
     // Select active labels per stage:
-    // Stage 1 (Greater Taipei overview): max 4 non-overlapping on-site labels
-    // Stage 2 (All-Taiwan): origin + 3 cross-county + Bitou Elem. (if non-overlapping)
-    const inWideStage = t >= STAGE1_END - 0.1;
-    const maxLabels = 4;
+    // 0.0–0.8s (One Nest): no non-origin labels
+    // 0.8–6.5s (Bloom & hold): max 4 non-overlapping on-site labels
+    // 6.5–14.0s (Pull-back & all-Taiwan): Bitou fades out before Xiding arrives; 3 cross-county labels
+    const inWideStage = t >= HOLD_END - 0.05;
+    const maxLabels = t < ONE_NEST_END ? 0 : 4;
 
     const labelPool = inWideStage
       ? others.filter((s) => (s.isCrossCounty || s.zhName === '鼻頭國小') && t >= s.labelStart && t <= s.labelEnd)
@@ -646,7 +655,8 @@ const geoJson = JSON.stringify(geoData).replace(/</g, '\\u003c');
       const fadeIn = Math.min(1, (t - s.labelStart) / 0.35);
       const fadeOut = s.labelEnd >= TOTAL_DURATION ? 1 : Math.min(1, (s.labelEnd - t) / 0.35);
       const alpha = Math.max(0, Math.min(fadeIn, fadeOut));
-      if (alpha <= 0.04) return;
+      // Strict guard: never draw ghost text or faint leader line during fade-in
+      if (alpha <= 0.02) return;
 
       const markerH = s.isCrossCounty ? 0.62 : s.category === 'on-site' ? 0.28 : 0.1;
       const pos = worldToScreen(s.x, BASE_TOP_Y + markerH, s.z, width, height);
@@ -671,23 +681,23 @@ const geoJson = JSON.stringify(geoData).replace(/</g, '\\u003c');
       const boxW = tw + padX * 2;
       const boxH = 25 * scale;
 
-      // Push nearby labels left/right away from the origin beacon & dot
+      // Push nearby labels well away from bright pillars into left/right margins
       let candidates: Array<{ bx: number; by: number }>;
       if (inWideStage && (s.zhName === '西定國小' || s.zhName === '鼻頭國小')) {
         candidates = [
-          { bx: pos.x + 28 * scale, by: pos.y - boxH / 2 },
-          { bx: pos.x + 28 * scale, by: pos.y + 12 * scale },
-          { bx: pos.x + 28 * scale, by: pos.y - boxH - 12 * scale },
-          { bx: pos.x + 28 * scale, by: pos.y + 38 * scale },
+          { bx: pos.x + 32 * scale, by: pos.y - boxH / 2 },
+          { bx: pos.x + 32 * scale, by: pos.y + 16 * scale },
+          { bx: pos.x + 32 * scale, by: pos.y - boxH - 16 * scale },
+          { bx: pos.x + 32 * scale, by: pos.y + 42 * scale },
         ];
       } else {
         candidates = [
-          { bx: pos.x + 26 * scale, by: pos.y - boxH / 2 },
-          { bx: pos.x - boxW - 26 * scale, by: pos.y - boxH / 2 },
-          { bx: pos.x + 36 * scale, by: pos.y - boxH - 10 * scale },
-          { bx: pos.x - boxW - 36 * scale, by: pos.y - boxH - 10 * scale },
-          { bx: pos.x + 32 * scale, by: pos.y + 12 * scale },
-          { bx: pos.x - boxW - 32 * scale, by: pos.y + 12 * scale },
+          { bx: pos.x + 42 * scale, by: pos.y - boxH / 2 },
+          { bx: pos.x - boxW - 42 * scale, by: pos.y - boxH / 2 },
+          { bx: pos.x + 56 * scale, by: pos.y - boxH - 14 * scale },
+          { bx: pos.x - boxW - 56 * scale, by: pos.y - boxH - 14 * scale },
+          { bx: pos.x + 52 * scale, by: pos.y + 16 * scale },
+          { bx: pos.x - boxW - 52 * scale, by: pos.y + 16 * scale },
         ];
       }
 
@@ -705,6 +715,7 @@ const geoJson = JSON.stringify(geoData).replace(/</g, '\\u003c');
       placedBoxes.push({ x: chosen.bx, y: chosen.by, w: boxW, h: boxH });
 
       ctx.save();
+      ctx.shadowBlur = 0;
       ctx.globalAlpha = alpha;
 
       // Subtle 1px translucent leader line connecting offset pill back to its marker
@@ -712,7 +723,7 @@ const geoJson = JSON.stringify(geoData).replace(/</g, '\\u003c');
         chosen.bx > pos.x ? chosen.bx : chosen.bx + boxW < pos.x ? chosen.bx + boxW : pos.x;
       const anchorY = chosen.by + boxH / 2;
       if (Math.hypot(anchorX - pos.x, anchorY - pos.y) > 12 * scale) {
-        ctx.strokeStyle = 'rgba(242, 153, 68, 0.32)';
+        ctx.strokeStyle = 'rgba(242, 153, 68, 0.34)';
         ctx.lineWidth = Math.max(0.8, 1 * scale);
         ctx.beginPath();
         ctx.moveTo(pos.x, pos.y);
@@ -720,7 +731,7 @@ const geoJson = JSON.stringify(geoData).replace(/</g, '\\u003c');
         ctx.stroke();
       }
 
-      ctx.fillStyle = 'rgba(10, 10, 10, 0.9)';
+      ctx.fillStyle = 'rgba(10, 10, 10, 0.92)';
       ctx.strokeStyle = s.isCrossCounty
         ? 'rgba(242, 153, 68, 0.85)'
         : 'rgba(242, 153, 68, 0.5)';
@@ -739,42 +750,45 @@ const geoJson = JSON.stringify(geoData).replace(/</g, '\\u003c');
 
     // Draw persistent Origin Label on top
     if (oPos.visible && originBox) {
-      const originAlpha = easeOutCubic(t / 0.55);
-      ctx.save();
-      ctx.globalAlpha = originAlpha;
-      const { x: bx, y: by, w: boxW, h: boxH } = originBox;
+      const originAlpha = easeOutCubic(t / 0.5);
+      if (originAlpha > 0.02) {
+        ctx.save();
+        ctx.shadowBlur = 0;
+        ctx.globalAlpha = originAlpha;
+        const { x: bx, y: by, w: boxW, h: boxH } = originBox;
 
-      ctx.strokeStyle = 'rgba(242, 153, 68, 0.5)';
-      ctx.lineWidth = Math.max(0.9, 1 * scale);
-      ctx.beginPath();
-      ctx.moveTo(oPos.x, oPos.y);
-      ctx.lineTo(oPos.x, by + boxH);
-      ctx.stroke();
+        ctx.strokeStyle = 'rgba(242, 153, 68, 0.5)';
+        ctx.lineWidth = Math.max(0.9, 1 * scale);
+        ctx.beginPath();
+        ctx.moveTo(oPos.x, oPos.y);
+        ctx.lineTo(oPos.x, by + boxH);
+        ctx.stroke();
 
-      ctx.fillStyle = 'rgba(10, 10, 10, 0.94)';
-      ctx.strokeStyle = '#F29944';
-      ctx.lineWidth = Math.max(1.2, 1.5 * scale);
-      ctx.beginPath();
-      ctx.roundRect(bx, by, boxW, boxH, 10 * scale);
-      ctx.fill();
-      ctx.stroke();
+        ctx.fillStyle = 'rgba(10, 10, 10, 0.94)';
+        ctx.strokeStyle = '#F29944';
+        ctx.lineWidth = Math.max(1.2, 1.5 * scale);
+        ctx.beginPath();
+        ctx.roundRect(bx, by, boxW, boxH, 10 * scale);
+        ctx.fill();
+        ctx.stroke();
 
-      ctx.textAlign = 'center';
-      ctx.textBaseline = 'middle';
-      ctx.fillStyle = '#F29944';
-      ctx.font = `700 ${Math.round(14 * scale)}px Inter, "Segoe UI", system-ui, "Noto Sans TC", sans-serif`;
-      ctx.fillText(originTitle, oPos.x, by + 15.5 * scale);
-      ctx.fillStyle = 'rgba(255, 255, 255, 0.8)';
-      ctx.font = `600 ${fontSub}`;
-      ctx.fillText(originSub, oPos.x, by + 30.5 * scale);
-      ctx.restore();
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillStyle = '#F29944';
+        ctx.font = `700 ${Math.round(14 * scale)}px Inter, "Segoe UI", system-ui, "Noto Sans TC", sans-serif`;
+        ctx.fillText(originTitle, oPos.x, by + 15.5 * scale);
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.8)';
+        ctx.font = `600 ${fontSub}`;
+        ctx.fillText(originSub, oPos.x, by + 30.5 * scale);
+        ctx.restore();
+      }
     }
 
     // Bottom corner dark gradient for clean legibility during finale
     const pad = 40 * scale;
-    const lockupAlpha = easeOutCubic((t - 9.2) / 0.9);
-    if (lockupAlpha > 0.01) {
-      const kpiP = easeOutCubic((t - 8.9) / 1.5);
+    const lockupAlpha = easeOutCubic((t - 10.6) / 0.9);
+    if (lockupAlpha > 0.02) {
+      const kpiP = easeOutCubic((t - 10.3) / 1.5);
       const kits = Math.round(5400 * kpiP).toLocaleString('en-US');
       const classes = Math.round(190 * kpiP).toLocaleString('en-US');
       const opps = Math.round(8000 * kpiP).toLocaleString('en-US');
@@ -853,29 +867,43 @@ const geoJson = JSON.stringify(geoData).replace(/</g, '\\u003c');
   let animStart = performance.now();
   let currentT = reducedMotion ? TOTAL_DURATION : 0;
 
-  // Stage 1 target: Greater Taipei overview
-  const S1_TARGET = new THREE.Vector3(originPos.x + 0.75, 0.2, originPos.z - 0.3);
+  // Stage 1 target: Taipei/NTPC core (fills ~55–65% width during close-up & hold)
+  const S1_TARGET = new THREE.Vector3(originPos.x + 0.55, 0.2, originPos.z - 0.15);
   // Stage 2 target: All-Taiwan main island panoramic center
   const S2_TARGET = new THREE.Vector3(0.15, 0.1, 0.3);
 
   function updateScene(t: number) {
-    // 2-stage smooth camera transition:
-    // 0.0 -> 5.5s: Greater Taipei overview (d1: 13.5 -> 15.5, el1: 0.72)
-    // 5.5 -> 10.5s: easeInOutCubic pull-back to all-Taiwan panoramic view (d2: 43.0, el2: 0.88)
-    // 10.5 -> 12.5s: slow drift hold
-    const s1Drift = Math.min(t / STAGE1_END, 1);
-    const pullP = easeInOutCubic((t - STAGE1_END) / (STAGE2_END - STAGE1_END));
+    // 2-stage camera + Mia 3-beat Taipei opening (velocity-continuous via smootherstep):
+    // 0.0 -> 0.8s: One Nest solo (d: 6.5, el: 0.70, az: -0.30)
+    // 0.8 -> 5.3s: Bloom (d: 6.5 -> 9.5, az: -0.30 -> -0.18)
+    // 5.3 -> 6.5s: 1.2s breathing hold (d: 9.5 -> 9.8, az: -0.18 -> -0.16)
+    // 6.5 -> 11.5s: smootherstep pull-back to all-Taiwan (d: 9.8 -> 43.0, el: 0.70 -> 0.88)
+    // 11.5 -> 14.0s: All-Taiwan slow drift hold
+    let d1 = 6.5;
+    let az1 = -0.3;
+    if (t > ONE_NEST_END && t <= BLOOM_END) {
+      const pBloom = easeInOutCubic((t - ONE_NEST_END) / (BLOOM_END - ONE_NEST_END));
+      d1 = 6.5 + pBloom * 3.0;
+      az1 = -0.3 + pBloom * 0.12;
+    } else if (t > BLOOM_END && t <= HOLD_END) {
+      const pHold = (t - BLOOM_END) / (HOLD_END - BLOOM_END);
+      d1 = 9.5 + pHold * 0.3;
+      az1 = -0.18 + pHold * 0.02;
+    } else if (t > HOLD_END) {
+      d1 = 9.8;
+      az1 = -0.16;
+    }
+
+    const pullP = smootherstep((t - HOLD_END) / (STAGE2_END - HOLD_END));
     const holdDrift = Math.max(0, t - STAGE2_END) / (TOTAL_DURATION - STAGE2_END);
 
-    const az1 = -0.32 + s1Drift * 0.16;
-    const az2 = -0.18 + holdDrift * 0.12;
+    const az2 = -0.14 + holdDrift * 0.08;
     const az = az1 + (az2 - az1) * pullP + userAzimuth;
 
-    const el1 = 0.72;
+    const el1 = 0.7;
     const el2 = 0.88;
     const el = el1 + (el2 - el1) * pullP + userElevation;
 
-    const d1 = 13.5 + s1Drift * 2.0;
     const d2 = 43.0;
     const dist = d1 + (d2 - d1) * pullP;
 
@@ -966,20 +994,34 @@ const geoJson = JSON.stringify(geoData).replace(/</g, '\\u003c');
   let recordCanvas: HTMLCanvasElement | null = null;
   let recordCtx: CanvasRenderingContext2D | null = null;
   let recordRT: THREE.WebGLRenderTarget | null = null;
-  let recordPixels: Uint8Array | null = null;
+  let recordPixelsHalf: Uint16Array | null = null;
+  let recordPixelsByte: Uint8Array | null = null;
+  let recordUseHalfFloat = false;
   let recordImgData: ImageData | null = null;
   let savedCamAspect: number | null = null;
 
-  // Precomputed linear -> sRGB LUT so RenderTarget readback matches screen colors
-  const LINEAR_TO_SRGB = new Uint8Array(256);
+  // Fast precomputed linear->sRGB LUT + 256-entry dither LUT (eliminates banding at 60fps)
+  const LINEAR_TO_SRGB_LUT = new Float32Array(256);
   for (let i = 0; i < 256; i++) {
     const c = i / 255;
-    const s = c <= 0.0031308 ? c * 12.92 : 1.055 * Math.pow(c, 1 / 2.4) - 0.055;
-    LINEAR_TO_SRGB[i] = Math.min(255, Math.max(0, Math.round(s * 255)));
+    LINEAR_TO_SRGB_LUT[i] =
+      (c <= 0.0031308 ? c * 12.92 : 1.055 * Math.pow(c, 1 / 2.4) - 0.055) * 255;
+  }
+  const DITHER_LUT = new Float32Array(256);
+  for (let i = 0; i < 256; i++) {
+    const h = Math.sin(i * 12.9898 + 78.233) * 43758.5453;
+    DITHER_LUT[i] = (h - Math.floor(h) - 0.5) * 0.9; // [-0.45, +0.45] LSB
+  }
+
+  function linearFloatToSrgbByte(c: number, idx: number): number {
+    const clamped = c <= 0 ? 0 : c >= 1 ? 1 : c;
+    const s = clamped <= 0.0031308 ? clamped * 12.92 : 1.055 * Math.pow(clamped, 1 / 2.4) - 0.055;
+    const v = (s * 255 + DITHER_LUT[idx & 255] + 0.5) | 0;
+    return v < 0 ? 0 : v > 255 ? 255 : v;
   }
 
   function compositeRecordFrame(t: number) {
-    if (!recordCanvas || !recordCtx || !recordRT || !recordPixels || !recordImgData) return;
+    if (!recordCanvas || !recordCtx || !recordRT || !recordImgData) return;
     const W = 1920;
     const H = 1080;
 
@@ -992,20 +1034,44 @@ const geoJson = JSON.stringify(geoData).replace(/</g, '\\u003c');
     renderer.setClearColor('#0A0A0A', 1);
     renderer.clear();
     renderer.render(scene, camera);
-    renderer.readRenderTargetPixels(recordRT, 0, 0, W, H, recordPixels);
+    if (recordUseHalfFloat && recordPixelsHalf) {
+      renderer.readRenderTargetPixels(recordRT, 0, 0, W, H, recordPixelsHalf);
+    } else if (recordPixelsByte) {
+      renderer.readRenderTargetPixels(recordRT, 0, 0, W, H, recordPixelsByte);
+    }
     renderer.setRenderTarget(prevTarget);
 
-    // 2. Flip Y rows & convert linear -> sRGB into opaque 1920x1080 ImageData
+    // 2. Flip Y rows & convert linear -> sRGB + subtle dither into opaque 1920x1080 ImageData
     const dst = recordImgData.data;
     const rowBytes = W * 4;
-    for (let y = 0; y < H; y++) {
-      const srcOffset = (H - 1 - y) * rowBytes;
-      const dstOffset = y * rowBytes;
-      for (let x = 0; x < rowBytes; x += 4) {
-        dst[dstOffset + x] = LINEAR_TO_SRGB[recordPixels[srcOffset + x]];
-        dst[dstOffset + x + 1] = LINEAR_TO_SRGB[recordPixels[srcOffset + x + 1]];
-        dst[dstOffset + x + 2] = LINEAR_TO_SRGB[recordPixels[srcOffset + x + 2]];
-        dst[dstOffset + x + 3] = 255;
+    if (recordUseHalfFloat && recordPixelsHalf) {
+      for (let y = 0; y < H; y++) {
+        const srcOffset = (H - 1 - y) * rowBytes;
+        const dstOffset = y * rowBytes;
+        for (let x = 0; x < rowBytes; x += 4) {
+          const p = dstOffset + x;
+          const idx = (y * 13 + (x >> 2)) & 255;
+          dst[p] = linearFloatToSrgbByte(THREE.DataUtils.fromHalfFloat(recordPixelsHalf[srcOffset + x]), idx);
+          dst[p + 1] = linearFloatToSrgbByte(THREE.DataUtils.fromHalfFloat(recordPixelsHalf[srcOffset + x + 1]), idx + 53);
+          dst[p + 2] = linearFloatToSrgbByte(THREE.DataUtils.fromHalfFloat(recordPixelsHalf[srcOffset + x + 2]), idx + 109);
+          dst[p + 3] = 255;
+        }
+      }
+    } else if (recordPixelsByte) {
+      for (let y = 0; y < H; y++) {
+        const srcOffset = (H - 1 - y) * rowBytes;
+        const dstOffset = y * rowBytes;
+        for (let x = 0; x < rowBytes; x += 4) {
+          const p = dstOffset + x;
+          const idx = (y * 13 + (x >> 2)) & 255;
+          const vr = (LINEAR_TO_SRGB_LUT[recordPixelsByte[srcOffset + x]] + DITHER_LUT[idx] + 0.5) | 0;
+          const vg = (LINEAR_TO_SRGB_LUT[recordPixelsByte[srcOffset + x + 1]] + DITHER_LUT[(idx + 53) & 255] + 0.5) | 0;
+          const vb = (LINEAR_TO_SRGB_LUT[recordPixelsByte[srcOffset + x + 2]] + DITHER_LUT[(idx + 109) & 255] + 0.5) | 0;
+          dst[p] = vr < 0 ? 0 : vr > 255 ? 255 : vr;
+          dst[p + 1] = vg < 0 ? 0 : vg > 255 ? 255 : vg;
+          dst[p + 2] = vb < 0 ? 0 : vb > 255 ? 255 : vb;
+          dst[p + 3] = 255;
+        }
       }
     }
     recordCtx.putImageData(recordImgData, 0, 0);
@@ -1023,25 +1089,42 @@ const geoJson = JSON.stringify(geoData).replace(/</g, '\\u003c');
     if (busy) busy.hidden = !active;
   }
 
+  function createRecordTarget(useHalf: boolean) {
+    recordRT?.dispose();
+    recordUseHalfFloat = useHalf;
+    recordRT = new THREE.WebGLRenderTarget(1920, 1080, {
+      minFilter: THREE.LinearFilter,
+      magFilter: THREE.LinearFilter,
+      format: THREE.RGBAFormat,
+      type: useHalf ? THREE.HalfFloatType : THREE.UnsignedByteType,
+      depthBuffer: true,
+    });
+    if (useHalf) {
+      recordPixelsHalf = new Uint16Array(1920 * 1080 * 4);
+      recordPixelsByte = null;
+    } else {
+      recordPixelsHalf = null;
+      recordPixelsByte = new Uint8Array(1920 * 1080 * 4);
+    }
+  }
+
   function startExportWebM() {
     if (isRecording || typeof MediaRecorder === 'undefined') return;
     isRecording = true;
     setRecordingUi(true);
     statusEl.textContent =
       getLang() === 'en'
-        ? 'Recording 1920×1080 WebM (~14.5s)…'
-        : '正在錄製 1920×1080 影片（約 14.5 秒）…';
+        ? 'Recording 1920×1080 WebM (~16.0s)…'
+        : '正在錄製 1920×1080 影片（約 16.0 秒）…';
 
     savedCamAspect = camera.aspect;
 
-    recordRT = new THREE.WebGLRenderTarget(1920, 1080, {
-      minFilter: THREE.LinearFilter,
-      magFilter: THREE.LinearFilter,
-      format: THREE.RGBAFormat,
-      type: THREE.UnsignedByteType,
-      depthBuffer: true,
-    });
-    recordPixels = new Uint8Array(1920 * 1080 * 4);
+    // Try HalfFloatType first if WebGL2 supports color buffer float; auto-fallback if readback is empty
+    const gl = renderer.getContext();
+    const canTryHalf =
+      renderer.capabilities.isWebGL2 &&
+      Boolean(gl.getExtension('EXT_color_buffer_float') || gl.getExtension('EXT_color_buffer_half_float'));
+    createRecordTarget(canTryHalf);
 
     recordCanvas = document.createElement('canvas');
     recordCanvas.width = 1920;
@@ -1049,9 +1132,20 @@ const geoJson = JSON.stringify(geoData).replace(/</g, '\\u003c');
     recordCtx = recordCanvas.getContext('2d', { alpha: false });
     recordImgData = recordCtx ? recordCtx.createImageData(1920, 1080) : null;
 
-    // Paint frame 0 synchronously BEFORE recorder.start()
+    // Paint frame 0 synchronously BEFORE recorder.start() and verify non-empty readback
     currentT = 0;
     compositeRecordFrame(0);
+    if (recordUseHalfFloat && recordPixelsHalf) {
+      const centerIdx = ((1080 >> 1) * 1920 + (1920 >> 1)) * 4;
+      const sampleVal =
+        recordPixelsHalf[centerIdx] +
+        recordPixelsHalf[centerIdx + 1] +
+        recordPixelsHalf[centerIdx + 2];
+      if (sampleVal === 0 || gl.getError() !== 0) {
+        createRecordTarget(false);
+        compositeRecordFrame(0);
+      }
+    }
 
     const stream = recordCanvas.captureStream(60);
     const mimeType = MediaRecorder.isTypeSupported('video/webm;codecs=vp9')
@@ -1080,7 +1174,8 @@ const geoJson = JSON.stringify(geoData).replace(/</g, '\\u003c');
       }
       recordRT?.dispose();
       recordRT = null;
-      recordPixels = null;
+      recordPixelsHalf = null;
+      recordPixelsByte = null;
       recordImgData = null;
       isRecording = false;
       recordCanvas = null;
