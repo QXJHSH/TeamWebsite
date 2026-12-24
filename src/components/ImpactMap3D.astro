@@ -455,9 +455,8 @@ const geoJson = JSON.stringify(geoData).replace(/</g, '\\u003c');
       );
 
     const oPos = worldToScreen(originSchool.x, SLAB_TOP_Y + 1.68, originSchool.z, width, height);
-    const originTitle =
-      lang === 'en' ? 'Jinhe High School · One Nest' : '錦和高中 · 第一個巢';
-    const originSub = lang === 'en' ? 'Zhonghe' : '中和區';
+    const originTitle = 'FRC 10114 · One Nest';
+    const originSub = lang === 'en' ? 'Jinhe High School · Zhonghe' : '錦和高中 · 中和區';
     let originBox: Box | null = null;
 
     if (oPos.visible) {
@@ -543,7 +542,7 @@ const geoJson = JSON.stringify(geoData).replace(/</g, '\\u003c');
       ctx.restore();
     });
 
-    // Persistent Origin Label (Jinhe High School · One Nest)
+    // Persistent Origin Label (FRC 10114 · One Nest)
     if (oPos.visible && originBox) {
       const originAlpha = easeOutCubic(t / 0.65);
 
@@ -610,11 +609,26 @@ const geoJson = JSON.stringify(geoData).replace(/</g, '\\u003c');
       const kpiText =
         lang === 'en'
           ? `${kits}+ Kits  ·  ${classes}+ Classes  ·  ${opps}+ STEM Learning Opportunities`
-          : `${kits}+ 份教材  ·  ${classes}+ 個班級  ·  ${opps}+ 次科技學習機會`;
+          : `${kits}+ 份教育材料包  ·  ${classes}+ 個班級  ·  ${opps}+ 次科技學習機會`;
       ctx.fillText(kpiText, pad, baseY);
 
       ctx.restore();
     }
+
+    // Subtle documented schools note (shown in both interactive and record modes)
+    const notePadX = 42 * scale;
+    const notePadY = 42 * scale;
+    const noteText =
+      lang === 'en'
+        ? 'Showing 24 documented schools'
+        : '圖面呈現目前已建檔之 24 所合作學校';
+    ctx.save();
+    ctx.textAlign = 'right';
+    ctx.textBaseline = 'bottom';
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.56)';
+    ctx.font = `500 ${Math.round(12 * scale)}px Inter, "Segoe UI", system-ui, "Noto Sans TC", sans-serif`;
+    ctx.fillText(noteText, width - notePadX, height - notePadY);
+    ctx.restore();
   }
 
   // Timeline state
