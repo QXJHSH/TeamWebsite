@@ -1,0 +1,36 @@
+---
+import '../styles/global.css';
+import ImpactMap3D from '../components/ImpactMap3D.astro';
+
+const pageTitle = 'Impact Map — From One Nest to Many | Phantom Talons 10114';
+---
+
+<!doctype html>
+<html lang="zh-Hant" data-lang="zh">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>{pageTitle}</title>
+    <meta
+      name="description"
+      content="3D Taipei and New Taipei partner school expansion map for FRC Team 10114 Phantom Talons."
+    />
+    <link rel="icon" href="/favicon.ico?v=2" sizes="any" />
+    <script is:inline>
+      (function () {
+        try {
+          var p = new URLSearchParams(window.location.search);
+          var qLang = p.get('lang');
+          var lang = qLang === 'en' || qLang === 'zh' ? qLang : localStorage.getItem('pt10114-lang');
+          if (lang === 'en' || lang === 'zh') {
+            document.documentElement.setAttribute('data-lang', lang);
+            document.documentElement.setAttribute('lang', lang === 'zh' ? 'zh-Hant' : 'en');
+          }
+        } catch (e) {}
+      })();
+    </script>
+  </head>
+  <body style="margin:0;background:#0A0A0A;overflow:hidden;">
+    <ImpactMap3D />
+  </body>
+</html>
