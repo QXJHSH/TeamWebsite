@@ -10,12 +10,12 @@ export interface ImpactSchool {
   lng: number;
   category: SchoolCategory;
   isOrigin?: boolean;
-  /** Prioritize this school's label during the all-Taiwan zoomed-out stage (4.5s–9.5s). */
+  /** Prioritize this school's label during the all-Taiwan zoomed-out stage. */
   featuredWide?: boolean;
 }
 
 /**
- * 101 documented schools (1 origin + 43 on-site + 57 kits).
+ * 100 documented schools (1 origin + 42 on-site + 57 kits).
  * De-identified: school name, county/district, and verified school WGS84 coordinates only.
  * Zero teacher names, phone numbers, street addresses, or tax IDs.
  */
@@ -36,9 +36,9 @@ export const IMPACT_SCHOOLS: ImpactSchool[] = [
   },
 
   // =========================================================================
-  // ON-SITE: Camps & Rural Service (43)
+  // ON-SITE: Camps & Rural Service (42)
   // =========================================================================
-  // Cross-county / East Coast / North Coast (4)
+  // Cross-county / East Coast / North Coast (3)
   {
     zhName: '花蓮高中',
     enShortName: 'Hualien High',
@@ -69,17 +69,6 @@ export const IMPACT_SCHOOLS: ImpactSchool[] = [
     districtEn: 'Keelung',
     lat: 25.1367,
     lng: 121.7318,
-    category: 'on-site',
-    featuredWide: true,
-  },
-  {
-    zhName: '桃園建國國中',
-    enShortName: 'Jianguo Jr. High',
-    countyZh: '桃園市',
-    districtZh: '桃園區',
-    districtEn: 'Taoyuan',
-    lat: 24.9782,
-    lng: 121.3064,
     category: 'on-site',
     featuredWide: true,
   },
@@ -565,8 +554,8 @@ export const IMPACT_SCHOOLS: ImpactSchool[] = [
 ];
 
 // Build-time integrity assertions
-if (IMPACT_SCHOOLS.length !== 101) {
-  throw new Error(`Expected 101 schools, got ${IMPACT_SCHOOLS.length}`);
+if (IMPACT_SCHOOLS.length !== 100) {
+  throw new Error(`Expected 100 schools, got ${IMPACT_SCHOOLS.length}`);
 }
 const counts = IMPACT_SCHOOLS.reduce(
   (acc, s) => {
@@ -575,7 +564,7 @@ const counts = IMPACT_SCHOOLS.reduce(
   },
   { origin: 0, 'on-site': 0, kits: 0 }
 );
-if (counts.origin !== 1 || counts['on-site'] !== 43 || counts.kits !== 57) {
+if (counts.origin !== 1 || counts['on-site'] !== 42 || counts.kits !== 57) {
   throw new Error(`Unexpected school category counts: ${JSON.stringify(counts)}`);
 }
 const seenNames = new Set<string>();
