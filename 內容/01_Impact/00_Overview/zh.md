@@ -12,9 +12,9 @@ order: 0
 metricsSectionTitle: "我們的影響力"
 metricsSectionTitleEn: "Our Impact"
 metrics:
-  - label: "觸及學生"
-    labelEn: "Students Reached"
-    value: 8500
+  - label: "科技學習機會"
+    labelEn: "STEM Learning Opportunities"
+    value: 8000
     suffix: "+"
   - label: "培訓教師"
     labelEn: "Teachers Trained"
@@ -85,7 +85,7 @@ stages:
         zhTitle: "挑戰"
         description: "透過 FRC 與 FTC 競賽創造舞台"
         descriptionEn: "Create a stage through FRC and FTC competitions"
-        image: "fly-challenge.jpg"
+        image: "fly-challenge-group.jpg"
         icon: "trophy"
   - number: "03"
     enTitle: "SPREAD"

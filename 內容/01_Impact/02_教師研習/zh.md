@@ -10,7 +10,7 @@ heroNote:
 heroImage: ""
 slug: "teacher-workshops"
 order: 2
-sessions: "34"
+sessions: "50"
 sessionsSuffix:
   zh: "+"
   en: "+"

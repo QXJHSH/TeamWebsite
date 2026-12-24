@@ -7,7 +7,7 @@ topicTitle: "Impact"
 topicSlug: "impact"
 order: 0
 metrics:
-  - label: "Students Reached"
+  - label: "STEM Learning Opportunities"
     value: 0
     suffix: "+"
   - label: "Workshops Hosted"
