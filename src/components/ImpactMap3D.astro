@@ -616,10 +616,19 @@ const geoJson = JSON.stringify(geoData).replace(/</g, '\\u003c');
       const pos = worldToScreen(s.x, BASE_TOP_Y + markerH, s.z, width, height);
       if (!pos.visible) return;
 
+      const isDualTaipei = s.countyZh === '臺北市' || s.countyZh === '新北市';
+      const COUNTY_LABEL_EN: Record<string, string> = {
+        基隆市: 'Keelung',
+        桃園市: 'Taoyuan',
+        花蓮縣: 'Hualien',
+        臺東縣: 'Taitung',
+      };
+      const subZh = isDualTaipei ? s.districtZh : s.countyZh.replace(/[縣市]$/, '');
+      const subEn = isDualTaipei ? s.districtEn : COUNTY_LABEL_EN[s.countyZh] || s.districtEn;
       const text =
         lang === 'en'
-          ? `${s.enShortName} · ${s.districtEn}`
-          : `${s.zhName} · ${s.districtZh}`;
+          ? `${s.enShortName} · ${subEn}`
+          : `${s.zhName} · ${subZh}`;
 
       ctx.font = `600 ${fontMain}`;
       const tw = ctx.measureText(text).width;

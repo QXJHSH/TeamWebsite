@@ -15,7 +15,7 @@ export interface ImpactSchool {
 }
 
 /**
- * 100 documented schools (1 origin + 43 on-site + 56 kits).
+ * 101 documented schools (1 origin + 43 on-site + 57 kits).
  * De-identified: school name, county/district, and verified school WGS84 coordinates only.
  * Zero teacher names, phone numbers, street addresses, or tax IDs.
  */
@@ -151,7 +151,7 @@ export const IMPACT_SCHOOLS: ImpactSchool[] = [
     enShortName: 'Bitou Elem.',
     countyZh: '新北市',
     districtZh: '瑞芳區',
-    districtEn: 'Bitou',
+    districtEn: 'Ruifang',
     lat: 25.1272,
     lng: 121.9186,
     category: 'on-site',
@@ -484,14 +484,15 @@ export const IMPACT_SCHOOLS: ImpactSchool[] = [
   },
 
   // =========================================================================
-  // KITS: Education Kits (56 unique schools, excluding origin & on-site)
+  // KITS: Education Kits (57 unique schools, excluding origin & on-site)
   // =========================================================================
-  // New Taipei - Banqiao (5)
+  // New Taipei - Banqiao (6)
   { zhName: '板橋國小', enShortName: 'Banqiao Elem.', countyZh: '新北市', districtZh: '板橋區', districtEn: 'Banqiao', lat: 25.0129, lng: 121.4596, category: 'kits' },
   { zhName: '海山高中', enShortName: 'Haishan High', countyZh: '新北市', districtZh: '板橋區', districtEn: 'Banqiao', lat: 25.0085, lng: 121.4728, category: 'kits' },
   { zhName: '莒光國小', enShortName: 'Juguang Elem.', countyZh: '新北市', districtZh: '板橋區', districtEn: 'Banqiao', lat: 25.0221, lng: 121.4666, category: 'kits' },
   { zhName: '江翠國小', enShortName: 'Jiangcui Elem.', countyZh: '新北市', districtZh: '板橋區', districtEn: 'Banqiao', lat: 25.0258, lng: 121.4694, category: 'kits' },
   { zhName: '文德國小', enShortName: 'Wende Elem.', countyZh: '新北市', districtZh: '板橋區', districtEn: 'Banqiao', lat: 25.0222, lng: 121.4594, category: 'kits' },
+  { zhName: '重慶國中', enShortName: 'Chongqing Jr. High', countyZh: '新北市', districtZh: '板橋區', districtEn: 'Banqiao', lat: 24.9981, lng: 121.4628, category: 'kits' },
 
   // New Taipei - Xinzhuang (6)
   { zhName: '新莊國中', enShortName: 'Xinzhuang Jr. High', countyZh: '新北市', districtZh: '新莊區', districtEn: 'Xinzhuang', lat: 25.0365, lng: 121.4485, category: 'kits' },
@@ -564,8 +565,8 @@ export const IMPACT_SCHOOLS: ImpactSchool[] = [
 ];
 
 // Build-time integrity assertions
-if (IMPACT_SCHOOLS.length !== 100) {
-  throw new Error(`Expected 100 schools, got ${IMPACT_SCHOOLS.length}`);
+if (IMPACT_SCHOOLS.length !== 101) {
+  throw new Error(`Expected 101 schools, got ${IMPACT_SCHOOLS.length}`);
 }
 const counts = IMPACT_SCHOOLS.reduce(
   (acc, s) => {
@@ -574,7 +575,7 @@ const counts = IMPACT_SCHOOLS.reduce(
   },
   { origin: 0, 'on-site': 0, kits: 0 }
 );
-if (counts.origin !== 1 || counts['on-site'] !== 43 || counts.kits !== 56) {
+if (counts.origin !== 1 || counts['on-site'] !== 43 || counts.kits !== 57) {
   throw new Error(`Unexpected school category counts: ${JSON.stringify(counts)}`);
 }
 const seenNames = new Set<string>();
