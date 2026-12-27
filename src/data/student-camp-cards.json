@@ -25,6 +25,10 @@
       "tag": { "zh": "STEM 創意手作", "en": "STEM Craft" },
       "desc": { "zh": "用齒輪帶動齒條，做出會跳的兔子。", "en": "A STEM craft: gears drive a rack to make a bunny jump." }
     },
+    "AI 繪圖燈光畫營隊": {
+      "tag": { "zh": "AI 繪圖燈光畫營隊", "en": "AI Art Lightbox Camp" },
+      "desc": { "zh": "用 AI 生成圖像結合燈架與燈條配置，做出專屬燈光畫。", "en": "Kids generate artwork with AI and assemble their own glowing lightbox." }
+    },
     "營隊": {
       "tag": { "zh": "營隊", "en": "Camp" },
       "desc": { "zh": "", "en": "" }
@@ -90,6 +94,9 @@
     },
     "20241029_中和國小機器人營隊": {
       "desc": { "zh": "帶孩子認識機器人，親手操作看看。", "en": "Kids meet robots up close and try driving them." }
+    },
+    "20240424_中山國小AI繪圖燈光畫營隊": {
+      "desc": { "zh": "用 Copilot 生成圖像，親手組裝燈架與燈條完成燈光畫。", "en": "Kids generate images with Copilot and wire up their own glowing lightbox." }
     }
   },
   "schools": {
@@ -100,6 +107,7 @@
     "新北市後埔國小": "Houpu Elementary School, New Taipei",
     "新北市天生國小": "Tiansheng Elementary School, New Taipei",
     "新北市信義國小": "Xinyi Elementary School, New Taipei",
+    "新北市中山國小": "Zhongshan Elementary School, Banqiao, New Taipei",
     "新北市錦和高中": "Jinhe Senior High School, New Taipei",
     "臺北市劍潭國小": "Jiantan Elementary School, Taipei"
   }
