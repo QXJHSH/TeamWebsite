@@ -30,7 +30,7 @@ const geoJson = JSON.stringify(geoData).replace(/</g, '\\u003c');
         </a>
       </div>
 
-      <div class="impact-map-controls">
+      <div class="impact-map-controls" id="impact-map-controls" hidden>
         <button type="button" class="map-btn" id="map-lang-btn" aria-label="Switch language">
           <span class="i18n-zh">EN</span>
           <span class="i18n-en">中文</span>
@@ -107,6 +107,7 @@ const geoJson = JSON.stringify(geoData).replace(/</g, '\\u003c');
   const hudCanvas = document.getElementById('impact-map-hud') as HTMLCanvasElement;
   const hudCtx = hudCanvas.getContext('2d')!;
   const uiOverlay = document.getElementById('impact-map-ui')!;
+  const controlsEl = document.getElementById('impact-map-controls');
   const statusEl = document.getElementById('impact-map-status')!;
   const langBtn = document.getElementById('map-lang-btn');
   const replayBtn = document.getElementById('map-replay-btn');
@@ -122,7 +123,7 @@ const geoJson = JSON.stringify(geoData).replace(/</g, '\\u003c');
   }
   if (isRecordMode) {
     root.classList.add('is-record-mode');
-    uiOverlay.style.display = 'none';
+    if (controlsEl) controlsEl.hidden = false;
   }
 
   function getLang(): 'zh' | 'en' {
@@ -1275,6 +1276,10 @@ const geoJson = JSON.stringify(geoData).replace(/</g, '\\u003c');
     align-items: center;
     gap: 10px;
     pointer-events: auto;
+  }
+
+  .impact-map-controls[hidden] {
+    display: none;
   }
 
   .map-back-link,
