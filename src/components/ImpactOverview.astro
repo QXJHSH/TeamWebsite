@@ -4,6 +4,7 @@ import ImpactHeroCarousel from './ImpactHeroCarousel.astro';
 import OverviewPhoto from './OverviewPhoto.astro';
 import StageIcon from './StageIcon.astro';
 import SectionHeader from './SectionHeader.astro';
+import NewNestsEditorial from './NewNestsEditorial.astro';
 
 interface Props {
   topic: TopicData;
@@ -163,6 +164,9 @@ const data = getImpactOverviewZhData();
     </div>
   </div>
 </section>
+
+<!-- 2c. New Nests Field Reports (Xinyi & Xindian Editorial Spreads) -->
+<NewNestsEditorial />
 
 <!-- 3. Three-Stage Model (01 NEST -> 02 FLY -> 03 SPREAD) -->
 <section class="section geo-section stages-section" aria-labelledby="stages-heading">
