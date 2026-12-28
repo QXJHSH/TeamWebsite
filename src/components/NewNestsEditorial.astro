@@ -1,6 +1,6 @@
 ---
 import { Image, getImage } from 'astro:assets';
-import { NEW_NESTS, type NewNestPhoto } from '../data/newNests';
+import { NEW_NESTS } from '../data/newNests';
 
 const lightboxDataByStory: Record<
   string,
@@ -12,7 +12,13 @@ const lightboxDataByStory: Record<
   }>
 > = {};
 
+const photoIndexByStory: Record<string, Map<string, number>> = {};
+
 for (const story of NEW_NESTS) {
+  const idxMap = new Map<string, number>();
+  story.photos.forEach((p, idx) => idxMap.set(p.id, idx));
+  photoIndexByStory[story.id] = idxMap;
+
   lightboxDataByStory[story.id] = await Promise.all(
     story.photos.map(async (p) => {
       const full = await getImage({ src: p.src, width: 1920, format: 'webp', quality: 85 });
@@ -25,47 +31,13 @@ for (const story of NEW_NESTS) {
     })
   );
 }
-
-const storyMeta = NEW_NESTS.map((s) => ({
-  id: s.id,
-  schoolZh: s.school.zh,
-  schoolEn: s.school.en,
-}));
-
-function renderPhotoRows(photos: NewNestPhoto[], storyId: string): { type: 'pair' | 'single'; cls: string; photos: Array<{ photo: NewNestPhoto; idx: number }> }[] {
-  const indexed = photos.map((photo, idx) => ({ photo, idx }));
-  if (storyId === 'xinyi' && indexed.length === 4) {
-    return [
-      { type: 'pair', cls: 'nest-row--xinyi-top', photos: indexed.slice(0, 2) },
-      { type: 'pair', cls: 'nest-row--xinyi-bottom', photos: indexed.slice(2, 4) },
-    ];
-  }
-  if (storyId === 'xindian' && indexed.length === 5) {
-    return [
-      { type: 'pair', cls: 'nest-row--xindian-top', photos: indexed.slice(0, 2) },
-      { type: 'single', cls: 'nest-row--pano', photos: indexed.slice(2, 3) },
-      { type: 'pair', cls: 'nest-row--xindian-bottom', photos: indexed.slice(3, 5) },
-    ];
-  }
-  // Automatic fallback grid for future schools added to NEW_NESTS
-  const rows: { type: 'pair' | 'single'; cls: string; photos: Array<{ photo: NewNestPhoto; idx: number }> }[] = [];
-  for (let i = 0; i < indexed.length; i += 2) {
-    const slice = indexed.slice(i, i + 2);
-    rows.push({
-      type: slice.length === 1 ? 'single' : 'pair',
-      cls: slice.length === 1 ? 'nest-row--pano' : 'nest-row--equal',
-      photos: slice,
-    });
-  }
-  return rows;
-}
 ---
 
 <div class="nests-page-body" id="new-nests-tabs-anchor">
-  <!-- Sticky Tab Bar -->
+  <!-- Sticky Tab Bar (no backdrop-filter) -->
   <div class="nests-tabbar">
     <div class="container nests-tabbar-inner">
-      <div class="nests-tablist" role="tablist" aria-label="新巢專題學校切換 / New Nest stories">
+      <div class="nests-tablist" role="tablist" aria-label="新巢故事學校切換 / New Nest stories">
         {NEW_NESTS.map((story, idx) => (
           <button
             type="button"
@@ -93,7 +65,7 @@ function renderPhotoRows(photos: NewNestPhoto[], storyId: string): { type: 'pair
     <div class="container">
       {NEW_NESTS.map((story, sIdx) => {
         const nextStory = NEW_NESTS[(sIdx + 1) % NEW_NESTS.length];
-        const rows = renderPhotoRows(story.photos, story.id);
+        const idxMap = photoIndexByStory[story.id];
         return (
           <article
             id={`nest-panel-${story.id}`}
@@ -103,96 +75,247 @@ function renderPhotoRows(photos: NewNestPhoto[], storyId: string): { type: 'pair
             data-nest-panel={story.id}
             hidden={sIdx !== 0}
           >
-            <div class:list={['nest-spread', { 'nest-spread--mirrored': story.layoutVariant === 'mirrored' }]}>
-              <div class="nest-editorial">
-                <div class="nest-meta-row">
-                  <span class="nest-eyebrow">{story.eyebrow}</span>
-                  <span class="nest-mode-tag">
-                    <span class="i18n-zh">{story.modeTag.zh}</span>
-                    <span class="i18n-en">{story.modeTag.en}</span>
-                  </span>
-                </div>
-                <h2 class="nest-title">
-                  <span class="i18n-zh">{story.title.zh}</span>
-                  <span class="i18n-en">{story.title.en}</span>
-                </h2>
-                <p class="nest-body">
-                  <span class="i18n-zh">{story.body.zh}</span>
-                  <span class="i18n-en">{story.body.en}</span>
-                </p>
-                <blockquote class="nest-quote">
-                  <p class="i18n-zh">{story.pullQuote.zh}</p>
-                  <p class="i18n-en">{story.pullQuote.en}</p>
-                </blockquote>
+            <!-- Story Masthead -->
+            <header class="nest-masthead">
+              <div class="nest-meta-row">
+                <span class="nest-eyebrow">{story.eyebrow}</span>
+                <span class="nest-mode-tag">
+                  <span class="i18n-zh">{story.modeTag.zh}</span>
+                  <span class="i18n-en">{story.modeTag.en}</span>
+                </span>
               </div>
+              <h2 class="nest-title">
+                <span class="i18n-zh">{story.title.zh}</span>
+                <span class="i18n-en">{story.title.en}</span>
+              </h2>
+            </header>
 
-              <div class="nest-bento">
-                {rows.map((row) =>
-                  row.type === 'single' ? (
-                    row.photos.map(({ photo, idx }) => (
-                      <figure class:list={['nest-figure', `nest-slot--${photo.slot}`]}>
-                        <button
-                          type="button"
-                          class="nest-photo-btn"
-                          style={`aspect-ratio: ${photo.aspect};`}
-                          data-nest-open-story={story.id}
-                          data-nest-open-idx={idx}
-                          aria-label={`${photo.caption.zh} / ${photo.caption.en}`}
-                        >
-                          <Image
-                            src={photo.src}
-                            alt={photo.caption.en}
-                            widths={photo.widths}
-                            sizes={photo.sizes}
-                            format="webp"
-                            quality={85}
-                            loading={sIdx === 0 && idx === 0 ? 'eager' : 'lazy'}
-                            decoding="async"
-                            class="nest-photo-img"
-                            style={`object-position: ${photo.objectPosition};`}
-                          />
-                        </button>
-                        <figcaption class="nest-caption">
-                          <span class="i18n-zh">{photo.caption.zh}</span>
-                          <span class="i18n-en">{photo.caption.en}</span>
-                        </figcaption>
-                      </figure>
-                    ))
-                  ) : (
-                    <div class:list={['nest-row', row.cls]}>
-                      {row.photos.map(({ photo, idx }) => (
-                        <figure class:list={['nest-figure', `nest-slot--${photo.slot}`]}>
-                          <button
-                            type="button"
-                            class="nest-photo-btn"
-                            style={`aspect-ratio: ${photo.aspect};`}
-                            data-nest-open-story={story.id}
-                            data-nest-open-idx={idx}
-                            aria-label={`${photo.caption.zh} / ${photo.caption.en}`}
-                          >
-                            <Image
-                              src={photo.src}
-                              alt={photo.caption.en}
-                              widths={photo.widths}
-                              sizes={photo.sizes}
-                              format="webp"
-                              quality={85}
-                              loading={sIdx === 0 && idx === 0 ? 'eager' : 'lazy'}
-                              decoding="async"
-                              class="nest-photo-img"
-                              style={`object-position: ${photo.objectPosition};`}
-                            />
-                          </button>
-                          <figcaption class="nest-caption">
-                            <span class="i18n-zh">{photo.caption.zh}</span>
-                            <span class="i18n-en">{photo.caption.en}</span>
-                          </figcaption>
-                        </figure>
-                      ))}
+            <!-- 3-Beat Magazine Spreads -->
+            <div class="nest-beats">
+              {story.sections.map((beat, bIdx) => (
+                <section class:list={['nest-beat', `nest-beat--${beat.beatLayout}`]}>
+                  {beat.beatLayout === 'text-left-media-right' && (
+                    <div class="beat-grid-12">
+                      <div class="beat-copy beat-col-5">
+                        <h3 class="beat-subhead">
+                          <span class="i18n-zh">{beat.subhead.zh}</span>
+                          <span class="i18n-en">{beat.subhead.en}</span>
+                        </h3>
+                        <p class="beat-body">
+                          <span class="i18n-zh">{beat.body.zh}</span>
+                          <span class="i18n-en">{beat.body.en}</span>
+                        </p>
+                      </div>
+                      <div class="beat-media beat-col-7">
+                        {beat.photos.map((photo) => {
+                          const pIdx = idxMap.get(photo.id) ?? 0;
+                          return (
+                            <figure class="nest-figure">
+                              <button
+                                type="button"
+                                class="nest-photo-btn"
+                                style={`aspect-ratio: ${photo.aspect};`}
+                                data-nest-open-story={story.id}
+                                data-nest-open-idx={pIdx}
+                                aria-label={`${photo.caption.zh} / ${photo.caption.en}`}
+                              >
+                                <Image
+                                  src={photo.src}
+                                  alt={photo.caption.en}
+                                  widths={photo.widths}
+                                  sizes={photo.sizes}
+                                  format="webp"
+                                  quality={85}
+                                  loading={sIdx === 0 && bIdx === 0 ? 'eager' : 'lazy'}
+                                  decoding="async"
+                                  class="nest-photo-img"
+                                  style={`object-position: ${photo.objectPosition};`}
+                                />
+                              </button>
+                              <figcaption class="nest-caption">
+                                <span class="i18n-zh">{photo.caption.zh}</span>
+                                <span class="i18n-en">{photo.caption.en}</span>
+                              </figcaption>
+                            </figure>
+                          );
+                        })}
+                      </div>
                     </div>
-                  )
-                )}
-              </div>
+                  )}
+
+                  {beat.beatLayout === 'media-left-text-right' && (
+                    <div class="beat-grid-12 beat-grid-12--media-first">
+                      <div
+                        class:list={[
+                          'beat-media beat-col-7',
+                          {
+                            'beat-media-pair': beat.photos.length === 2,
+                            'beat-media-pair--stagger': story.id === 'xinyi' && beat.photos.length === 2,
+                            'beat-media-pair--tall-wide': story.id === 'xindian' && beat.photos.length === 2,
+                          },
+                        ]}
+                      >
+                        {beat.photos.map((photo) => {
+                          const pIdx = idxMap.get(photo.id) ?? 0;
+                          return (
+                            <figure class="nest-figure">
+                              <button
+                                type="button"
+                                class="nest-photo-btn"
+                                style={`aspect-ratio: ${photo.aspect};`}
+                                data-nest-open-story={story.id}
+                                data-nest-open-idx={pIdx}
+                                aria-label={`${photo.caption.zh} / ${photo.caption.en}`}
+                              >
+                                <Image
+                                  src={photo.src}
+                                  alt={photo.caption.en}
+                                  widths={photo.widths}
+                                  sizes={photo.sizes}
+                                  format="webp"
+                                  quality={85}
+                                  loading="lazy"
+                                  decoding="async"
+                                  class="nest-photo-img"
+                                  style={`object-position: ${photo.objectPosition};`}
+                                />
+                              </button>
+                              <figcaption class="nest-caption">
+                                <span class="i18n-zh">{photo.caption.zh}</span>
+                                <span class="i18n-en">{photo.caption.en}</span>
+                              </figcaption>
+                            </figure>
+                          );
+                        })}
+                      </div>
+                      <div class="beat-copy beat-col-5">
+                        <h3 class="beat-subhead">
+                          <span class="i18n-zh">{beat.subhead.zh}</span>
+                          <span class="i18n-en">{beat.subhead.en}</span>
+                        </h3>
+                        <p class="beat-body">
+                          <span class="i18n-zh">{beat.body.zh}</span>
+                          <span class="i18n-en">{beat.body.en}</span>
+                        </p>
+                      </div>
+                    </div>
+                  )}
+
+                  {beat.beatLayout === 'wide-then-split' && (
+                    <div class="beat-wide-stack">
+                      <div class="beat-wide-media">
+                        {beat.photos.map((photo) => {
+                          const pIdx = idxMap.get(photo.id) ?? 0;
+                          return (
+                            <figure class="nest-figure">
+                              <button
+                                type="button"
+                                class="nest-photo-btn"
+                                style={`aspect-ratio: ${photo.aspect};`}
+                                data-nest-open-story={story.id}
+                                data-nest-open-idx={pIdx}
+                                aria-label={`${photo.caption.zh} / ${photo.caption.en}`}
+                              >
+                                <Image
+                                  src={photo.src}
+                                  alt={photo.caption.en}
+                                  widths={photo.widths}
+                                  sizes={photo.sizes}
+                                  format="webp"
+                                  quality={85}
+                                  loading="lazy"
+                                  decoding="async"
+                                  class="nest-photo-img"
+                                  style={`object-position: ${photo.objectPosition};`}
+                                />
+                              </button>
+                              <figcaption class="nest-caption">
+                                <span class="i18n-zh">{photo.caption.zh}</span>
+                                <span class="i18n-en">{photo.caption.en}</span>
+                              </figcaption>
+                            </figure>
+                          );
+                        })}
+                      </div>
+                      <div class="beat-grid-12 beat-split-bottom">
+                        <div class="beat-copy beat-col-7">
+                          <h3 class="beat-subhead">
+                            <span class="i18n-zh">{beat.subhead.zh}</span>
+                            <span class="i18n-en">{beat.subhead.en}</span>
+                          </h3>
+                          <p class="beat-body">
+                            <span class="i18n-zh">{beat.body.zh}</span>
+                            <span class="i18n-en">{beat.body.en}</span>
+                          </p>
+                        </div>
+                        {beat.includePullQuote && (
+                          <div class="beat-quote-col beat-col-5">
+                            <blockquote class="nest-quote">
+                              <p class="i18n-zh">{story.pullQuote.zh}</p>
+                              <p class="i18n-en">{story.pullQuote.en}</p>
+                            </blockquote>
+                          </div>
+                        )}
+                      </div>
+                    </div>
+                  )}
+
+                  {beat.beatLayout === 'text-quote-left-stack-right' && (
+                    <div class="beat-grid-12">
+                      <div class="beat-copy beat-col-5">
+                        <h3 class="beat-subhead">
+                          <span class="i18n-zh">{beat.subhead.zh}</span>
+                          <span class="i18n-en">{beat.subhead.en}</span>
+                        </h3>
+                        <p class="beat-body">
+                          <span class="i18n-zh">{beat.body.zh}</span>
+                          <span class="i18n-en">{beat.body.en}</span>
+                        </p>
+                        {beat.includePullQuote && (
+                          <blockquote class="nest-quote nest-quote--inline">
+                            <p class="i18n-zh">{story.pullQuote.zh}</p>
+                            <p class="i18n-en">{story.pullQuote.en}</p>
+                          </blockquote>
+                        )}
+                      </div>
+                      <div class="beat-media beat-col-7 beat-media-stack">
+                        {beat.photos.map((photo, localIdx) => {
+                          const pIdx = idxMap.get(photo.id) ?? 0;
+                          return (
+                            <figure class:list={['nest-figure', { 'beat-stack-accent': localIdx === 1 }]}>
+                              <button
+                                type="button"
+                                class="nest-photo-btn"
+                                style={`aspect-ratio: ${photo.aspect};`}
+                                data-nest-open-story={story.id}
+                                data-nest-open-idx={pIdx}
+                                aria-label={`${photo.caption.zh} / ${photo.caption.en}`}
+                              >
+                                <Image
+                                  src={photo.src}
+                                  alt={photo.caption.en}
+                                  widths={photo.widths}
+                                  sizes={photo.sizes}
+                                  format="webp"
+                                  quality={85}
+                                  loading="lazy"
+                                  decoding="async"
+                                  class="nest-photo-img"
+                                  style={`object-position: ${photo.objectPosition};`}
+                                />
+                              </button>
+                              <figcaption class="nest-caption">
+                                <span class="i18n-zh">{photo.caption.zh}</span>
+                                <span class="i18n-en">{photo.caption.en}</span>
+                              </figcaption>
+                            </figure>
+                          );
+                        })}
+                      </div>
+                    </div>
+                  )}
+                </section>
+              ))}
             </div>
 
             {NEW_NESTS.length > 1 && (
@@ -225,10 +348,9 @@ function renderPhotoRows(photos: NewNestPhoto[], storyId: string): { type: 'pair
     id="nest-lightbox"
     role="dialog"
     aria-modal="true"
-    aria-label="新巢專題照片檢視 / Field report photo viewer"
+    aria-label="新巢故事照片檢視 / Field report photo viewer"
     hidden
     data-nest-lightbox-map={JSON.stringify(lightboxDataByStory)}
-    data-nest-stories={JSON.stringify(storyMeta)}
   >
     <div class="nest-lb-backdrop" data-nest-close></div>
     <div class="nest-lb-dialog">
@@ -547,7 +669,7 @@ function renderPhotoRows(photos: NewNestPhoto[], storyId: string): { type: 'pair
   /* Content Panels */
   .nests-content-section {
     padding-top: 56px;
-    padding-bottom: 80px;
+    padding-bottom: 88px;
   }
 
   .nest-panel[hidden] {
@@ -569,32 +691,10 @@ function renderPhotoRows(photos: NewNestPhoto[], storyId: string): { type: 'pair
     }
   }
 
-  .nest-spread {
-    display: grid;
-    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
-    gap: 48px;
-    align-items: start;
-  }
-
-  .nest-spread--mirrored {
-    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
-  }
-
-  .nest-spread--mirrored .nest-bento {
-    order: 1;
-  }
-
-  .nest-spread--mirrored .nest-editorial {
-    order: 2;
-  }
-
-  /* Editorial Copy Column */
-  .nest-editorial {
-    position: sticky;
-    top: calc(var(--nav-height) + 76px);
-    display: flex;
-    flex-direction: column;
-    gap: 16px;
+  /* Story Masthead */
+  .nest-masthead {
+    max-width: 780px;
+    margin-bottom: 48px;
   }
 
   .nest-meta-row {
@@ -602,6 +702,7 @@ function renderPhotoRows(photos: NewNestPhoto[], storyId: string): { type: 'pair
     flex-wrap: wrap;
     align-items: center;
     gap: 10px 14px;
+    margin-bottom: 14px;
   }
 
   .nest-eyebrow {
@@ -629,62 +730,124 @@ function renderPhotoRows(photos: NewNestPhoto[], storyId: string): { type: 'pair
   .nest-title {
     margin: 0;
     font-family: var(--font-display);
-    font-size: clamp(1.55rem, 2.4vw, 2.15rem);
+    font-size: clamp(1.75rem, 3.1vw, 2.5rem);
     font-weight: 800;
-    line-height: 1.28;
-    letter-spacing: -0.015em;
+    line-height: 1.24;
+    letter-spacing: -0.02em;
     color: var(--color-text);
   }
 
-  .nest-body {
+  /* 3-Beat Alternating Magazine Spreads */
+  .nest-beats {
+    display: flex;
+    flex-direction: column;
+    gap: 64px;
+  }
+
+  .beat-grid-12 {
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    gap: 32px 40px;
+    align-items: center;
+  }
+
+  .beat-col-5 {
+    grid-column: span 5;
+  }
+
+  .beat-col-7 {
+    grid-column: span 7;
+  }
+
+  .beat-copy {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  .beat-subhead {
     margin: 0;
-    font-size: 0.98rem;
-    line-height: 1.82;
+    font-family: var(--font-display);
+    font-size: clamp(1.2rem, 1.8vw, 1.45rem);
+    font-weight: 800;
+    line-height: 1.35;
+    color: var(--color-text);
+  }
+
+  .beat-body {
+    margin: 0;
+    max-width: 56ch;
+    font-size: 0.99rem;
+    line-height: 1.75;
     color: rgba(255, 255, 255, 0.85);
   }
 
+  /* Pull Quote */
   .nest-quote {
-    margin: 8px 0 0;
-    padding: 4px 0 4px 20px;
+    margin: 0;
+    padding: 6px 0 6px 22px;
     border-left: 2px solid var(--color-accent);
+  }
+
+  .nest-quote--inline {
+    margin-top: 16px;
   }
 
   .nest-quote p {
     margin: 0;
-    font-size: 1.05rem;
+    font-size: clamp(1.06rem, 1.45vw, 1.2rem);
     font-weight: 600;
-    line-height: 1.68;
+    line-height: 1.65;
     color: var(--color-text);
   }
 
-  /* Asymmetric Editorial Bento Grids */
-  .nest-bento {
-    display: flex;
-    flex-direction: column;
-    gap: 20px;
-  }
-
-  .nest-row {
+  /* Beat Media Pair Compositions */
+  .beat-media-pair {
     display: grid;
     gap: 16px;
     align-items: start;
   }
 
-  .nest-row--xinyi-top {
-    grid-template-columns: minmax(0, 1.6fr) minmax(0, 0.8fr);
+  /* Xinyi Beat 02: 4:5 portrait + 1:1 square -> natural editorial height offset */
+  .beat-media-pair--stagger {
+    grid-template-columns: minmax(0, 0.95fr) minmax(0, 1fr);
   }
 
-  .nest-row--xinyi-bottom {
-    grid-template-columns: minmax(0, 1.78fr) minmax(0, 1fr);
+  .beat-media-pair--stagger .nest-figure:nth-child(2) {
+    margin-top: 32px;
   }
 
-  .nest-row--xindian-top {
-    grid-template-columns: minmax(0, 1.6fr) minmax(0, 0.75fr);
+  /* Xindian Beat 01: 3:4 tall portrait + 16:7 panoramic wide */
+  .beat-media-pair--tall-wide {
+    grid-template-columns: minmax(0, 0.68fr) minmax(0, 1.32fr);
+    align-items: center;
   }
 
-  .nest-row--xindian-bottom,
-  .nest-row--equal {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+  /* Beat 03 Xinyi: Full 12-col wide photo + split bottom */
+  .beat-wide-stack {
+    display: flex;
+    flex-direction: column;
+    gap: 32px;
+  }
+
+  .beat-split-bottom {
+    align-items: start;
+  }
+
+  .beat-quote-col {
+    padding-top: 6px;
+  }
+
+  /* Beat 03 Xindian: Hero group shot + offset detail close-up */
+  .beat-media-stack {
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+  }
+
+  .beat-stack-accent {
+    width: 72%;
+    margin-left: auto;
   }
 
   .nest-figure {
@@ -732,7 +895,7 @@ function renderPhotoRows(photos: NewNestPhoto[], storyId: string): { type: 'pair
 
   /* Bottom Next-Story Pager */
   .nest-pager {
-    margin-top: 56px;
+    margin-top: 64px;
     padding-top: 32px;
     border-top: 1px solid var(--color-card-border);
     display: flex;
@@ -929,30 +1092,41 @@ function renderPhotoRows(photos: NewNestPhoto[], storyId: string): { type: 'pair
     }
   }
 
-  @media (max-width: 1024px) {
-    .nest-spread,
-    .nest-spread--mirrored {
-      grid-template-columns: 1fr;
-      gap: 32px;
-    }
-
-    .nest-spread--mirrored .nest-bento {
-      order: 2;
-    }
-
-    .nest-spread--mirrored .nest-editorial {
-      order: 1;
-    }
-
-    .nest-editorial {
-      position: static;
-      max-width: 720px;
-    }
-  }
-
   @media (max-width: 960px) {
     .nests-tabbar {
       top: calc(var(--nav-height) + 46px);
+    }
+
+    .beat-grid-12 {
+      grid-template-columns: 1fr;
+      gap: 24px;
+    }
+
+    .beat-col-5,
+    .beat-col-7 {
+      grid-column: span 1;
+    }
+
+    /* Mobile reading order: subhead + body FIRST, photos SECOND */
+    .beat-grid-12--media-first .beat-copy {
+      order: 1;
+    }
+
+    .beat-grid-12--media-first .beat-media {
+      order: 2;
+    }
+
+    .beat-wide-stack .beat-split-bottom {
+      order: 1;
+    }
+
+    .beat-wide-stack .beat-wide-media {
+      order: 2;
+    }
+
+    .beat-stack-accent {
+      width: 100%;
+      margin-left: 0;
     }
   }
 
@@ -968,18 +1142,23 @@ function renderPhotoRows(photos: NewNestPhoto[], storyId: string): { type: 'pair
       padding-bottom: 56px;
     }
 
-    .nest-bento {
-      gap: 24px;
+    .nest-masthead {
+      margin-bottom: 32px;
     }
 
-    .nest-row,
-    .nest-row--xinyi-top,
-    .nest-row--xinyi-bottom,
-    .nest-row--xindian-top,
-    .nest-row--xindian-bottom,
-    .nest-row--equal {
+    .nest-beats {
+      gap: 48px;
+    }
+
+    .beat-media-pair,
+    .beat-media-pair--stagger,
+    .beat-media-pair--tall-wide {
       grid-template-columns: 1fr;
-      gap: 24px;
+      gap: 20px;
+    }
+
+    .beat-media-pair--stagger .nest-figure:nth-child(2) {
+      margin-top: 0;
     }
 
     .nest-pager {
