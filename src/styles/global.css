@@ -81,14 +81,19 @@ button {
   padding: 0 24px;
 }
 
+/* Enforce hidden attribute on all elements including inline SVGs */
+[hidden] {
+  display: none !important;
+}
+
 /* Bilingual visibility controlled via html[data-lang] */
 html[data-lang='en'] .i18n-zh {
-  display: none;
+  display: none !important;
 }
 
 html[data-lang='zh'] .i18n-en,
 html:not([data-lang]) .i18n-en {
-  display: none;
+  display: none !important;
 }
 
 @keyframes i18nFadeIn {

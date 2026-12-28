@@ -1,6 +1,6 @@
 ---
 title: "程式控制"
-subtitle: "自動程序、電腦視覺與靈敏的機器人控制系統。"
+subtitle: "自動模式、電腦視覺與靈敏的機器人控制系統。"
 heroImage: "hero.jpg"
 slug: "programming-controls"
 order: 5
@@ -9,7 +9,7 @@ hero:
   eyebrow: "FRC 10114 · PROGRAMMING"
   title: "Programming"
   nameZh: "程式控制組"
-  subtitle: "自動程序、電腦視覺與靈敏的機器人控制系統。"
+  subtitle: "自動模式、電腦視覺與靈敏的機器人控制系統。"
   heroImage: "hero.jpg"
 
 whatWeDo:
@@ -90,7 +90,7 @@ trainingPath:
       level: "進階"
       period: "11 月－1 月"
       title: "賽前進階培訓"
-      text: "學習 Swerve 全向輪系統控制和進階馬達控制。"
+      text: "學習 Swerve 轉向輪底盤控制和進階馬達控制。"
     - number: "03"
       level: "賽季"
       period: "1 月－4 月"

@@ -14,7 +14,7 @@ hero:
 pathway:
   eyebrow: "LEARNING PATHWAY"
   title: "Learning Pathway"
-  intro: "One MATRIX kit, a different way to learn at every age: from hands-on building in elementary school to project work in high school, and on to FRC and the world stage."
+  intro: "One MATRIX (modular metal educational robotics system) kit, a different way to learn at every age: from hands-on building in elementary school to project work in high school, and on to FRC and the world stage."
   steps:
     - key: "elementary"
       stage: "Elementary"

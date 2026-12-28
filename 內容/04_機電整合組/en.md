@@ -39,7 +39,7 @@ buildProcess:
     - number: "02"
       key: "machining"
       title: "Machining"
-      text: "Machine parts with drill presses, milling machines, laser cutters, and 3D printers. For advanced machining such as lathe work, we train at National Nangang Industrial Vocational High School."
+      text: "Machine parts with drill presses, milling machines, laser cutters, and 3D printers. For advanced lathe machining and building Swerve drive chassis, we train through cross-school technical exchange with National Nangang Industrial Vocational High School."
       photo: ""
     - number: "03"
       key: "assembly"
@@ -113,10 +113,7 @@ tools:
         - "CNC Mill"
         - "Laser Cutter"
         - "3D Printer"
-    - category: "Partner"
-      tags:
-        - "Lathe (Nangang)"
-        - "Omni Wheels (Nangang)"
+        - "Lathe (Nangang Exchange)"
 
 cta:
   title: "From One Nest to Many"

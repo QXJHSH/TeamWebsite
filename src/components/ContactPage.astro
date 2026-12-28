@@ -332,12 +332,12 @@ const contact = getContactPageData();
   .contact-hero {
     position: relative;
     width: 100%;
-    height: clamp(520px, 78svh, 880px);
-    min-height: 520px;
+    height: clamp(420px, 60svh, 680px);
+    min-height: 420px;
     display: flex;
     align-items: flex-end;
     overflow: hidden;
-    background-color: #0d0d0d;
+    background-color: var(--color-nav);
   }
 
   .contact-hero-media {
@@ -505,8 +505,11 @@ const contact = getContactPageData();
     display: flex;
     flex-direction: column;
     align-items: flex-start;
+    justify-content: flex-start;
     gap: 12px;
-    margin-top: 8px;
+    margin-top: auto;
+    padding-top: 8px;
+    min-height: 108px;
   }
 
   .channel-btn {
@@ -522,7 +525,7 @@ const contact = getContactPageData();
     font-size: 0.9rem;
     font-weight: 600;
     color: var(--color-accent);
-    min-height: 32px;
+    min-height: 44px;
     display: inline-flex;
     align-items: center;
     transition: opacity var(--motion-fast) var(--motion-ease);
@@ -772,7 +775,7 @@ const contact = getContactPageData();
     font-size: 0.9rem;
     font-weight: 600;
     color: var(--color-accent);
-    min-height: 36px;
+    min-height: 44px;
     display: inline-flex;
     align-items: center;
   }
@@ -802,6 +805,10 @@ const contact = getContactPageData();
     .channels-grid,
     .faq-grid {
       grid-template-columns: 1fr;
+    }
+
+    .channel-actions {
+      min-height: auto;
     }
 
     .direct-grid {

@@ -501,15 +501,19 @@ const ctaSloganParts = splitSlogan(team.cta.sloganZh);
     <div class="glass-card join-card" data-reveal style="--reveal-index: 0;">
       <div class="join-copy">
         <p class="join-desc">
-          <span class="i18n-zh">每年 8–9 月開放錦和高中校內新生招募，歡迎對機電整合、程式控制或行銷管理有興趣的同學加入我們，從第一個巢開始一起打造競賽機器人。</span>
-          <span class="i18n-en">New student recruitment at New Taipei Municipal Jinhe High School opens every August–September. Students interested in Mechatronics, Programming &amp; Controls, or Marketing &amp; Operations are welcome to join us.</span>
+          <span class="i18n-zh">每年 8–9 月開放錦和高中校內新生招募，歡迎對機電整合、程式控制或行銷管理有興趣的同學加入我們，從第一個巢開始一起打造競賽機器人。平時亦可洽詢錦和自造教育及科技中心，或透過聯絡頁詢問。</span>
+          <span class="i18n-en">New student recruitment at New Taipei Municipal Jinhe High School opens every August–September. Students interested in Mechatronics, Programming &amp; Controls, or Marketing &amp; Operations are welcome to reach out to the Jinhe Maker Education and Technology Center or inquire through our Contact page.</span>
+        </p>
+        <p class="join-schedule-label">
+          <span class="i18n-zh">招募時程：每年 8–9 月定期開放校內招募</span>
+          <span class="i18n-en">Recruitment schedule: Opens annually every August–September</span>
         </p>
       </div>
       <div class="join-actions">
-        <span class="join-status-pill">
-          <span class="i18n-zh">報名表單尚未開放（預計每年 8–9 月開放）</span>
-          <span class="i18n-en">Application Form Not Yet Open (Opens Aug–Sep Annually)</span>
-        </span>
+        <a href="/contact-us" class="btn btn-primary join-contact-btn">
+          <span class="i18n-zh">透過聯絡頁詢問</span>
+          <span class="i18n-en">Inquire via Contact Page</span>
+        </a>
         <a
           href="https://www.instagram.com/frc_10114/"
           target="_blank"
@@ -575,12 +579,12 @@ const ctaSloganParts = splitSlogan(team.cta.sloganZh);
   .team-hero {
     position: relative;
     width: 100%;
-    height: 70svh;
-    min-height: 500px;
+    height: clamp(440px, 60svh, 700px);
+    min-height: 420px;
     display: flex;
     align-items: flex-end;
     overflow: hidden;
-    background-color: #0d0d0d;
+    background-color: var(--color-nav);
   }
 
   .team-hero-media {
@@ -1055,13 +1059,14 @@ const ctaSloganParts = splitSlogan(team.cta.sloganZh);
   .equip-media {
     aspect-ratio: 4 / 3;
     overflow: hidden;
-    background: #161618;
+    background: var(--color-nav);
   }
 
   .equip-img {
     width: 100%;
     height: 100%;
     object-fit: cover;
+    filter: brightness(1.05);
     display: block;
     transition: transform 240ms cubic-bezier(0.16, 1, 0.3, 1);
   }
@@ -1253,19 +1258,18 @@ const ctaSloganParts = splitSlogan(team.cta.sloganZh);
     gap: 14px;
   }
 
-  .join-status-pill {
-    display: inline-flex;
-    align-items: center;
-    min-height: 44px;
-    padding: 8px 18px;
-    border-radius: 999px;
-    border: 1px solid rgba(242, 153, 68, 0.55);
-    background-color: rgba(242, 153, 68, 0.12);
+  .join-schedule-label {
+    margin: 14px 0 0;
+    padding: 4px 0 4px 12px;
+    border-left: 3px solid var(--color-accent);
     color: var(--color-accent);
     font-size: 0.92rem;
     font-weight: 600;
+    line-height: 1.5;
+    cursor: default;
   }
 
+  .join-contact-btn,
   .join-ig-btn {
     min-height: 44px;
     display: inline-flex;

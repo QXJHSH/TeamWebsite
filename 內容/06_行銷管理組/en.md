@@ -64,7 +64,7 @@ portfolio:
       title: "2026 Robot Reveal – Owlsome"
       type: "Robot reveal video (YouTube)"
       href: "https://www.youtube.com/watch?v=cATeO1jCoW0"
-      caption: "The reveal video for our 2026 season robot, Owlsome."
+      caption: "The reveal video for our 2026 season robot, Owlsome—named after our team's owl identity."
       photo: ""
     - key: "recap-playlist"
       title: "FRC 10114 Recap"

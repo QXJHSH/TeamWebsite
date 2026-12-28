@@ -14,7 +14,7 @@ hero:
 pathway:
   eyebrow: "LEARNING PATHWAY"
   title: "學習路徑"
-  intro: "同一套 MATRIX，不同年紀有不同的學法。從國小動手組裝，到高中專題實作，再一路銜接 FRC 和國際舞台。"
+  intro: "同一套 MATRIX（模組化金屬機器人教育套件），不同年紀有不同的學法。從國小動手組裝，到高中專題實作，再一路銜接 FRC 和國際舞台。"
   steps:
     - key: "elementary"
       stage: "國小"

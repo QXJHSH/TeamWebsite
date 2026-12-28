@@ -258,58 +258,93 @@ const orderedMechaItems = [
 
             {item.lessons.length > 0 && (
               <div class="lesson-list">
-                {item.lessons.map((lesson) => (
-                  <div class="lesson-item">
-                    <div class="lesson-head">
-                      {lesson.number && <span class="lesson-num">{lesson.number}</span>}
-                      <span class="lesson-title">
-                        <span class="i18n-zh">{lesson.title.zh}</span>
-                        <span class="i18n-en">{lesson.title.en}</span>
-                      </span>
-                    </div>
-                    {lesson.downloads.length > 0 && (
-                      <div class="download-list lesson-downloads">
-                        {lesson.downloads.map((dl) => {
-                          const hasHref = Boolean(dl.url);
-                          const isExt = isExternalUrl(dl.url);
-                          return hasHref ? (
-                            <a
-                              href={dl.url}
-                              target={isExt ? '_blank' : undefined}
-                              rel={isExt ? 'noopener' : undefined}
-                              class="download-row download-row--link"
-                            >
-                              {(dl.typeLabel.zh || dl.typeLabel.en) && (
-                                <span class="type-tag">
-                                  <span class="i18n-zh">{dl.typeLabel.zh}</span>
-                                  <span class="i18n-en">{dl.typeLabel.en}</span>
+                {item.lessons.map((lesson) => {
+                  const linkedDownloads = lesson.downloads.filter((dl) => Boolean(dl.url));
+                  if (linkedDownloads.length === 1) {
+                    const dl = linkedDownloads[0];
+                    const isExt = isExternalUrl(dl.url);
+                    return (
+                      <a
+                        href={dl.url}
+                        target={isExt ? '_blank' : undefined}
+                        rel={isExt ? 'noopener noreferrer' : undefined}
+                        class="lesson-item lesson-item--link"
+                      >
+                        <div class="lesson-link-main">
+                          {lesson.number && <span class="lesson-num">{lesson.number}</span>}
+                          <div class="lesson-link-copy">
+                            <span class="lesson-title">
+                              <span class="i18n-zh">{lesson.title.zh}</span>
+                              <span class="i18n-en">{lesson.title.en}</span>
+                            </span>
+                            <span class="lesson-sublabel">
+                              <span class="i18n-zh">{dl.label.zh}</span>
+                              <span class="i18n-en">{dl.label.en}</span>
+                            </span>
+                          </div>
+                        </div>
+                        <div class="lesson-link-end">
+                          {(dl.typeLabel.zh || dl.typeLabel.en) && (
+                            <span class="type-tag">
+                              <span class="i18n-zh">{dl.typeLabel.zh}</span>
+                              <span class="i18n-en">{dl.typeLabel.en}</span>
+                            </span>
+                          )}
+                          <span class="ext-arrow" aria-hidden="true">{isExt ? '↗' : '→'}</span>
+                        </div>
+                      </a>
+                    );
+                  }
+                  if (linkedDownloads.length > 1) {
+                    return (
+                      <div class="lesson-item">
+                        <div class="lesson-head">
+                          {lesson.number && <span class="lesson-num">{lesson.number}</span>}
+                          <span class="lesson-title">
+                            <span class="i18n-zh">{lesson.title.zh}</span>
+                            <span class="i18n-en">{lesson.title.en}</span>
+                          </span>
+                        </div>
+                        <div class="download-list lesson-downloads">
+                          {linkedDownloads.map((dl) => {
+                            const isExt = isExternalUrl(dl.url);
+                            return (
+                              <a
+                                href={dl.url}
+                                target={isExt ? '_blank' : undefined}
+                                rel={isExt ? 'noopener noreferrer' : undefined}
+                                class="download-row download-row--link"
+                              >
+                                {(dl.typeLabel.zh || dl.typeLabel.en) && (
+                                  <span class="type-tag">
+                                    <span class="i18n-zh">{dl.typeLabel.zh}</span>
+                                    <span class="i18n-en">{dl.typeLabel.en}</span>
+                                  </span>
+                                )}
+                                <span class="download-label">
+                                  <span class="i18n-zh">{dl.label.zh}</span>
+                                  <span class="i18n-en">{dl.label.en}</span>
                                 </span>
-                              )}
-                              <span class="download-label">
-                                <span class="i18n-zh">{dl.label.zh}</span>
-                                <span class="i18n-en">{dl.label.en}</span>
-                              </span>
-                              <span class="ext-arrow" aria-hidden="true">{isExt ? '↗' : '→'}</span>
-                            </a>
-                          ) : (
-                            <div class="download-row">
-                              {(dl.typeLabel.zh || dl.typeLabel.en) && (
-                                <span class="type-tag">
-                                  <span class="i18n-zh">{dl.typeLabel.zh}</span>
-                                  <span class="i18n-en">{dl.typeLabel.en}</span>
-                                </span>
-                              )}
-                              <span class="download-label">
-                                <span class="i18n-zh">{dl.label.zh}</span>
-                                <span class="i18n-en">{dl.label.en}</span>
-                              </span>
-                            </div>
-                          );
-                        })}
+                                <span class="ext-arrow" aria-hidden="true">{isExt ? '↗' : '→'}</span>
+                              </a>
+                            );
+                          })}
+                        </div>
                       </div>
-                    )}
-                  </div>
-                ))}
+                    );
+                  }
+                  return (
+                    <div class="lesson-item lesson-item--static">
+                      <div class="lesson-head">
+                        {lesson.number && <span class="lesson-num">{lesson.number}</span>}
+                        <span class="lesson-title">
+                          <span class="i18n-zh">{lesson.title.zh}</span>
+                          <span class="i18n-en">{lesson.title.en}</span>
+                        </span>
+                      </div>
+                    </div>
+                  );
+                })}
               </div>
             )}
 
@@ -549,8 +584,8 @@ const orderedMechaItems = [
   .resource-hero {
     position: relative;
     width: 100%;
-    height: 70svh;
-    min-height: 480px;
+    height: clamp(440px, 60svh, 680px);
+    min-height: 420px;
     display: flex;
     align-items: flex-end;
     overflow: hidden;
@@ -972,10 +1007,81 @@ const orderedMechaItems = [
     display: flex;
     flex-direction: column;
     gap: 8px;
-    padding: 12px;
+    padding: 12px 14px;
     border-radius: var(--radius-sm);
     background-color: var(--color-bg);
     border: 1px solid var(--color-card-border);
+  }
+
+  .lesson-item--static {
+    cursor: default;
+    background-color: transparent;
+    border-color: rgba(255, 255, 255, 0.06);
+  }
+
+  .lesson-item--static .lesson-title {
+    color: var(--color-text-muted);
+    font-weight: 500;
+  }
+
+  .lesson-item--link {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    min-height: 48px;
+    cursor: pointer;
+    transition:
+      border-color 200ms cubic-bezier(0.16, 1, 0.3, 1),
+      background-color 200ms cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  .lesson-item--link:hover {
+    border-color: var(--color-accent);
+    background-color: var(--color-nav);
+  }
+
+  .lesson-item--link:hover .lesson-title {
+    color: var(--color-accent);
+  }
+
+  .lesson-item--link:hover .ext-arrow {
+    transform: translate(2px, -2px);
+  }
+
+  .lesson-item--link:focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 2px;
+    border-color: var(--color-accent);
+  }
+
+  .lesson-link-main {
+    display: flex;
+    align-items: baseline;
+    gap: 12px;
+    min-width: 0;
+    flex: 1;
+  }
+
+  .lesson-link-copy {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+  }
+
+  .lesson-sublabel {
+    font-size: 0.82rem;
+    color: var(--color-text-muted);
+    line-height: 1.4;
+    overflow-wrap: anywhere;
+  }
+
+  .lesson-link-end {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    flex-shrink: 0;
   }
 
   .lesson-head {

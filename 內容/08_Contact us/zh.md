@@ -52,7 +52,7 @@ faqSection:
   title: "常見洽詢快速入口"
   items:
     - question: "學校想申請免費教育材料包或合辦營隊怎麼開始？"
-      answer: "我們的教育材料包每年開放申請，也歡迎各級學校來信討論學生營隊、教師研習或 STEAM 課程合作。"
+      answer: "教育材料包 115 上學期已申請完畢、寄送中，預計 115 下學期再次開放申請；也歡迎各級學校隨時來信洽詢學生營隊、教師研習或 STEAM 課程合作。"
       links:
         - label: "前往教育材料包"
           href: "/impact/education-kits"

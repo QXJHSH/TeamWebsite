@@ -131,18 +131,57 @@ const suffixBi = toBilingual(statSuffix);
   </div>
 
   {hasCarousel && (
-    <div class="hero-dots" role="group" aria-label="主視覺輪播切換">
-      {validSlides.map((_, idx) => (
-        <button
-          type="button"
-          class:list={['hero-dot', { 'is-active': idx === 0 }]}
-          data-hero-dot={idx}
-          aria-label={`切換至第 ${idx + 1} 張主視覺圖片`}
-          aria-current={idx === 0 ? 'true' : 'false'}
-        >
-          <span class="hero-dot-visual" aria-hidden="true"></span>
-        </button>
-      ))}
+    <div class="hero-carousel-controls" role="group" aria-label="主視覺輪播控制 / Hero slide controls">
+      <button
+        type="button"
+        class="hero-ctrl-btn"
+        data-hero-prev
+        aria-label="上一張主視覺圖片 / Previous slide"
+      >
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <polyline points="15 18 9 12 15 6" />
+        </svg>
+      </button>
+
+      <div class="hero-progress-wrap" aria-live="polite">
+        <span class="hero-slide-counter" data-hero-counter>
+          01 / {String(validSlides.length).padStart(2, '0')}
+        </span>
+        <span class="hero-progress-bar" aria-hidden="true">
+          <span
+            class="hero-progress-fill"
+            data-hero-progress
+            style={`width: ${(100 / validSlides.length).toFixed(2)}%;`}
+          ></span>
+        </span>
+      </div>
+
+      <button
+        type="button"
+        class="hero-ctrl-btn"
+        data-hero-next
+        aria-label="下一張主視覺圖片 / Next slide"
+      >
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <polyline points="9 18 15 12 9 6" />
+        </svg>
+      </button>
+
+      <button
+        type="button"
+        class="hero-ctrl-btn"
+        data-hero-toggle
+        aria-pressed="false"
+        aria-label="暫停輪播 / Pause slideshow"
+      >
+        <svg class="icon-pause" viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true">
+          <rect x="6" y="5" width="4" height="14" rx="1" />
+          <rect x="14" y="5" width="4" height="14" rx="1" />
+        </svg>
+        <svg class="icon-play" viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true" hidden>
+          <polygon points="7,5 19,12 7,19" />
+        </svg>
+      </button>
     </div>
   )}
 
@@ -175,30 +214,51 @@ const suffixBi = toBilingual(statSuffix);
     }
   }
 
-  // Hero crossfade carousel
+  // Hero crossfade carousel with prev/next/pause & progress bar
+  const heroRoot = document.querySelector<HTMLElement>('.subpage-hero');
   const slides = Array.from(document.querySelectorAll<HTMLElement>('.subpage-hero [data-hero-slide]'));
-  const dots = Array.from(document.querySelectorAll<HTMLButtonElement>('.subpage-hero [data-hero-dot]'));
+  const prevBtn = heroRoot?.querySelector<HTMLButtonElement>('[data-hero-prev]') ?? null;
+  const nextBtn = heroRoot?.querySelector<HTMLButtonElement>('[data-hero-next]') ?? null;
+  const toggleBtn = heroRoot?.querySelector<HTMLButtonElement>('[data-hero-toggle]') ?? null;
+  const counterEl = heroRoot?.querySelector<HTMLElement>('[data-hero-counter]') ?? null;
+  const progressEl = heroRoot?.querySelector<HTMLElement>('[data-hero-progress]') ?? null;
+
   if (slides.length > 1) {
     let currentIdx = 0;
     let timerId: number | null = null;
+    let isPaused = false;
     const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const totalStr = String(slides.length).padStart(2, '0');
+
+    const updateUi = () => {
+      if (counterEl) {
+        counterEl.textContent = `${String(currentIdx + 1).padStart(2, '0')} / ${totalStr}`;
+      }
+      if (progressEl) {
+        progressEl.style.width = `${(((currentIdx + 1) / slides.length) * 100).toFixed(2)}%`;
+      }
+      if (toggleBtn) {
+        toggleBtn.setAttribute('aria-pressed', String(isPaused));
+        toggleBtn.setAttribute(
+          'aria-label',
+          isPaused ? '繼續輪播 / Play slideshow' : '暫停輪播 / Pause slideshow'
+        );
+        const pauseIcon = toggleBtn.querySelector<SVGElement>('.icon-pause');
+        const playIcon = toggleBtn.querySelector<SVGElement>('.icon-play');
+        if (pauseIcon && playIcon) {
+          pauseIcon.hidden = isPaused;
+          playIcon.hidden = !isPaused;
+        }
+      }
+    };
 
     const showSlide = (nextIdx: number) => {
       const normalized = ((nextIdx % slides.length) + slides.length) % slides.length;
       if (normalized === currentIdx) return;
       slides[currentIdx]?.classList.remove('is-active');
-      dots[currentIdx]?.classList.remove('is-active');
-      dots[currentIdx]?.setAttribute('aria-current', 'false');
       currentIdx = normalized;
       slides[currentIdx]?.classList.add('is-active');
-      dots[currentIdx]?.classList.add('is-active');
-      dots[currentIdx]?.setAttribute('aria-current', 'true');
-    };
-
-    const startAutoplay = () => {
-      if (reduceMotion) return;
-      stopAutoplay();
-      timerId = window.setInterval(() => showSlide(currentIdx + 1), 5000);
+      updateUi();
     };
 
     const stopAutoplay = () => {
@@ -208,13 +268,35 @@ const suffixBi = toBilingual(statSuffix);
       }
     };
 
-    dots.forEach((d) => {
-      d.addEventListener('click', () => {
-        showSlide(Number(d.dataset.heroDot || 0));
-        startAutoplay();
-      });
+    const startAutoplay = () => {
+      if (reduceMotion || isPaused || document.visibilityState === 'hidden') return;
+      stopAutoplay();
+      timerId = window.setInterval(() => showSlide(currentIdx + 1), 5000);
+    };
+
+    prevBtn?.addEventListener('click', () => {
+      showSlide(currentIdx - 1);
+      if (!isPaused) startAutoplay();
     });
 
+    nextBtn?.addEventListener('click', () => {
+      showSlide(currentIdx + 1);
+      if (!isPaused) startAutoplay();
+    });
+
+    toggleBtn?.addEventListener('click', () => {
+      isPaused = !isPaused;
+      if (isPaused) stopAutoplay();
+      else startAutoplay();
+      updateUi();
+    });
+
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'hidden') stopAutoplay();
+      else startAutoplay();
+    });
+
+    updateUi();
     startAutoplay();
   }
 </script>
@@ -224,9 +306,9 @@ const suffixBi = toBilingual(statSuffix);
     position: relative;
     width: 100vw;
     margin-left: calc(50% - 50vw);
-    height: var(--subpage-hero-height, clamp(520px, 78svh, 880px));
+    height: var(--subpage-hero-height, clamp(500px, calc(78svh - var(--nav-height)), 820px));
     overflow: hidden;
-    background-color: #121212;
+    background-color: var(--color-nav);
   }
 
   .subpage-hero-media {
@@ -338,7 +420,7 @@ const suffixBi = toBilingual(statSuffix);
     position: absolute;
     left: 5vw;
     right: 5vw;
-    bottom: 6vh;
+    bottom: 88px;
     z-index: 4;
     display: flex;
     justify-content: space-between;
@@ -438,37 +520,86 @@ const suffixBi = toBilingual(statSuffix);
     text-shadow: 0 2px 16px rgba(0, 0, 0, 0.6);
   }
 
-  .hero-dots {
+  .hero-carousel-controls {
     position: absolute;
-    bottom: 72px;
-    left: 50%;
-    transform: translateX(-50%);
-    z-index: 4;
+    bottom: 20px;
+    left: 5vw;
+    z-index: 5;
     display: inline-flex;
     align-items: center;
-    gap: 6px;
+    gap: 8px;
+    padding: 4px 8px;
+    border-radius: 999px;
+    background-color: rgba(14, 12, 11, 0.78);
+    border: 1px solid rgba(255, 255, 255, 0.18);
   }
 
-  .hero-dot {
-    padding: 8px 4px;
+  .hero-ctrl-btn {
+    width: 44px;
+    height: 44px;
+    min-width: 44px;
+    min-height: 44px;
+    border-radius: 50%;
     display: inline-flex;
     align-items: center;
     justify-content: center;
+    color: rgba(255, 255, 255, 0.92);
+    background-color: transparent;
+    border: 1px solid transparent;
     cursor: pointer;
+    transition:
+      color var(--motion-fast) var(--motion-ease),
+      background-color var(--motion-fast) var(--motion-ease),
+      border-color var(--motion-fast) var(--motion-ease);
   }
 
-  .hero-dot-visual {
+  .hero-ctrl-btn:hover {
+    color: var(--color-accent);
+    background-color: rgba(242, 153, 68, 0.14);
+    border-color: rgba(242, 153, 68, 0.45);
+  }
+
+  .hero-ctrl-btn:focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 2px;
+    color: var(--color-accent);
+  }
+
+  .hero-progress-wrap {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    padding: 0 4px;
+  }
+
+  .hero-slide-counter {
+    font-family: var(--font-display);
+    font-size: 0.82rem;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: 0.06em;
+    color: #ffffff;
+    white-space: nowrap;
+  }
+
+  .hero-progress-bar {
+    position: relative;
     display: block;
-    width: 8px;
-    height: 8px;
+    width: 72px;
+    height: 4px;
     border-radius: 999px;
-    background-color: rgba(255, 255, 255, 0.45);
-    transition: width 0.25s ease, background-color 0.25s ease;
+    background-color: rgba(255, 255, 255, 0.24);
+    overflow: hidden;
   }
 
-  .hero-dot.is-active .hero-dot-visual {
-    width: 24px;
+  .hero-progress-fill {
+    position: absolute;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    border-radius: 999px;
     background-color: var(--color-accent);
+    transition: width 260ms var(--motion-ease);
   }
 
   .scroll-cue {
@@ -541,18 +672,25 @@ const suffixBi = toBilingual(statSuffix);
     .subpage-hero-bar {
       left: 5vw;
       right: 5vw;
-      bottom: 100px;
+      bottom: 92px;
       flex-direction: column;
       align-items: stretch;
-      gap: 18px;
+      gap: 14px;
     }
 
-    .hero-dots {
-      bottom: 60px;
+    .hero-carousel-controls {
+      left: 5vw;
+      bottom: 16px;
+      gap: 4px;
+      padding: 2px 6px;
+    }
+
+    .hero-progress-bar {
+      width: 48px;
     }
 
     .scroll-cue {
-      bottom: 10px;
+      display: none;
     }
 
     .subpage-hero-titles {

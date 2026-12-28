@@ -36,7 +36,7 @@ openSource:
   title: "開源程式碼"
   body: "我們會即時公開程式碼在 GitHub 上，希望可以透過開源的方式幫助到各隊伍學習！"
   primaryButton:
-    label: "Visit Our GitHub"
+    label: "前往我們的 GitHub"
     href: "https://github.com/FRC-Team-10114"
     external: true
   featuredRepos:
@@ -45,19 +45,19 @@ openSource:
       url: "https://github.com/FRC-Team-10114/MotorControl_teach"
       language: "Java"
       tag: "新手教學"
-      description: "給新手的馬達控制教學程式，示範四種常見馬達的宣告、設定（電流限制、coast 模式、轉向），以及輸出速度、電壓與停止，程式內附中文註解。"
+      description: "給新手的馬達控制教學程式，示範四種常見馬達的宣告、設定（電流限制、coast 模式〔斷電後自然滑行〕、轉向），以及輸出速度、電壓與停止，程式內附中文註解。"
     - key: "2026-competition"
       repo: "2026-Competition"
       url: "https://github.com/FRC-Team-10114/2026-Competition"
       language: "Java"
       tag: "2026 賽季"
-      description: "2026 賽季比賽用機器人程式，包含 swerve 底盤、射球機構、吸球機構、攀爬機構、儲球機構，以及視覺定位與自動路徑。"
+      description: "2026 賽季比賽用機器人程式，包含 Swerve 轉向輪底盤、射球機構、吸球機構、攀爬機構、儲球機構，以及視覺定位與自動路徑。"
     - key: "houston-alphabot"
       repo: "FRC-Team-10114-2026_Houston_AlphaBot"
       url: "https://github.com/FRC-Team-10114/FRC-Team-10114-2026_Houston_AlphaBot"
       language: "Java"
       tag: "AlphaBot"
-      description: "2026 休士頓 AlphaBot 程式，包含 swerve 底盤、射球機構、吸球機構、儲球機構輸送與視覺定位。"
+      description: "2026 休士頓 AlphaBot（季前原型測試車）程式，包含 Swerve 轉向輪底盤、射球機構、吸球機構、儲球機構輸送與視覺定位。"
   allReposLink:
     label: "查看全部 repo"
     href: "https://github.com/FRC-Team-10114"
@@ -103,7 +103,7 @@ programmingTutorials:
     - key: "driver-simulator"
       title: "Driver 操作模擬器"
       version: ""
-      text: "國際上 FRC 隊伍最常用的兩款模擬器，都由社群開發者製作，也都已支援 2026 REBUILT。MoSimulator 的操控手感比較擬真，適合練駕駛；xRC Simulator 有列在 FIRST 官方的場地資源頁，可以線上多人對戰。練習時把視角切到 Driver Station，挑戰你的最佳分數！"
+      text: "國際上 FRC 隊伍最常用的兩款模擬器，都由社群開發者製作，也都已支援 2026 REBUILT（2026 FRC 賽季主題）。MoSimulator 的操控手感比較擬真，適合練駕駛；xRC Simulator 有列在 FIRST 官方的場地資源頁，可以線上多人對戰。練習時把視角切到 Driver Station（賽場操作手視角），挑戰你的最佳分數！"
       note: ""
       downloads:
         - label: "MoSim"
@@ -124,7 +124,7 @@ mechatronicsGuides:
       text: "認識手線鋸、手電鑽、銼刀、虎鉗等常用基礎工具，以及它們的功能與使用注意事項。"
     - key: "power-tools"
       title: "電動機具操作"
-      text: "認識鑽床、帶鋸機、砂帶機、圓鋸機、銑床、車床、雷切機、CNC 銑床與 3D 列印機，以及正確的操作方法與安全注意事項。"
+      text: "認識鑽床、帶鋸機、砂帶機、圓鋸機、銑床、車床、雷切機（雷射切割機）、CNC 銑床與 3D 列印機，以及正確的操作方法與安全注意事項。"
     - key: "cad"
       title: "電腦繪圖"
       text: "電腦繪圖（CAD）讓我們在建造實體機器人之前，先在虛擬世界中完整地設計、模擬和優化。我們團隊主要使用 Inventor 和 Onshape。"
@@ -160,7 +160,7 @@ steamResources:
   items:
     - key: "matrix"
       title: "MATRIX 機器人"
-      text: "MATRIX 機器人系統是新手的教學入口，從硬體組裝、電子電路配置到程式編寫，一步步帶你踏入機器人世界。"
+      text: "MATRIX 機器人系統（模組化金屬機器人教育套件）是新手的教學入口，從硬體組裝、電子電路配置到程式編寫，一步步帶你踏入機器人世界。"
       downloads:
         - label: "00 下載 Matrixblock"
           type: "external"

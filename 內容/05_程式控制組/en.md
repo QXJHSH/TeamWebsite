@@ -90,7 +90,7 @@ trainingPath:
       level: "Advanced"
       period: "Nov – Jan"
       title: "Advanced Pre-Season Training"
-      text: "Learn swerve drive control and advanced motor control."
+      text: "Learn Swerve drive control and advanced motor control."
     - number: "03"
       level: "Season"
       period: "Jan – Apr"

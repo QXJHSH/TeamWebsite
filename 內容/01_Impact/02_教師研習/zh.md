@@ -37,14 +37,14 @@ aboutCards:
       zh: "給第一線老師的動手實作課"
       en: "Hands-On Training for Frontline Teachers"
     body:
-      zh: "研習對象涵蓋國中生科、國中資科與國小科議的老師。每場都以動手做為主，從組裝、配線到寫程式，讓老師親手完成一份作品，再把做法帶回自己的課堂。"
-      en: "Our workshops serve junior high Living Technology and Information Technology teachers, as well as elementary school technology teachers. Every session is hands-on: from assembly and wiring to coding, teachers complete a project themselves and take the method back to their own classrooms."
+      zh: "研習對象涵蓋國中生科（生活科技）、國中資科（資訊科技）與國小科議（國小科技教育議題）的老師。每場都以動手做為主，從組裝、配線到寫程式，讓老師親手完成一份作品，再把做法帶回自己的課堂。"
+      en: "Our workshops serve junior high Living Technology and Information Technology teachers, as well as elementary school technology education teachers. Every session is hands-on: from assembly and wiring to coding, teachers complete a project themselves and take the method back to their own classrooms."
   - title:
       zh: "從競賽訓練到新興科技"
       en: "From Competition Training to Emerging Tech"
     body:
-      zh: "主題涵蓋生活科技競賽、Start! 小車、WRO 與 Matrix 機器人等競賽訓練，也有生成式 AI 教學應用、機具保養與雷射切割、無人機與 Lego 機器人入門，讓老師依自己的課程與學生需要選擇。"
-      en: "Topics range from competition training (the Living Technology Competition, Start! smart cars, WRO, and Matrix robotics) to generative AI in teaching, machine maintenance and laser cutting, and introductions to drones and LEGO robotics, so teachers can choose what fits their curriculum and students."
+      zh: "主題涵蓋生活科技競賽、Start! 小車、WRO 與 MATRIX（模組化機器人教育套件）等競賽訓練，也有生成式 AI 教學應用、機具保養與雷射切割、無人機與 LEGO 機器人入門，讓老師依自己的課程與學生需要選擇。"
+      en: "Topics range from competition training (the Living Technology Competition, Start! smart cars, WRO, and MATRIX modular robotics kits) to generative AI in teaching, machine maintenance and laser cutting, and introductions to drones and LEGO robotics, so teachers can choose what fits their curriculum and students."
   - title:
       zh: "把教材帶到學校"
       en: "Bringing Our Kits to Schools"
@@ -55,6 +55,6 @@ aboutCards:
       zh: "歡迎洽詢與邀請"
       en: "Inquiries and Invitations Welcome"
     body:
-      zh: "研習由設在錦和高中的錦和自造教育及科技中心辦理。如果貴校想邀請老師參加，或希望我們到校辦理，歡迎與我們聯繫，一起把科技教學帶進更多課堂。"
-      en: "Our workshops are run by the Jinhe Maker Education and Technology Center at New Taipei Municipal Jinhe High School. If your school would like to send teachers or host a workshop on-site, please get in touch. Let's bring technology teaching into more classrooms together."
+      zh: "研習由設於錦和高中的「新北市錦和自造教育及科技中心」與 FRC 10114 團隊師生共同推動。如果貴校想邀請老師參加，或希望我們到校辦理，歡迎與我們聯繫，一起把科技教學帶進更多課堂。"
+      en: "Our workshops are run in partnership between the Jinhe Maker Education and Technology Center at New Taipei Municipal Jinhe High School and FRC 10114 teachers and students. If your school would like to send teachers or host a workshop on-site, please get in touch. Let's bring technology teaching into more classrooms together."
 ---

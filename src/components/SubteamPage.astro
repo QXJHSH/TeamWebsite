@@ -32,8 +32,8 @@ const visibleSocialStats = subteam.socialStats
   : [];
 ---
 
-<!-- a. Full-Bleed Hero -->
-<section class="subteam-hero" data-hero-full>
+<!-- a. Full-Bleed Hero (compact header when no hero photo) -->
+<section class:list={['subteam-hero', { 'subteam-hero--compact': !subteam.hero.photo.image }]} data-hero-full>
   <div class="subteam-hero-media">
     {subteam.hero.photo.image ? (
       <OverviewPhoto
@@ -571,12 +571,24 @@ const visibleSocialStats = subteam.socialStats
   .subteam-hero {
     position: relative;
     width: 100%;
-    height: 70svh;
-    min-height: 480px;
+    height: clamp(440px, 60svh, 680px);
+    min-height: 420px;
     display: flex;
     align-items: flex-end;
     overflow: hidden;
     background-color: var(--color-nav);
+  }
+
+  .subteam-hero--compact {
+    height: auto;
+    min-height: 240px;
+    padding: 52px 0 40px;
+    align-items: center;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  }
+
+  .subteam-hero--compact .subteam-hero-inner {
+    padding-bottom: 0;
   }
 
   .subteam-hero-media {
@@ -590,16 +602,17 @@ const visibleSocialStats = subteam.socialStats
     height: 100%;
     object-fit: cover;
     object-position: center 30%;
+    filter: brightness(1.06);
     display: block;
   }
 
   .subteam-hero-blueprint {
     position: absolute;
     inset: 0;
-    background-color: var(--color-nav);
+    background-color: #141110;
     background-image:
-      radial-gradient(circle at 82% 24%, rgba(242, 153, 68, 0.14) 0%, transparent 48%),
-      linear-gradient(155deg, #0a0a0a 0%, #151515 58%, #1e1711 100%);
+      radial-gradient(circle at 82% 24%, rgba(242, 153, 68, 0.22) 0%, transparent 52%),
+      linear-gradient(155deg, #141110 0%, #1e1916 58%, #2a2018 100%);
   }
 
   .subteam-hero-blueprint::after {
@@ -607,8 +620,8 @@ const visibleSocialStats = subteam.socialStats
     position: absolute;
     inset: 0;
     background-image:
-      linear-gradient(to right, rgba(242, 153, 68, 0.06) 1px, transparent 1px),
-      linear-gradient(to bottom, rgba(242, 153, 68, 0.06) 1px, transparent 1px);
+      linear-gradient(to right, rgba(242, 153, 68, 0.1) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(242, 153, 68, 0.1) 1px, transparent 1px);
     background-size: 40px 40px;
     pointer-events: none;
   }
@@ -618,8 +631,8 @@ const visibleSocialStats = subteam.socialStats
     top: 0;
     left: 0;
     right: 0;
-    height: 144px;
-    background: linear-gradient(to bottom, rgba(0, 0, 0, 0.65), transparent);
+    height: 120px;
+    background: linear-gradient(to bottom, rgba(14, 12, 11, 0.45), transparent);
     z-index: 1;
     pointer-events: none;
   }
@@ -629,15 +642,22 @@ const visibleSocialStats = subteam.socialStats
     left: 0;
     right: 0;
     bottom: 0;
-    height: 70%;
+    height: 62%;
     background: linear-gradient(
       to top,
-      rgba(0, 0, 0, 0.84) 0%,
-      rgba(0, 0, 0, 0.55) 48%,
+      rgba(14, 12, 11, 0.56) 0%,
+      rgba(14, 12, 11, 0.28) 48%,
       transparent 100%
     );
     z-index: 2;
     pointer-events: none;
+  }
+
+  @media (max-width: 767px) {
+    .subteam-hero--compact {
+      min-height: 200px;
+      padding: 36px 0 28px;
+    }
   }
 
   .subteam-hero-inner {
@@ -782,16 +802,16 @@ const visibleSocialStats = subteam.socialStats
     height: 100%;
   }
 
-  /* c1. Mechatronics — 5-Step Build Process with faint blueprint grid */
+  /* c1. Mechatronics — 5-Step Build Process with crisp blueprint grid */
   .blueprint-panel {
     position: relative;
     padding: 24px;
     border-radius: var(--radius-md);
-    border: 1px solid rgba(242, 153, 68, 0.18);
-    background-color: #141414;
+    border: 1px solid rgba(242, 153, 68, 0.24);
+    background-color: #181513;
     background-image:
-      linear-gradient(to right, rgba(242, 153, 68, 0.06) 1px, transparent 1px),
-      linear-gradient(to bottom, rgba(242, 153, 68, 0.06) 1px, transparent 1px);
+      linear-gradient(to right, rgba(242, 153, 68, 0.09) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(242, 153, 68, 0.09) 1px, transparent 1px);
     background-size: 32px 32px;
   }
 
@@ -860,6 +880,7 @@ const visibleSocialStats = subteam.socialStats
     width: 100%;
     height: 100%;
     object-fit: cover;
+    filter: brightness(1.06);
     display: block;
   }
 

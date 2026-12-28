@@ -97,7 +97,7 @@ sponsorsSection:
             en: "KSS (Kai Suh Suh)"
           logo: "/images/sponsors/2026-kss.png"
         - name:
-            zh: "Matrix 機器人"
+            zh: "MATRIX 機器人"
             en: "MATRIX Robotics System"
           logo: "/images/sponsors/2026-matrix.png"
         - name:
@@ -143,7 +143,7 @@ sponsorsSection:
             en: "Junyue Publishing"
           logo: "/images/sponsors/2025-junyue.png"
         - name:
-            zh: "Matrix 機器人"
+            zh: "MATRIX 機器人"
             en: "MATRIX Robotics System"
           logo: "/images/sponsors/2025-matrix.png"
 

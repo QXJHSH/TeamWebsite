@@ -203,8 +203,8 @@ const SPONSOR_TIERS = [
       ))}
     </div>
     <p class="metrics-footnote">
-      <span class="i18n-zh">2024–2026 年累計（截至 2026 年 12 月，對應 2025–2027 三賽季推廣紀錄）</span>
-      <span class="i18n-en">Cumulative 2024–2026 (as of Dec 2026 · covering the 2025–2027 season cycle)</span>
+      <span class="i18n-zh">截至 2026 年底累計，涵蓋 2025–2026 兩賽季與 2027 季前推廣。8,000+ 科技學習機會涵蓋學生營隊、教師研習與教育材料包課堂使用人次，跨年度與跨項目可能重複計入。</span>
+      <span class="i18n-en">Cumulative through late 2026, covering the 2025–2026 seasons and 2027 pre-season outreach. The 8,000+ STEM learning opportunities count student camps, teacher workshops, and classroom kit use, and may include repeat participants across years or programs.</span>
       {' '}
       <a href="/impact#origin-story" class="metrics-origin-link">
         <span class="i18n-zh">了解「從一個巢出發」的故事 &rarr;</span>
@@ -252,8 +252,8 @@ const SPONSOR_TIERS = [
 <section id="sponsor-tiers" class="section geo-section" aria-labelledby="tiers-heading">
   <div class="container geo-content">
     <SectionHeader
-      eyebrow="SPONSORSHIP TIERS"
-      title={{ zh: '年度贊助層級（資金或等值物資皆適用）', en: 'Annual Sponsorship Tiers (Cash or In-Kind)' }}
+      eyebrow="2027 SEASON SPONSORSHIP TIERS"
+      title={{ zh: '2027 賽季贊助級距（資金或等值物資皆適用）', en: '2027 Season Sponsorship Tiers (Cash or In-Kind)' }}
       headingId="tiers-heading"
     />
 
@@ -301,26 +301,26 @@ const SPONSOR_TIERS = [
 
     <div class="value-add-grid">
       <article class="glass-card value-add-card" data-reveal style="--reveal-index: 0;">
-        <span class="card-num" aria-hidden="true">IN-KIND</span>
+        <span class="card-num" aria-hidden="true">IN-KIND SUPPORT</span>
         <h3 class="info-card-title">
-          <span class="i18n-zh">器材與耗材實物支援</span>
+          <span class="i18n-zh">物資與技術贊助</span>
           <span class="i18n-en">In-Kind Support</span>
         </h3>
         <p class="info-card-body">
-          <span class="i18n-zh">歡迎以五金配電耗材、電子連接器、專業手工具或 3D 列印／CNC 耗材支持製程，依等值折算享有對應贊助層級曝光與正式銘謝狀。</span>
-          <span class="i18n-en">Support robot fabrication with wiring hardware, connectors, hand tools, or 3D printing/CNC consumables, receiving equivalent tier recognition and an official certificate.</span>
+          <span class="i18n-zh">歡迎以五金配電耗材、電子連接器、專業手工具、3D 列印／CNC 耗材或技術資源支持製程，依等值折算享有對應贊助級距曝光與正式感謝狀。</span>
+          <span class="i18n-en">Support robot fabrication with wiring hardware, connectors, hand tools, 3D printing/CNC consumables, or technical resources, receiving equivalent tier recognition and an official certificate.</span>
         </p>
       </article>
 
       <article class="glass-card value-add-card" data-reveal style="--reveal-index: 1;">
         <span class="card-num" aria-hidden="true">CSR · NT$ 50,000+</span>
         <h3 class="info-card-title">
-          <span class="i18n-zh">企業 CSR 教育推手方案（單筆 NT$ 50,000+）</span>
+          <span class="i18n-zh">企業教育夥伴（CSR Education Partner，NT$ 50,000+）</span>
           <span class="i18n-en">CSR Education Partner (NT$ 50,000+)</span>
         </h3>
         <p class="info-card-body">
-          <span class="i18n-zh">由團隊師生全額執行 1 場企業冠名科技營隊（20–30 人，可選 Matrix 機器人或 STEAM 手作；模式 A 偏鄉公益營隊／模式 B 企業親子家庭日），10 個工作天內交付精華短影音 1 支與高畫質相片全紀錄，對應 ESG（UN SDGs 4／9／17）。</span>
-          <span class="i18n-en">We run a named STEM camp (20–30 participants; Matrix Robotics or STEAM hands-on) either for rural schools or a corporate family day, delivering a highlight video and full photo set within 10 business days for ESG reporting (UN SDGs 4, 9 &amp; 17).</span>
+          <span class="i18n-zh">由團隊師生全額執行 1 場企業冠名科技營隊（20–30 人，可選 MATRIX 機器人或 STEAM 手作；模式 A 偏鄉公益營隊／模式 B 企業親子家庭日），10 個工作天內交付精華短影音 1 支與高畫質相片全紀錄，對應 ESG（UN SDGs 4／9／17）。</span>
+          <span class="i18n-en">We run a named STEM camp (20–30 participants; MATRIX Robotics or STEAM hands-on) either for rural schools or a corporate family day, delivering a highlight video and full photo set within 10 business days for ESG reporting (UN SDGs 4, 9 &amp; 17).</span>
         </p>
       </article>
     </div>
@@ -499,14 +499,12 @@ const SPONSOR_TIERS = [
   .sponsor-hero {
     position: relative;
     width: 100%;
-    height: 100vh;
-    height: 100svh;
-    min-height: 620px;
-    max-height: 1040px;
+    height: clamp(480px, calc(82svh - var(--nav-height)), 820px);
+    min-height: 480px;
     display: flex;
     align-items: flex-end;
     overflow: hidden;
-    background-color: #0d0d0d;
+    background-color: var(--color-nav);
   }
 
   .sponsor-hero-media {

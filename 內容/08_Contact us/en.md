@@ -52,7 +52,7 @@ faqSection:
   title: "Quick Answers & Shortcuts"
   items:
     - question: "How can our school apply for free education kits or co-host a camp?"
-      answer: "Education kit applications open annually, and schools are always welcome to email us to co-host student camps, teacher workshops, or STEAM courses."
+      answer: "Fall 2026 (115-1) education kit applications are closed with shipping in progress, and the next round opens in Spring 2027 (115-2). Schools are always welcome to email us to co-host student camps, teacher workshops, or STEAM courses."
       links:
         - label: "View Education Kits"
           href: "/impact/education-kits"

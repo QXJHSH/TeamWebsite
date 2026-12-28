@@ -13,7 +13,7 @@ hero:
 story:
   eyebrow: "ABOUT FRC 10114"
   title: "About Team FRC 10114"
-  body: "FRC 10114 Phantom Talons is the first FIRST Robotics Competition (FRC) team at New Taipei Municipal Jinhe High School, founded in 2024. Our team is made up of students and teachers who love technology, and we take part in an international robotics competition by designing, building, and driving a robot ourselves.\n\nOur goal is not only to build a competitive robot, but to keep learning, creating, and growing through every challenge. This is our first nest: a place where students build together, make mistakes together, and improve together, then carry what they learn outward so nests spread across the whole forest."
+  body: "FRC 10114 Phantom Talons is the first FIRST Robotics Competition (FRC) team at New Taipei Municipal Jinhe High School, founded in 2024. Our team is made up of students and teachers who love technology, and we take part in an international robotics competition by designing, building, and driving a robot ourselves.\n\nOur name, \"Phantom Talons,\" reflects our owl identity—quiet, focused, and precise, which also inspired the name of our 2026 competition robot, \"Owlsome.\" This is our first nest: a place where students build together, make mistakes together, and improve together, then carry what they learn outward so nests spread across the whole forest."
   teamStructure:
     eyebrow: "TEAM STRUCTURE"
     title: "Team Structure"
@@ -65,19 +65,22 @@ yearAtGlance:
   eyebrow: "YEAR AT A GLANCE"
   title: "Year at a Glance"
   rows:
+    - time: "Aug – Sep (Annually)"
+      title: "New Member Recruitment"
+      text: "annual recruitment and info sessions at New Taipei Municipal Jinhe High School for students interested in robotics, programming, or marketing."
     - time: "Sep – late Oct (Annually)"
       title: "Foundational Training"
-      text: "each subteam builds core skills; the Mechatronics takes weekend CAD courses and builds the Freshman Cup robot."
-    - time: "Oct 31, 2025 (Sat)"
-      title: "NTPC Freshman Cup"
-      text: "interviews and selection of official team members."
+      text: "each subteam builds core skills; Mechatronics takes weekend CAD courses and builds the Freshman Cup robot."
+    - time: "Fall (Late Oct, Annually)"
+      title: "Fall Freshman Cup"
+      text: "Freshman Cup matches, interviews, and selection of official team members."
     - time: "Nov – Jan (Annually)"
       title: "Advanced Pre-Season Training"
-      text: "the Mechatronics practices advanced machining, basic electrical setup, and mechanism replication; the Programming & Controls learns swerve drive and advanced motor control; the Marketing & Operations handles event documentation, planning, and project management."
-    - time: "Jan 2026"
+      text: "Mechatronics practices advanced machining, basic electrical setup, and mechanism replication; Programming & Controls learns Swerve drive chassis and advanced motor control; Marketing & Operations handles event documentation, planning, and project management."
+    - time: "January (Annually)"
       title: "FRC Kickoff"
-      text: "the season's game is revealed, and the season officially begins."
-    - time: "Jan – Apr 2026"
+      text: "the new season's game is revealed worldwide, officially starting the competition season."
+    - time: "Jan – Apr (Annually)"
       title: "Competition Season"
       text: "design and build the competition robot and keep engineering notebooks; compete in regional events at home and abroad from February to April."
 
@@ -88,7 +91,7 @@ trainingPath:
     - name: "Mechatronics"
       text: "Starts with safety rules and basic hand and machine tools, then uses Onshape on weekends to move from 2D drawings to 3D models and from structural systems to drivetrains. In the advanced stage, members learn wiring, crimping terminals, and basic electrical setup, and practice by replicating mechanisms and running mock matches. During the season, they design the competition robot in CAD, fabricate it, and keep engineering notebooks."
     - name: "Programming & Controls"
-      text: "Starts with basic Java, then practices basic motor control and tank-drive control on the Freshman Cup robot. In the advanced stage, members learn swerve drive control and advanced motor control. During the season, they write and test competition code and keep engineering notebooks."
+      text: "Starts with basic Java, then practices basic motor control and tank-drive control on the Freshman Cup robot. In the advanced stage, members learn Swerve drive control and advanced motor control. During the season, they write and test competition code and keep engineering notebooks."
     - name: "Marketing & Operations"
       text: "Starts with photography and video editing training, then practices planning team and outreach events and long- and short-form videos. In the advanced stage, members document events, produce promotional materials, and manage project assignments. During the season, they run social media, write the operations plan, and produce long- and short-form videos."
 
@@ -104,7 +107,7 @@ expectations:
 facility:
   eyebrow: "ENVIRONMENT OVERVIEW"
   title: "Our Work Environment"
-  intro: "Our team classroom is in the Technology Center on the 4th floor of the Yuantong Building, a top-tier making environment with professional equipment. Beyond our team workshop and robot test field, we have dedicated spaces for mechatronics, programming and simulation, and laser cutting and 3D printing, so we can design, fabricate, and test on campus."
+  intro: "Our team classroom is housed in the Jinhe Maker Education and Technology Center on the 4th floor of the Yuantong Building—the center serves as our home workshop and educational partner, working closely with our team to run student camps, teacher workshops, and education kits. Beyond our team studio and robot test field, we have dedicated spaces for mechatronics, programming and simulation, and laser cutting and 3D printing, so we can design, fabricate, and test on campus."
   areas:
     - title: "Professional Mechatronics Workshop"
       text: "Equipped with industrial-grade tools, power tools, hand tools, and a parts storage system, so students can machine and assemble mechanisms safely and efficiently."
@@ -190,7 +193,7 @@ partners:
   eyebrow: "PARTNERS"
   title: "Partners"
   name: "National Nangang Industrial Vocational High School"
-  body: "For advanced machining, our students train at National Nangang Industrial Vocational High School, learning lathe work on their equipment and how to build omni wheels alongside their team. From One Nest to Many: through partnerships between schools, we bring engineering skills to more places and grow together with more schools."
+  body: "For advanced machining, our students train at National Nangang Industrial Vocational High School, learning lathe machining on their equipment and how to build Swerve drive chassis alongside their team. From One Nest to Many: through partnerships between schools, we bring engineering skills to more places and grow together with more schools."
 
 whatIsFRC:
   eyebrow: "WHAT IS FRC"

@@ -47,7 +47,7 @@ const initialEventsJson = JSON.stringify(initialEvents).replace(/</g, '\\u003c')
   title="Calendar"
   description="From competition prep to rural STEAM camps and teacher workshops, follow FRC 10114 Phantom Talons in real time."
   currentPath="/calendar"
-  overlayNav={true}
+  overlayNav={false}
 >
   <!-- 1. Hero -->
   <section class="cal-hero" data-hero-full>
@@ -882,12 +882,12 @@ const initialEventsJson = JSON.stringify(initialEvents).replace(/</g, '\\u003c')
   .cal-hero {
     position: relative;
     width: 100%;
-    height: clamp(500px, 72svh, 780px);
-    min-height: 480px;
+    height: clamp(420px, 60svh, 680px);
+    min-height: 420px;
     display: flex;
     align-items: flex-end;
     overflow: hidden;
-    background-color: var(--color-bg);
+    background-color: var(--color-nav);
   }
 
   .cal-hero-media {

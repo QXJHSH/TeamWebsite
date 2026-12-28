@@ -59,8 +59,8 @@ const data = getImpactOverviewZhData();
       ))}
     </div>
     <p class="metrics-footnote">
-      <span class="i18n-zh">2024–2026 年累計（截至 2026 年 12 月，對應 2025–2027 三賽季推廣紀錄）</span>
-      <span class="i18n-en">Cumulative 2024–2026 (as of Dec 2026 · covering the 2025–2027 season cycle)</span>
+      <span class="i18n-zh">截至 2026 年底累計，涵蓋 2025–2026 兩賽季與 2027 季前推廣。8,000+ 科技學習機會涵蓋學生營隊、教師研習與教育材料包課堂使用人次，跨年度與跨項目可能重複計入。</span>
+      <span class="i18n-en">Cumulative through late 2026, covering the 2025–2026 seasons and 2027 pre-season outreach. The 8,000+ STEM learning opportunities count student camps, teacher workshops, and classroom kit use, and may include repeat participants across years or programs.</span>
     </p>
   </div>
 </section>
@@ -354,7 +354,7 @@ const data = getImpactOverviewZhData();
         <a href={`/${topic.slug}/${prog.slug}`} class="card program-card" data-reveal style={`--reveal-index: ${idx};`}>
           <div class="program-card-top">
             <span class="program-num">{String(idx + 1).padStart(2, '0')}</span>
-            <span class="program-en">{prog.enTitle}</span>
+            <span class="program-en i18n-zh">{prog.enTitle}</span>
           </div>
           <h3 class="program-title">
             <span class="i18n-zh">{prog.title}</span>
@@ -929,7 +929,7 @@ const data = getImpactOverviewZhData();
     border-radius: var(--radius-sm);
     overflow: hidden;
     margin-bottom: 18px;
-    background-color: #222222;
+    background-color: var(--color-nav);
   }
 
   .stage-subitems {

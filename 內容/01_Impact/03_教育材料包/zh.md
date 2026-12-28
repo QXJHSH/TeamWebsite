@@ -5,8 +5,8 @@ subtitle:
   zh: "由學生團隊設計、低門檻、可重複使用的 STEM 材料包，讓每間教室都能開始。"
   en: "Low-barrier, reusable STEM kits designed by our student team, so every classroom can get started."
 heroNote:
-  zh: "師生共同開發・每年開放申請・附教學簡報"
-  en: "Co-developed by students and teachers · Open annually · Teaching slides included"
+  zh: "師生共同開發・每學期開放申請・附教學簡報"
+  en: "Co-developed by students and teachers · Open each semester · Teaching slides included"
 heroImage: ""
 slug: "education-kits"
 order: 3
@@ -39,11 +39,11 @@ ctaSubtitle:
   zh: "歡迎老師與學校申請，我們會與您聯繫寄送事宜。"
   en: "Teachers and schools are welcome to apply. We'll contact you to arrange delivery."
 ctaPausedButtonText:
-  zh: "預計 2027 年 2 月（新學期）開放申請"
-  en: "Applications Open Feb 2027 (Spring Semester)"
+  zh: "115 上學期已申請完畢、寄送中，預計 115 下學期再次開放申請"
+  en: "Fall 2026 (115-1) applications closed & shipping in progress; next round opens in Spring 2027 (115-2)"
 ctaPausedNote:
-  zh: "教育材料包每年開放申請。本梯次已收到超過 1,000 份材料包申請，我們正陸續備齊材料並寄送至各校，請老師們耐心稍候。歡迎留意我們下一梯次的開放申請消息。"
-  en: "Education kit applications open annually. We have received more than 1,000 kit requests for the current round and are preparing materials and shipping them to schools. Thank you for your patience, and please watch for our next application window."
+  zh: "115 上學期已收到超過 1,000 份材料包申請，我們正陸續備齊材料並寄送至各校，請老師們耐心稍候；預計於 115 下學期再次開放申請，歡迎來信預約通知。"
+  en: "Over 1,000 kit requests were received for Fall 2026 (115-1) and are currently being prepared and shipped to schools. Applications will reopen in Spring 2027 (115-2); email us to receive a notification when the next round opens."
 ctaLink: "/contact-us"
 aboutCards:
   - title:

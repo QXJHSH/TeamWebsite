@@ -70,7 +70,7 @@ const isProgramPage = topic.slug === 'impact' && PROGRAM_SLUGS.has(page.slug);
   description={page.subtitle.en}
   subTabs={subTabs}
   currentPath={`/${topic.slug}/${page.slug}`}
-  overlayNav={isProgramPage}
+  overlayNav={false}
 >
   {isOverview ? (
     <ImpactOverview topic={topic} />

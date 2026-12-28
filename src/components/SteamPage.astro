@@ -387,8 +387,8 @@ const isExternalUrl = (url: string): boolean => /^https?:\/\//i.test(url);
   .steam-hero {
     position: relative;
     width: 100%;
-    height: 70svh;
-    min-height: 480px;
+    height: clamp(440px, 60svh, 680px);
+    min-height: 420px;
     display: flex;
     align-items: flex-end;
     overflow: hidden;

@@ -37,8 +37,8 @@ aboutCards:
       zh: "把機器人帶到大家面前"
       en: "Bringing Robots to the Public"
     body:
-      zh: "我們帶著機器人到 Maker Faire Taipei、科工館、教育科技展與科學教育館擺攤展示，由隊員親自說明機器人怎麼設計、怎麼運作，讓大小朋友都能近距離看見 FIRST 機器人。"
-      en: "We take our robots to booths at Maker Faire Taipei, the National Science and Technology Museum, an education technology expo, and a science education center. Team members explain how the robots are designed and how they work, so visitors of all ages can see FIRST robots up close."
+      zh: "我們帶著機器人到 Maker Faire Taipei、國立科學工藝博物館（科工館）、臺灣教育科技展與國立臺灣科學教育館（科教館）擺攤展示，由隊員親自說明機器人怎麼設計、怎麼運作，讓大小朋友都能近距離看見 FIRST 機器人。"
+      en: "We take our robots to booths at Maker Faire Taipei, the National Science and Technology Museum (NSTM), EdTech Taiwan, and the National Taiwan Science Education Center (NTSEC). Team members explain how the robots are designed and how they work, so visitors of all ages can see FIRST robots up close."
   - title:
       zh: "動手玩，才會記得"
       en: "Learning by Doing"

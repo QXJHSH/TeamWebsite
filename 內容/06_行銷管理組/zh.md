@@ -64,7 +64,7 @@ portfolio:
       title: "2026 Robot Reveal – Owlsome"
       type: "機器人發表影片（YouTube）"
       href: "https://www.youtube.com/watch?v=cATeO1jCoW0"
-      caption: "2026 賽季機器人 Owlsome 的發表影片。"
+      caption: "2026 賽季機器人 Owlsome（呼應隊伍貓頭鷹意象命名）的發表影片。"
       photo: ""
     - key: "recap-playlist"
       title: "FRC 10114 Recap 活動紀錄"
@@ -141,7 +141,7 @@ trainingPath:
       level: "賽季"
       period: "1 月－4 月"
       title: "主要賽季"
-      text: "賽季中經營社群媒體、撰寫營運計劃書並製作長／短影片。"
+      text: "賽季中經營社群媒體、撰寫營運計畫書並製作長／短影片。"
 
 tools:
   eyebrow: "TOOLS & EQUIPMENT"

@@ -2,7 +2,7 @@
 title: "學生營隊"
 heroTitle: "Student Camps"
 subtitle:
-  zh: "帶領國中小學生親手組裝、配線與編程，點燃對工程與科技的熱情。"
+  zh: "帶領國中小學生親手組裝、配線與程式設計，點燃對工程與科技的熱情。"
   en: "We guide elementary and middle school students to assemble, wire, and program robots, sparking a passion for engineering and technology."
 heroNote:
   zh: "動手實作・團隊合作・從零打造第一台機器人"
@@ -27,7 +27,7 @@ gallerySubtitle:
 emptyGalleryText:
   zh: "目前尚無活動紀錄，新增活動資料夾後將自動顯示於此。"
   en: "No events recorded yet. New event folders will appear here automatically."
-cardDescription: "帶領國中小學生親手組裝、配線與編程，從零體驗機器人工程的樂趣。"
+cardDescription: "帶領國中小學生親手組裝、配線與程式設計，從零體驗機器人工程的樂趣。"
 ctaText:
   zh: "洽詢辦理學生營隊"
   en: "Inquire About Hosting a Camp"
@@ -37,8 +37,8 @@ aboutCards:
       zh: "從一顆好奇心開始"
       en: "It Starts with Curiosity"
     body:
-      zh: "Phantom Talons 走進國小校園，用 STEM（科學、科技、工程、數學）的方式帶孩子動手組裝、配線、寫程式。我們相信，親手讓一台機器人動起來的那一刻，就是孩子對科技產生熱情的起點。"
-      en: "Phantom Talons goes into elementary schools and uses a STEM (science, technology, engineering, and math) approach to have kids assemble, wire, and code with their own hands. We believe the moment a child first makes a robot move is where a passion for technology begins."
+      zh: "Phantom Talons 走進國中小校園，用 STEM（科學、科技、工程、數學）的方式帶孩子動手組裝、配線、寫程式。我們相信，親手讓一台機器人動起來的那一刻，就是孩子對科技產生熱情的起點。"
+      en: "Phantom Talons goes into elementary and middle schools and uses a STEM (science, technology, engineering, and math) approach to have kids assemble, wire, and code with their own hands. We believe the moment a child first makes a robot move is where a passion for technology begins."
   - title:
       zh: "學生與老師一起打造的教具教案"
       en: "Kits and Lessons Built by Students and Teachers"

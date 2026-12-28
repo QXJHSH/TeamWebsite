@@ -254,7 +254,7 @@ function loadPageFolder(relativeFolderPath: string, folderName: string): PageCon
     team: { title: '團隊', subtitle: '認識 FRC 10114 Phantom Talons 的學生、導師與團隊精神。' },
     sponsor: { title: '贊助我們', subtitle: '與 FRC 10114 一起投資未來的工程師與 STEM 人才。' },
     mechatronics: { title: '機電整合組', subtitle: '精準設計、加工與配線，打造上得了賽場的機器人。' },
-    'programming-controls': { title: '程式控制組', subtitle: '自動程序、電腦視覺與靈敏的機器人控制系統。' },
+    'programming-controls': { title: '程式控制組', subtitle: '自動模式、電腦視覺與靈敏的機器人控制系統。' },
     'marketing-management': { title: '行銷管理組', subtitle: '品牌故事、贊助關係、影音製作與團隊營運。' },
     resource: { title: '資源分享', subtitle: '把我們在自己的巢裡學會的程式、教學與 STEAM 課程分享出去，幫助其他隊伍、學校和老師長出自己的巢，讓巢遍及整片森林。' },
     'contact-us': { title: '聯絡我們', subtitle: 'STEM 推廣合作、贊助洽詢與團隊交流，歡迎與我們聯繫。' },
@@ -783,7 +783,12 @@ export function getProgramPageData(kind: ProgramKind): ProgramPageData {
       const itemFull = path.join(itemsRoot, folderName);
       const itemDoc = readMarkdownFile(path.join(itemFull, 'zh.md')) ?? { data: {}, content: '' };
       const id = itemDoc.data;
-      const descriptionHtml = itemDoc.content ? String(marked.parse(itemDoc.content)) : '';
+      const cleanedContent = itemDoc.content
+        .replace(/^[（(]\s*待補[^）)]*[）)]\s*$/gm, '')
+        .trim();
+      const normalizeBrandTerms = (s: string): string =>
+        s.replace(/\bMatrix\b/g, 'MATRIX').replace(/\bLego\b/g, 'LEGO');
+      const descriptionHtml = cleanedContent ? String(marked.parse(normalizeBrandTerms(cleanedContent))) : '';
       const cover = String(id.cover ?? '').trim();
       const photos = readFolderPhotos(itemRel);
 
@@ -810,7 +815,7 @@ export function getProgramPageData(kind: ProgramKind): ProgramPageData {
       } else if (kind === 'teacher-workshops' || kind === 'outreach') {
         const rawDate = String(id.date ?? '').trim();
         const displayDate = formatDotDate(rawDate);
-        const name = readBiText(id.name).zh || String(id.title ?? '').trim();
+        const name = normalizeBrandTerms(readBiText(id.name).zh || String(id.title ?? '').trim());
         const nameEn = programCardTranslations[kind]?.[folderName]?.en ?? '';
         const card: ProgramAlbumCard | undefined = nameEn
           ? { tagZh: name, tagEn: nameEn, descZh: '', descEn: '', schoolEn: '' }
@@ -832,9 +837,12 @@ export function getProgramPageData(kind: ProgramKind): ProgramPageData {
         const rawDate = String(id.date ?? '').trim();
         const displayDate = formatDotDate(rawDate);
         const school = readBiText(id.school).zh;
-        const name = readBiText(id.name).zh;
-        const title = school && name ? `${school}｜${name}` : String(id.title ?? (name || school)).trim();
-        const typeEntry = studentCampCards.types?.[name];
+        const rawName = readBiText(id.name).zh;
+        const name = normalizeBrandTerms(rawName);
+        const title = normalizeBrandTerms(
+          school && name ? `${school}｜${name}` : String(id.title ?? (name || school)).trim()
+        );
+        const typeEntry = studentCampCards.types?.[rawName] ?? studentCampCards.types?.[name];
         const albumEntry = studentCampCards.albums?.[folderName];
         const schoolEn = studentCampCards.schools?.[school] ?? '';
         const desc = albumEntry?.desc ?? typeEntry?.desc;

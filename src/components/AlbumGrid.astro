@@ -130,6 +130,10 @@ const serializedItems = await Promise.all(
                 <span class="i18n-en">List view</span>
               </button>
             </div>
+            <p class="album-ring-hint">
+              <span class="i18n-zh">可左右拖曳或按方向鍵旋轉相簿，點擊卡片開啟照片，也可切換列表檢視</span>
+              <span class="i18n-en">Drag left/right or use arrow keys to spin, tap a card to open photos, or switch to List view</span>
+            </p>
           </div>
         )}
 
@@ -642,7 +646,10 @@ const serializedItems = await Promise.all(
       schoolEl.style.display = act.school ? 'inline-block' : 'none';
     }
     if (titleEl) titleEl.textContent = act.title;
-    if (descEl) descEl.innerHTML = act.descriptionHtml;
+    if (descEl) {
+      descEl.innerHTML = act.descriptionHtml;
+      descEl.hidden = !act.descriptionHtml.trim();
+    }
 
     buildThumbs();
     renderLightboxPhoto();
@@ -1985,8 +1992,22 @@ const serializedItems = await Promise.all(
 
   .album-gallery-shell.is-ring-ready .album-view-bar {
     display: flex;
-    justify-content: flex-start;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px 20px;
     margin-bottom: 24px;
+  }
+
+  .album-ring-hint {
+    margin: 0;
+    font-size: 0.84rem;
+    line-height: 1.5;
+    color: var(--color-text-muted);
+  }
+
+  .album-gallery-shell.is-ring-ready[data-active-view='list'] .album-ring-hint {
+    display: none;
   }
 
   .album-gallery-shell.is-ring-ready[data-active-view='ring'] .album-ring-view {

@@ -82,10 +82,10 @@ const hasPausedNote = Boolean(pausedNoteBi.zh || pausedNoteBi.en);
             </a>
           ) : (
             <div class="cta-paused-controls">
-              <span class="status-pill">
+              <p class="status-label">
                 <span class="i18n-zh">{pausedBtnBi.zh}</span>
                 <span class="i18n-en">{pausedBtnBi.en}</span>
-              </span>
+              </p>
               <a
                 href="mailto:frc10114@jhsh.ntpc.edu.tw?subject=FRC%2010114%20Education%20Kit%20Notification"
                 class="btn btn-outline cta-notify-btn"
@@ -141,23 +141,20 @@ const hasPausedNote = Boolean(pausedNoteBi.zh || pausedNoteBi.en);
 
   .cta-paused-controls {
     display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: flex-end;
+    flex-direction: column;
+    align-items: flex-end;
     gap: 12px;
   }
 
-  .status-pill {
-    display: inline-flex;
-    align-items: center;
-    min-height: 44px;
-    padding: 8px 16px;
-    border-radius: 999px;
-    border: 1px solid rgba(242, 153, 68, 0.55);
-    background-color: rgba(242, 153, 68, 0.12);
+  .status-label {
+    margin: 0;
+    padding: 4px 0 4px 12px;
+    border-left: 3px solid var(--color-accent);
     color: var(--color-accent);
-    font-size: 0.9rem;
+    font-size: 0.94rem;
     font-weight: 600;
+    line-height: 1.5;
+    cursor: default;
   }
 
   .cta-notify-btn {
@@ -179,6 +176,10 @@ const hasPausedNote = Boolean(pausedNoteBi.zh || pausedNoteBi.en);
     .cta-action {
       align-items: flex-start;
       max-width: 100%;
+    }
+
+    .cta-paused-controls {
+      align-items: flex-start;
     }
 
     .cta-paused-note {

@@ -39,7 +39,7 @@ buildProcess:
     - number: "02"
       key: "machining"
       title: "加工"
-      text: "操作鑽床、銑床、雷射切割和 3D 列印加工零件；進階機具訓練，例如車床加工，則到南港高工學習。"
+      text: "操作鑽床、銑床、雷射切割和 3D 列印加工零件；進階車床加工與 Swerve 轉向輪底盤實作，則與南港高工進行跨校技術交流學習。"
       photo: ""
     - number: "03"
       key: "assembly"
@@ -113,10 +113,7 @@ tools:
         - "CNC 銑床"
         - "雷射切割機"
         - "3D 列印機"
-    - category: "合作夥伴"
-      tags:
-        - "車床（南港高工）"
-        - "全向輪（南港高工）"
+        - "車床（與南港高工交流使用）"
 
 cta:
   title: "From One Nest to Many"

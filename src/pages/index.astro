@@ -7,11 +7,9 @@ import { getHomeContent, getAllTopics, getSteamHeroPhoto } from '../lib/content'
 const home = getHomeContent();
 const allTopics = getAllTopics();
 const topics = allTopics
-  .map((topic, idx) => ({ topic, menuNum: String(idx + 1).padStart(2, '0') }))
-  .filter(({ topic }) => topic.slug !== 'steam');
-const steamMenuNum = String(
-  allTopics.findIndex((topic) => topic.slug === 'steam') + 1 || 4
-).padStart(2, '0');
+  .filter((topic) => topic.slug !== 'steam')
+  .map((topic, idx) => ({ topic, menuNum: String(idx + 1).padStart(2, '0') }));
+const steamMenuNum = String(topics.length + 1).padStart(2, '0');
 const steamHeroPhoto = getSteamHeroPhoto();
 const steamBannerWidths = steamHeroPhoto
   ? [640, 960, 1280, 1920].filter((w) => w <= steamHeroPhoto.width)
@@ -216,9 +214,14 @@ const heroWidths = home.heroImage
     left: 0;
     right: 0;
     top: 0;
-    height: 24%;
+    height: 28%;
     z-index: 2;
-    background: linear-gradient(to bottom, rgba(0, 0, 0, 0.36) 0%, rgba(0, 0, 0, 0) 100%);
+    background: linear-gradient(
+      to bottom,
+      rgba(14, 12, 11, 0.72) 0%,
+      rgba(14, 12, 11, 0.28) 55%,
+      rgba(14, 12, 11, 0) 100%
+    );
     pointer-events: none;
   }
 
@@ -386,7 +389,11 @@ const heroWidths = home.heroImage
   .topic-card-media {
     aspect-ratio: 16 / 10;
     overflow: hidden;
-    background-color: #161616;
+    background-color: var(--color-nav);
+  }
+
+  .topic-card--text-only {
+    border-top: 3px solid rgba(242, 153, 68, 0.55);
   }
 
   .topic-card-img {
