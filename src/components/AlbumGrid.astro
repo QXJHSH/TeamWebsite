@@ -267,11 +267,29 @@ const serializedItems = await Promise.all(
                   {item.metaSecondary && (
                     <>
                       <span class="activity-meta-sep" aria-hidden="true">·</span>
-                      <span class="activity-school">{item.metaSecondary}</span>
+                      <span class="activity-school">
+                        {item.card?.schoolEn ? (
+                          <>
+                            <span class="i18n-zh">{item.metaSecondary}</span>
+                            <span class="i18n-en">{item.card.schoolEn}</span>
+                          </>
+                        ) : (
+                          item.metaSecondary
+                        )}
+                      </span>
                     </>
                   )}
                 </div>
-                <span class="activity-title">{item.name}</span>
+                <span class="activity-title">
+                  {item.card?.tagEn ? (
+                    <>
+                      <span class="i18n-zh">{item.name}</span>
+                      <span class="i18n-en">{item.card.tagEn}</span>
+                    </>
+                  ) : (
+                    item.name
+                  )}
+                </span>
               </div>
             </button>
           ))}

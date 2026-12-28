@@ -4,6 +4,7 @@ import matter from 'gray-matter';
 import { marked } from 'marked';
 import type { ImageMetadata } from 'astro';
 import studentCampCardsRaw from '../data/student-camp-cards.json';
+import programCardTranslationsRaw from '../data/program-card-translations.json';
 
 interface StudentCampCardTypeEntry {
   tag: { zh: string; en: string };
@@ -21,6 +22,7 @@ interface StudentCampCardsConfig {
 }
 
 const studentCampCards = studentCampCardsRaw as unknown as StudentCampCardsConfig;
+const programCardTranslations = programCardTranslationsRaw as Record<string, Record<string, { en: string }>>;
 
 // Eagerly import all images under /內容 so Astro's <Image /> can optimize them to WebP
 const imageModules = import.meta.glob<{ default: ImageMetadata }>(
@@ -788,6 +790,10 @@ export function getProgramPageData(kind: ProgramKind): ProgramPageData {
       if (kind === 'education-kits') {
         const year = String(id.year ?? '').trim();
         const school = readBiText(id.school).zh;
+        const schoolEn = programCardTranslations['education-kits']?.[folderName]?.en ?? '';
+        const card: ProgramAlbumCard | undefined = schoolEn
+          ? { tagZh: school, tagEn: schoolEn, descZh: '', descEn: '', schoolEn }
+          : undefined;
         albums.push({
           folderName,
           metaPrimary: year,
@@ -799,11 +805,16 @@ export function getProgramPageData(kind: ProgramKind): ProgramPageData {
           photos,
           sortKeyPrimary: year,
           sortKeySecondary: school,
+          card,
         });
       } else if (kind === 'teacher-workshops' || kind === 'outreach') {
         const rawDate = String(id.date ?? '').trim();
         const displayDate = formatDotDate(rawDate);
         const name = readBiText(id.name).zh || String(id.title ?? '').trim();
+        const nameEn = programCardTranslations[kind]?.[folderName]?.en ?? '';
+        const card: ProgramAlbumCard | undefined = nameEn
+          ? { tagZh: name, tagEn: nameEn, descZh: '', descEn: '', schoolEn: '' }
+          : undefined;
         albums.push({
           folderName,
           metaPrimary: displayDate,
@@ -815,6 +826,7 @@ export function getProgramPageData(kind: ProgramKind): ProgramPageData {
           photos,
           sortKeyPrimary: kind === 'outreach' ? folderName : rawDate || folderName,
           sortKeySecondary: folderName,
+          card,
         });
       } else {
         const rawDate = String(id.date ?? '').trim();

@@ -1,0 +1,204 @@
+{
+  "_說明": "教師研習、教育材料包與教育推廣相簿卡片的英文對照表，鍵名為資料夾名稱。中文模式維持原 zh.md 文字不變。",
+  "teacher-workshops": {
+    "20230912_科技融入HiTeach教學研習": {
+      "en": "Integrating HiTeach into Classroom Instruction"
+    },
+    "20231014_國中生科 112年生活科技競賽實作研習": {
+      "en": "Junior High Living Tech Competition Workshop (2023)"
+    },
+    "20231125_國中生資科 Start！智慧小車競賽研習-競賽組": {
+      "en": "Junior High Start! Smart Car Workshop — Competition Div."
+    },
+    "20231128_國中生資科 Start！智慧小車競賽研習-聯盟組": {
+      "en": "Junior High Start! Smart Car Workshop — Alliance Div."
+    },
+    "20231206_生成式AI應用研習": {
+      "en": "Generative AI Applications Workshop"
+    },
+    "20240109_國中生科 常見機具保養與維護": {
+      "en": "Junior High Workshop: Common Tool Maintenance"
+    },
+    "20240327_國小科議 AI生成跳跳兔": {
+      "en": "Elementary Tech Workshop: AI-Assisted Jumping Bunny"
+    },
+    "20240416_AIGC著作權研習": {
+      "en": "AIGC & Copyright Workshop"
+    },
+    "20240529_課程外送-民安國小": {
+      "en": "Mobile Workshop — Min'an Elementary School"
+    },
+    "20240607_課程外送-光復國小": {
+      "en": "Mobile Workshop — Guangfu Elementary School"
+    },
+    "20241008_生科競賽研習": {
+      "en": "Living Tech Competition Workshop"
+    },
+    "20241009_XTOOL M1 雷射切割機教學研習": {
+      "en": "xTool M1 Laser Cutter Training Workshop"
+    },
+    "20241102_國中生科 生活科技競賽研習": {
+      "en": "Junior High Living Tech Competition Workshop"
+    },
+    "20241119_國中生資科 蹦迪神器": {
+      "en": "Junior High Tech Workshop: Interactive Sound-Light Build"
+    },
+    "20241213_光復國小教師研習": {
+      "en": "Teacher Workshop — Guangfu Elementary School"
+    },
+    "20250402_錦和國小 生成式 AI × 教學創新": {
+      "en": "Jinhe Elementary: Generative AI × Teaching Innovation"
+    },
+    "20250513_國中生科 WRO競賽MATRIX-R4套件初階教學研習": {
+      "en": "WRO Competition: MATRIX-R4 Intro Workshop"
+    },
+    "20251010_國中生科 生活科技競賽研習": {
+      "en": "Junior High Living Tech Competition Workshop"
+    },
+    "20251015_國小科議 翻轉燈研習": {
+      "en": "Elementary Tech Workshop: Flip Lamp"
+    },
+    "20251112_國小科議 簡易電路-電子積木玩具組裝研習": {
+      "en": "Elementary Tech Workshop: Simple Circuit Building Blocks"
+    },
+    "20251115_國中生科 Start! 小車競賽研習—競賽組": {
+      "en": "Start! Smart Car Workshop — Competition Div."
+    },
+    "20251118_國中生科 Start! 小車競賽研習—聯盟組": {
+      "en": "Start! Smart Car Workshop — Alliance Div."
+    },
+    "20251126_國中生科 Matrix常見機器人競賽之共用底盤研習": {
+      "en": "MATRIX Common Chassis for Robotics Competitions"
+    },
+    "20251210_國小科議 手搖動畫機研習": {
+      "en": "Elementary Tech Workshop: Hand-Cranked Animation Machine"
+    },
+    "20251213_AI x 3D創新設計-模型生成與應用工作坊": {
+      "en": "AI × 3D Design: Model Generation Workshop"
+    },
+    "20251228_AI x 3D公仔角色設計工作坊": {
+      "en": "AI × 3D Character Figurine Design Workshop"
+    },
+    "20260624_國小科議 無人機入門教學研習": {
+      "en": "Elementary Tech Workshop: Intro to Drones"
+    },
+    "20261014_國小科議 Matrix 機器人實作入門—夾爪機構與馬達控制研習": {
+      "en": "MATRIX Intro: Gripper Mechanism & Motor Control"
+    },
+    "20261020_國中生科 磁控燈-霍爾感應器的應用": {
+      "en": "Magnetic Lamp: Hall Effect Sensor Applications"
+    },
+    "20261021_國小科議 程式控制無人機研習": {
+      "en": "Elementary Tech Workshop: Programmable Drones"
+    },
+    "20261028_國中生科 俄羅斯方塊遊戲機台製作研習": {
+      "en": "Junior High Workshop: DIY Tetris Arcade Build"
+    },
+    "20261104_國小科議 Lego機器人之初階入門研習": {
+      "en": "Elementary Tech Workshop: Intro to LEGO Robotics"
+    },
+    "20261110_國中生科 Matrix 機器人控制實務—10 路循跡與智慧夾爪實作研習": {
+      "en": "MATRIX Control Lab: 10-Channel Line Following & Gripper"
+    },
+    "20261114_國中生科 生活科技競賽研習": {
+      "en": "Junior High Living Tech Competition Workshop"
+    },
+    "20261118_積穗國小教師研習 Matrix機器人": {
+      "en": "Jisui Elementary Teacher Workshop: MATRIX Robotics"
+    },
+    "20261219_國中資科 START！AI智慧小車-競賽組研習": {
+      "en": "Start! AI Smart Car Workshop — Competition Div."
+    },
+    "20261223_國小科議 nfc 感應式唱片機": {
+      "en": "Elementary Tech Workshop: NFC Record Player"
+    }
+  },
+  "education-kits": {
+    "2025_新北市三多國中": {
+      "en": "Sanduo Jr. High School, New Taipei"
+    },
+    "2025_新北市丹鳳高中": {
+      "en": "Danfeng High School, New Taipei"
+    },
+    "2025_新北市天生國小": {
+      "en": "Tiansheng Elementary School, New Taipei"
+    },
+    "2025_新北市文化國小": {
+      "en": "Wenhua Elementary School, New Taipei"
+    },
+    "2025_新北市北大國小": {
+      "en": "Beida Elementary School, New Taipei"
+    },
+    "2025_新北市北新國小": {
+      "en": "Beixin Elementary School, New Taipei"
+    },
+    "2025_新北市正義國小": {
+      "en": "Zhengyi Elementary School, New Taipei"
+    },
+    "2025_新北市永和國小": {
+      "en": "Yonghe Elementary School, New Taipei"
+    },
+    "2025_新北市育林國中": {
+      "en": "Yulin Jr. High School, New Taipei"
+    },
+    "2025_新北市重陽國小": {
+      "en": "Chongyang Elementary School, New Taipei"
+    },
+    "2025_新北市海山國小": {
+      "en": "Haishan Elementary School, New Taipei"
+    },
+    "2025_新北市積穗國中": {
+      "en": "Jisui Jr. High School, New Taipei"
+    },
+    "2025_新北市雙城國小": {
+      "en": "Shuangcheng Elementary School, New Taipei"
+    },
+    "2025_臺北市弘道國中進修部": {
+      "en": "Hongdao Jr. High Continuing Ed., Taipei"
+    },
+    "2025_臺北市國北教大實小": {
+      "en": "NTUE Experimental Elementary School, Taipei"
+    }
+  },
+  "outreach": {
+    "20241207_錦和校慶擺攤推廣": {
+      "en": "Jinhe High School Anniversary Booth"
+    },
+    "20250607_科工館擺攤推廣": {
+      "en": "NSTM Science Museum Outreach Booth"
+    },
+    "20250710_招生宣傳": {
+      "en": "Team Recruitment Campaign"
+    },
+    "20250901_入班招生宣傳": {
+      "en": "Classroom Recruitment Talks"
+    },
+    "20250903_招生說明會": {
+      "en": "New Member Info Session"
+    },
+    "20251129_2025 Maker Faire Taipei 擺攤推廣": {
+      "en": "2025 Maker Faire Taipei Booth"
+    },
+    "20251206_錦和校慶擺攤展覽": {
+      "en": "Jinhe High School Anniversary Exhibition"
+    },
+    "20260709_新生分發入學招生": {
+      "en": "Incoming Freshman Orientation Recruiting"
+    },
+    "20260901_新隊員招募宣傳": {
+      "en": "New Member Recruitment Drive"
+    },
+    "20260908_招生家長說明會": {
+      "en": "Parent & Student Info Session"
+    },
+    "20261025_Maker Faire 擺攤推廣": {
+      "en": "Maker Faire Taipei Booth"
+    },
+    "20261113_科學教育館推廣介紹": {
+      "en": "NTSEC Science Education Center Outreach"
+    },
+    "20261114_教育科技展 STEAM 手作活動": {
+      "en": "EdTech Taiwan STEAM Hands-On Booth"
+    }
+  }
+}
