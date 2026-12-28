@@ -43,6 +43,15 @@ const subTabs: SubTab[] = topic.isMultiPage
         href: `/${topic.slug}/${sub.slug}`,
         active: false,
       })),
+      ...(topic.slug === 'impact'
+        ? [
+            {
+              label: { en: 'New Nests', zh: '新巢專題', hasZh: true },
+              href: '/impact/new-nests',
+              active: false,
+            },
+          ]
+        : []),
     ]
   : [];
 ---

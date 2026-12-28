@@ -1,10 +1,11 @@
 ---
+import { Image } from 'astro:assets';
 import { getImpactOverviewZhData, type TopicData } from '../lib/content';
+import { NEW_NESTS, NEW_NESTS_INTRO } from '../data/newNests';
 import ImpactHeroCarousel from './ImpactHeroCarousel.astro';
 import OverviewPhoto from './OverviewPhoto.astro';
 import StageIcon from './StageIcon.astro';
 import SectionHeader from './SectionHeader.astro';
-import NewNestsEditorial from './NewNestsEditorial.astro';
 
 interface Props {
   topic: TopicData;
@@ -161,9 +162,6 @@ const data = getImpactOverviewZhData();
   </div>
 </section>
 
-<!-- 2c. New Nests Field Reports (Xinyi & Xindian Editorial Spreads) -->
-<NewNestsEditorial />
-
 <!-- 3. Three-Stage Model (01 NEST -> 02 FLY -> 03 SPREAD) -->
 <section class="section geo-section stages-section" aria-labelledby="stages-heading">
   <div class="geo-bg geo-bg-stages" data-geo-parallax="-0.05" aria-hidden="true">
@@ -261,6 +259,72 @@ const data = getImpactOverviewZhData();
         </li>
       ))}
     </ol>
+  </div>
+</section>
+
+<!-- 3b. New Nests Editorial Teaser -->
+<section id="new-nests" class="section nests-teaser-section" aria-labelledby="nests-teaser-heading">
+  <div class="container">
+    <div class="nests-teaser-header" data-reveal>
+      <div class="nests-teaser-copy">
+        <span class="nests-teaser-eyebrow">FIELD REPORTS · NEW NESTS</span>
+        <h2 id="nests-teaser-heading" class="nests-teaser-title">
+          <span class="i18n-zh">新巢專題</span>
+          <span class="i18n-en">New Nests</span>
+        </h2>
+        <p class="nests-teaser-desc">
+          <span class="i18n-zh">{NEW_NESTS_INTRO.zh}</span>
+          <span class="i18n-en">{NEW_NESTS_INTRO.en}</span>
+        </p>
+      </div>
+      <a href="/impact/new-nests" class="nests-teaser-cta">
+        <span class="i18n-zh">閱讀新巢專題 →</span>
+        <span class="i18n-en">Read New Nest Stories →</span>
+      </a>
+    </div>
+
+    <div class="nests-teaser-grid">
+      {NEW_NESTS.map((story, idx) => (
+        <a
+          href={`/impact/new-nests#${story.id}`}
+          class="nests-teaser-card"
+          data-reveal
+          style={`--reveal-index: ${idx};`}
+        >
+          <div class="nests-teaser-media">
+            <Image
+              src={story.coverPhoto.src}
+              alt={`${story.school.en} — ${story.title.en}`}
+              widths={[480, 760, 1080]}
+              sizes="(max-width: 768px) 100vw, 48vw"
+              format="webp"
+              quality={85}
+              loading="lazy"
+              decoding="async"
+              class="nests-teaser-img"
+              style={`object-position: ${story.coverPhoto.objectPosition};`}
+            />
+          </div>
+          <div class="nests-teaser-body">
+            <div class="nests-teaser-meta">
+              <span class="nests-teaser-index">{story.indexLabel}</span>
+              <span class="nests-teaser-tag">
+                <span class="i18n-zh">{story.modeTag.zh}</span>
+                <span class="i18n-en">{story.modeTag.en}</span>
+              </span>
+            </div>
+            <h3 class="nests-teaser-school">
+              <span class="i18n-zh">{story.school.zh}</span>
+              <span class="i18n-en">{story.school.en}</span>
+            </h3>
+            <p class="nests-teaser-headline">
+              <span class="i18n-zh">{story.title.zh}</span>
+              <span class="i18n-en">{story.title.en}</span>
+            </p>
+          </div>
+        </a>
+      ))}
+    </div>
   </div>
 </section>
 
@@ -1226,6 +1290,209 @@ const data = getImpactOverviewZhData();
 
     .reach-map-frame {
       border-radius: 12px;
+    }
+  }
+
+  /* 3b. New Nests Teaser */
+  .nests-teaser-section {
+    scroll-margin-top: 88px;
+    padding-top: 56px;
+    padding-bottom: 56px;
+  }
+
+  .nests-teaser-header {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 24px;
+    flex-wrap: wrap;
+    margin-bottom: 28px;
+  }
+
+  .nests-teaser-copy {
+    max-width: 680px;
+  }
+
+  .nests-teaser-eyebrow {
+    display: inline-block;
+    font-family: var(--font-display);
+    font-size: 0.78rem;
+    font-weight: 700;
+    letter-spacing: 0.16em;
+    color: var(--color-accent);
+    margin-bottom: 8px;
+  }
+
+  .nests-teaser-title {
+    margin: 0 0 10px;
+    font-family: var(--font-display);
+    font-size: clamp(1.65rem, 2.8vw, 2.25rem);
+    font-weight: 800;
+    font-style: italic;
+    line-height: 1.15;
+    color: var(--color-text);
+  }
+
+  .nests-teaser-desc {
+    margin: 0;
+    font-size: 0.96rem;
+    line-height: 1.7;
+    color: var(--color-text-muted);
+  }
+
+  .nests-teaser-cta {
+    min-height: 44px;
+    padding: 0 22px;
+    border-radius: 999px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background-color: var(--color-accent);
+    color: var(--color-on-accent);
+    font-size: 0.92rem;
+    font-weight: 700;
+    white-space: nowrap;
+    flex-shrink: 0;
+    transition:
+      background-color 200ms var(--motion-ease),
+      transform 200ms var(--motion-ease);
+  }
+
+  .nests-teaser-cta:hover {
+    background-color: #f5aa63;
+    transform: translateY(-1px);
+  }
+
+  .nests-teaser-cta:focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 3px;
+  }
+
+  .nests-teaser-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 24px;
+  }
+
+  .nests-teaser-card {
+    display: flex;
+    flex-direction: column;
+    border-radius: 12px;
+    overflow: hidden;
+    background-color: var(--color-card);
+    border: 1px solid var(--color-card-border);
+    transition:
+      border-color 200ms var(--motion-ease),
+      transform 200ms var(--motion-ease);
+  }
+
+  .nests-teaser-card:hover {
+    border-color: rgba(242, 153, 68, 0.55);
+    transform: translateY(-2px);
+  }
+
+  .nests-teaser-card:focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 3px;
+  }
+
+  .nests-teaser-media {
+    aspect-ratio: 16 / 10;
+    overflow: hidden;
+    background-color: #0E0C0B;
+  }
+
+  .nests-teaser-img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 240ms var(--motion-ease);
+  }
+
+  .nests-teaser-card:hover .nests-teaser-img {
+    transform: scale(1.03);
+  }
+
+  .nests-teaser-body {
+    padding: 20px 22px 22px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .nests-teaser-meta {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+
+  .nests-teaser-index {
+    font-family: var(--font-display);
+    font-size: 0.85rem;
+    font-weight: 800;
+    font-style: italic;
+    color: var(--color-accent);
+  }
+
+  .nests-teaser-tag {
+    display: inline-flex;
+    align-items: center;
+    padding: 2px 10px;
+    border-radius: 999px;
+    background-color: rgba(242, 153, 68, 0.14);
+    border: 1px solid rgba(242, 153, 68, 0.38);
+    color: var(--color-accent);
+    font-size: 0.76rem;
+    font-weight: 700;
+  }
+
+  .nests-teaser-school {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: 1.3rem;
+    font-weight: 800;
+    color: var(--color-text);
+  }
+
+  .nests-teaser-headline {
+    margin: 0;
+    font-size: 0.92rem;
+    line-height: 1.55;
+    color: var(--color-text-muted);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .nests-teaser-cta,
+    .nests-teaser-card,
+    .nests-teaser-img {
+      transition: none;
+    }
+
+    .nests-teaser-cta:hover,
+    .nests-teaser-card:hover,
+    .nests-teaser-card:hover .nests-teaser-img {
+      transform: none;
+    }
+  }
+
+  @media (max-width: 768px) {
+    .nests-teaser-section {
+      padding-top: 40px;
+      padding-bottom: 40px;
+    }
+
+    .nests-teaser-header {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 16px;
+      margin-bottom: 20px;
+    }
+
+    .nests-teaser-grid {
+      grid-template-columns: 1fr;
+      gap: 18px;
     }
   }
 </style>

@@ -46,6 +46,15 @@ const subTabs: SubTab[] = [
     href: `/${topic.slug}/${sub.slug}`,
     active: !isOverview && sub.slug === page.slug,
   })),
+  ...(topic.slug === 'impact'
+    ? [
+        {
+          label: { en: 'New Nests', zh: '新巢專題', hasZh: true },
+          href: '/impact/new-nests',
+          active: false,
+        },
+      ]
+    : []),
 ];
 const PROGRAM_SLUGS: ReadonlySet<string> = new Set<ProgramKind>([
   'student-camps',
