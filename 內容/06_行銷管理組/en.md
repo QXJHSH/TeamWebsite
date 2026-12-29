@@ -51,7 +51,7 @@ portfolio:
     - key: "website"
       title: "This Website"
       type: "Website"
-      href: "https://team-website-omega.vercel.app/"
+      href: "https://www.frc10114.com/"
       caption: "Our team website, built and maintained by Marketing & Operations students, introduces the team and our impact in Chinese and English."
       photo: ""
     - key: "theme-song"

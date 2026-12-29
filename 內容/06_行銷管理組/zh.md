@@ -51,7 +51,7 @@ portfolio:
     - key: "website"
       title: "本網站"
       type: "網站"
-      href: "https://team-website-omega.vercel.app/"
+      href: "https://www.frc10114.com/"
       caption: "由行銷管理組學生架設與維護的團隊形象網站，用中英雙語介紹隊伍與 Impact。"
       photo: ""
     - key: "theme-song"
