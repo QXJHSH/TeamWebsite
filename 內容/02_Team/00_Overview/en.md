@@ -2,8 +2,10 @@
 title: "Team"
 subtitle: "FRC 10114 Phantom Talons is the first FIRST Robotics Competition team at New Taipei Municipal Jinhe High School. We started as one nest, and we keep learning, creating, and growing through every challenge."
 heroImage: "hero.jpg"
-slug: "team"
-order: 2
+slug: "overview"
+order: 0
+topicSlug: "team"
+topicTitle: "Team"
 
 hero:
   eyebrow: "FRC 10114 · TEAM"

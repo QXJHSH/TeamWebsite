@@ -1187,11 +1187,12 @@ export interface TeamPageData {
 
 export function getTeamPageData(): TeamPageData {
   const relFolder = '02_Team';
-  const zhDoc = readMarkdownFile(path.join(CONTENT_ROOT, relFolder, 'zh.md')) ?? {
+  const docFolder = path.join(CONTENT_ROOT, relFolder, '00_Overview');
+  const zhDoc = readMarkdownFile(path.join(docFolder, 'zh.md')) ?? {
     data: {},
     content: '',
   };
-  const enDoc = readMarkdownFile(path.join(CONTENT_ROOT, relFolder, 'en.md')) ?? {
+  const enDoc = readMarkdownFile(path.join(docFolder, 'en.md')) ?? {
     data: {},
     content: '',
   };
@@ -1562,11 +1563,12 @@ export interface ResourcePageData {
 
 export function getResourcePageData(): ResourcePageData {
   const relFolder = '03_Resource';
-  const zhDoc = readMarkdownFile(path.join(CONTENT_ROOT, relFolder, 'zh.md')) ?? {
+  const docFolder = path.join(CONTENT_ROOT, relFolder, '00_Overview');
+  const zhDoc = readMarkdownFile(path.join(docFolder, 'zh.md')) ?? {
     data: {},
     content: '',
   };
-  const enDoc = readMarkdownFile(path.join(CONTENT_ROOT, relFolder, 'en.md')) ?? {
+  const enDoc = readMarkdownFile(path.join(docFolder, 'en.md')) ?? {
     data: {},
     content: '',
   };

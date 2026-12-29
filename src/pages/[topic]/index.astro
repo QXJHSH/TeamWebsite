@@ -63,14 +63,14 @@ const subTabs: SubTab[] = topic.isMultiPage
   currentPath={`/${topic.slug}`}
   overlayNav={false}
 >
-  {topic.isMultiPage ? (
+  {topic.slug === 'impact' ? (
     <ImpactOverview topic={topic} />
   ) : topic.slug === 'sponsor' ? (
     <SponsorPage />
   ) : topic.slug === 'team' ? (
-    <TeamPage />
+    <TeamPage section="overview" />
   ) : topic.slug === 'resource' ? (
-    <ResourcePage />
+    <ResourcePage section="overview" />
   ) : topic.slug === 'steam' ? (
     <SteamPage />
   ) : topic.slug === 'contact-us' ? (

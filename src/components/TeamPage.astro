@@ -1,10 +1,68 @@
 ---
 import { Image } from 'astro:assets';
-import { getTeamPageData } from '../lib/content';
+import type { ImageMetadata } from 'astro';
+import { getTeamPageData, resolveContentImage } from '../lib/content';
 import OverviewPhoto from './OverviewPhoto.astro';
 import SectionHeader from './SectionHeader.astro';
 
+export type TeamSection = 'overview' | 'training' | 'results' | 'join-us';
+
+interface Props {
+  section?: TeamSection;
+}
+
+const { section = 'overview' } = Astro.props;
 const team = getTeamPageData();
+
+const heroMetaMap: Record<
+  TeamSection,
+  { eyebrow: string; title: string; subtitle: { zh: string; en: string }; photo: { filename: string; image: ImageMetadata | null } }
+> = {
+  overview: {
+    eyebrow: team.hero.eyebrow,
+    title: team.hero.title,
+    subtitle: team.hero.subtitle,
+    photo: team.hero.photo,
+  },
+  training: {
+    eyebrow: 'TEAM · TRAINING',
+    title: 'How We Train',
+    subtitle: {
+      zh: '從每週例會、全年賽季節奏到加工環境，認識 Phantom Talons 如何培養每位隊員。',
+      en: 'From weekly meetings and our annual season rhythm to our machining workspace, see how Phantom Talons trains every member.',
+    },
+    photo: {
+      filename: '07-team-studio.png',
+      image: resolveContentImage('02_Team/照片/設備/07-team-studio.png'),
+    },
+  },
+  results: {
+    eyebrow: 'TEAM · RESULTS & PARTNERS',
+    title: 'Results & Partners',
+    subtitle: {
+      zh: 'FRC 與相關競賽成果，以及支持我們的合作夥伴。',
+      en: 'Our FRC and related competition results alongside the partner schools that stand with us.',
+    },
+    photo: {
+      filename: '08-robot-test-field.jpg',
+      image: resolveContentImage('02_Team/照片/設備/08-robot-test-field.jpg'),
+    },
+  },
+  'join-us': {
+    eyebrow: 'TEAM · JOIN US',
+    title: 'Join the Nest',
+    subtitle: {
+      zh: '認識 FRC 國際機器人競賽、每年招募時程與隊員規範，歡迎加入我們的巢。',
+      en: 'Learn what FRC is, when recruitment opens each year, and what it means to be part of our nest.',
+    },
+    photo: {
+      filename: '01-cnc-mill.jpg',
+      image: resolveContentImage('02_Team/照片/設備/01-cnc-mill.jpg'),
+    },
+  },
+};
+
+const activeHero = heroMetaMap[section];
 const storyParasZh = team.story.body.zh.split(/\n\s*\n/).filter(Boolean);
 const storyParasEn = team.story.body.en.split(/\n\s*\n/).filter(Boolean);
 const howWeWorkParasZh = team.howWeWork.body.zh.split(/\n\s*\n/).filter(Boolean);
@@ -25,10 +83,10 @@ const ctaSloganParts = splitSlogan(team.cta.sloganZh);
 <!-- 1. Hero (70svh) -->
 <section class="team-hero" data-hero-full>
   <div class="team-hero-media">
-    {team.hero.photo.image ? (
+    {activeHero.photo.image ? (
       <OverviewPhoto
-        photo={team.hero.photo}
-        alt={team.hero.title}
+        photo={activeHero.photo}
+        alt={activeHero.title}
         widths={[640, 1024, 1440, 1920, 2560, 3200]}
         sizes="100vw"
         quality={85}
@@ -36,7 +94,7 @@ const ctaSloganParts = splitSlogan(team.cta.sloganZh);
         className="team-hero-img"
       />
     ) : (
-      <div class="team-photo-placeholder team-hero-placeholder" role="img" aria-label={team.hero.title}>
+      <div class="team-photo-placeholder team-hero-placeholder" role="img" aria-label={activeHero.title}>
         <span class="i18n-zh">照片即將更新</span>
         <span class="i18n-en">Photo coming soon</span>
       </div>
@@ -47,15 +105,17 @@ const ctaSloganParts = splitSlogan(team.cta.sloganZh);
   <div class="team-hero-gradient" aria-hidden="true"></div>
 
   <div class="container team-hero-inner">
-    <span class="team-eyebrow">{team.hero.eyebrow}</span>
-    <h1 class="team-hero-title">{team.hero.title}</h1>
+    <span class="team-eyebrow">{activeHero.eyebrow}</span>
+    <h1 class="team-hero-title">{activeHero.title}</h1>
     <p class="team-hero-subtitle">
-      <span class="i18n-zh">{team.hero.subtitle.zh}</span>
-      <span class="i18n-en">{team.hero.subtitle.en}</span>
+      <span class="i18n-zh">{activeHero.subtitle.zh}</span>
+      <span class="i18n-en">{activeHero.subtitle.en}</span>
     </p>
   </div>
 </section>
 
+{section === 'overview' && (
+<>
 <!-- 2. Story -->
 <section class="section geo-section" aria-labelledby="team-story-heading">
   <div class="geo-bg" aria-hidden="true">
@@ -191,7 +251,11 @@ const ctaSloganParts = splitSlogan(team.cta.sloganZh);
     </div>
   </div>
 </section>
+</>
+)}
 
+{section === 'training' && (
+<>
 <!-- 5. C: Weekly Meetings & Training -->
 <section class="section geo-section" aria-labelledby="weekly-schedule-heading">
   <div class="container geo-content">
@@ -290,28 +354,6 @@ const ctaSloganParts = splitSlogan(team.cta.sloganZh);
   </div>
 </section>
 
-<!-- 8. F: Team Expectations -->
-<section class="section geo-section" aria-labelledby="expectations-heading">
-  <div class="container geo-content">
-    <SectionHeader
-      eyebrow={team.expectations.eyebrow}
-      title={team.expectations.title}
-      headingId="expectations-heading"
-    />
-
-    <div class="glass-card expectations-card">
-      <ul class="expectations-list">
-        {team.expectations.items.map((item) => (
-          <li class="expectations-item">
-            <span class="i18n-zh">{item.zh}</span>
-            <span class="i18n-en">{item.en}</span>
-          </li>
-        ))}
-      </ul>
-    </div>
-  </div>
-</section>
-
 <!-- 9. Environment Overview + 8 Equipment Photos -->
 <section class="section geo-section" aria-labelledby="facility-heading">
   <div class="container geo-content">
@@ -370,7 +412,11 @@ const ctaSloganParts = splitSlogan(team.cta.sloganZh);
     </div>
   </div>
 </section>
+</>
+)}
 
+{section === 'results' && (
+<>
 <!-- 10. H: Competition Results -->
 <section class="section geo-section" aria-labelledby="competition-heading">
   <div class="container geo-content">
@@ -438,7 +484,11 @@ const ctaSloganParts = splitSlogan(team.cta.sloganZh);
     </article>
   </div>
 </section>
+</>
+)}
 
+{section === 'join-us' && (
+<>
 <!-- 12. What Is FRC (YouTube Facade with youtube-nocookie) -->
 <section class="section geo-section" aria-labelledby="what-is-frc-heading">
   <div class="container geo-content">
@@ -528,6 +578,30 @@ const ctaSloganParts = splitSlogan(team.cta.sloganZh);
   </div>
 </section>
 
+<!-- 8. F: Team Expectations -->
+<section class="section geo-section" aria-labelledby="expectations-heading">
+  <div class="container geo-content">
+    <SectionHeader
+      eyebrow={team.expectations.eyebrow}
+      title={team.expectations.title}
+      headingId="expectations-heading"
+    />
+
+    <div class="glass-card expectations-card">
+      <ul class="expectations-list">
+        {team.expectations.items.map((item) => (
+          <li class="expectations-item">
+            <span class="i18n-zh">{item.zh}</span>
+            <span class="i18n-en">{item.en}</span>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </div>
+</section>
+</>
+)}
+
 <!-- 13. G: Closing CTA -->
 <section class="section cta-section" aria-labelledby="team-cta-heading">
   <div class="container">
@@ -559,6 +633,11 @@ const ctaSloganParts = splitSlogan(team.cta.sloganZh);
 </section>
 
 <script>
+  if (window.location.pathname === '/team' || window.location.pathname === '/team/') {
+    if (window.location.hash === '#join-us') {
+      window.location.replace('/team/join-us');
+    }
+  }
   document.querySelectorAll<HTMLElement>('.yt-facade[data-yt-id]').forEach((box) => {
     const btn = box.querySelector<HTMLButtonElement>('.yt-play-btn');
     const ytId = box.dataset.ytId;

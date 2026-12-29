@@ -1,9 +1,111 @@
 ---
-import { getResourcePageData } from '../lib/content';
+import type { ImageMetadata } from 'astro';
+import { getResourcePageData, resolveContentImage } from '../lib/content';
 import OverviewPhoto from './OverviewPhoto.astro';
 import SectionHeader from './SectionHeader.astro';
 
+export type ResourceSection = 'overview' | 'open-source' | 'programming-tutorials' | 'mechatronics-guides' | 'steam-courses';
+
+interface Props {
+  section?: ResourceSection;
+}
+
+const { section = 'overview' } = Astro.props;
 const resource = getResourcePageData();
+
+const heroMetaMap: Record<
+  ResourceSection,
+  { eyebrow: string; title: string; subtitle: { zh: string; en: string }; photo: { filename: string; image: ImageMetadata | null } }
+> = {
+  overview: {
+    eyebrow: resource.hero.eyebrow,
+    title: resource.hero.title,
+    subtitle: resource.hero.subtitle,
+    photo: resource.hero.photo,
+  },
+  'open-source': {
+    eyebrow: 'RESOURCE · OPEN SOURCE',
+    title: 'Open-Source Code',
+    subtitle: {
+      zh: '公開我們在賽季中累積的機器人程式與專案架構，歡迎參考、交流與一起進步。',
+      en: 'Explore the robot code and project architectures we share openly from each season.',
+    },
+    photo: { filename: '', image: null },
+  },
+  'programming-tutorials': {
+    eyebrow: 'RESOURCE · PROGRAMMING',
+    title: 'Programming Tutorials',
+    subtitle: {
+      zh: '從 Java 基礎、開發環境安裝到 FRC 機器人程式入門與 Driver 操作模擬器。',
+      en: 'From Java basics and environment setup to FRC robot programming guides and our driver simulator.',
+    },
+    photo: {
+      filename: 'nest-develop.jpg',
+      image: resolveContentImage('01_Impact/00_Overview/照片/nest-develop.jpg'),
+    },
+  },
+  'mechatronics-guides': {
+    eyebrow: 'RESOURCE · MECHATRONICS',
+    title: 'Mechatronics Guides',
+    subtitle: {
+      zh: '整理基礎工具、電動機具、電腦繪圖、Inventor 教學影片、常用材料與基本配電指南。',
+      en: 'Guides covering hand tools, power tools, CAD, Inventor tutorials, common materials, and basic wiring.',
+    },
+    photo: {
+      filename: '02-laser-cutter.jpg',
+      image: resolveContentImage('02_Team/照片/設備/02-laser-cutter.jpg'),
+    },
+  },
+  'steam-courses': {
+    eyebrow: 'RESOURCE · STEAM COURSES',
+    title: 'STEAM Course Resources',
+    subtitle: {
+      zh: '下載 MATRIX、窗花翻轉燈與紙電路課程資源，帶回教室一起動手做。',
+      en: 'Download MATRIX, Flip Lamp, and paper circuit course resources to bring into your classroom.',
+    },
+    photo: {
+      filename: 'flip-light.jpg',
+      image: resolveContentImage('03_STEAM/照片/flip-light.jpg'),
+    },
+  },
+};
+
+const activeHero = heroMetaMap[section];
+
+const overviewEntryCards = [
+  {
+    index: '01',
+    href: '/resource/open-source',
+    titleZh: '開源程式碼',
+    titleEn: 'Open-Source Code',
+    descZh: 'GitHub 組織與精選機器人專案 repo。',
+    descEn: 'Our GitHub organization and featured robot repositories.',
+  },
+  {
+    index: '02',
+    href: '/resource/programming-tutorials',
+    titleZh: '程式教學',
+    titleEn: 'Programming Tutorials',
+    descZh: 'Java 基礎、環境安裝、FRC 程式教學與 Driver 操作模擬器。',
+    descEn: 'Java basics, setup, FRC tutorials 00–02, and driver simulator.',
+  },
+  {
+    index: '03',
+    href: '/resource/mechatronics-guides',
+    titleZh: '機電知識',
+    titleEn: 'Mechatronics Guides',
+    descZh: '基礎工具、電動機具、CAD、Inventor、常用材料與基本配電。',
+    descEn: 'Hand tools, power tools, CAD, Inventor, materials, and wiring.',
+  },
+  {
+    index: '04',
+    href: '/resource/steam-courses',
+    titleZh: 'STEAM 課程資源',
+    titleEn: 'STEAM Course Resources',
+    descZh: 'MATRIX、窗花翻轉燈與紙電路課程資源，連結材料包頁。',
+    descEn: 'MATRIX, Flip Lamp, and paper circuit downloads plus kit links.',
+  },
+];
 
 const splitParagraphs = (text: string): string[] =>
   text
@@ -39,10 +141,10 @@ const orderedMechaItems = [
 <!-- 1. Hero (70svh, matching TeamPage) -->
 <section class="resource-hero" data-hero-full>
   <div class="resource-hero-media">
-    {resource.hero.photo.image ? (
+    {activeHero.photo.image ? (
       <OverviewPhoto
-        photo={resource.hero.photo}
-        alt={resource.hero.title}
+        photo={activeHero.photo}
+        alt={activeHero.title}
         widths={[640, 1024, 1440, 1920, 2560, 3200]}
         sizes="100vw"
         quality={85}
@@ -57,29 +159,17 @@ const orderedMechaItems = [
   <div class="resource-hero-gradient" aria-hidden="true"></div>
 
   <div class="container resource-hero-inner">
-    <span class="resource-eyebrow">{resource.hero.eyebrow}</span>
-    <h1 class="resource-hero-title">{resource.hero.title}</h1>
+    <span class="resource-eyebrow">{activeHero.eyebrow}</span>
+    <h1 class="resource-hero-title">{activeHero.title}</h1>
     <p class="resource-hero-subtitle">
-      <span class="i18n-zh">{resource.hero.subtitle.zh}</span>
-      <span class="i18n-en">{resource.hero.subtitle.en}</span>
+      <span class="i18n-zh">{activeHero.subtitle.zh}</span>
+      <span class="i18n-en">{activeHero.subtitle.en}</span>
     </p>
   </div>
 </section>
 
-<!-- 2. Sticky Anchor Navigation Bar -->
-{resource.anchorNav.length > 0 && (
-  <nav class="anchor-bar" aria-label="Resource sections">
-    <div class="anchor-bar-inner">
-      {resource.anchorNav.map((navItem) => (
-        <a href={navItem.anchor} class="anchor-tab" data-anchor-link={navItem.anchor.replace(/^#/, '')}>
-          <span class="i18n-zh">{navItem.label.zh}</span>
-          <span class="i18n-en">{navItem.label.en}</span>
-        </a>
-      ))}
-    </div>
-  </nav>
-)}
-
+{section === 'overview' && (
+<>
 <!-- 3. Why We Share -->
 {(whyParasZh.length > 0 || whyParasEn.length > 0) && (
   <section class="section resource-section" aria-labelledby="why-share-heading">
@@ -105,6 +195,36 @@ const orderedMechaItems = [
   </section>
 )}
 
+<!-- 3b. Resource Subpage Entry Cards -->
+<section class="section resource-section" aria-labelledby="resource-index-heading">
+  <div class="container">
+    <SectionHeader
+      eyebrow="EXPLORE RESOURCES"
+      title={{ zh: '探索四大資源分類', en: 'Explore Resource Categories' }}
+      headingId="resource-index-heading"
+    />
+    <div class="res-entry-grid">
+      {overviewEntryCards.map((entry) => (
+        <a href={entry.href} class="res-card res-card--link res-entry-card">
+          <span class="res-entry-num">{entry.index}</span>
+          <h3 class="res-card-title">
+            <span class="i18n-zh">{entry.titleZh}</span>
+            <span class="i18n-en">{entry.titleEn}</span>
+          </h3>
+          <p class="res-card-text">
+            <span class="i18n-zh">{entry.descZh}</span>
+            <span class="i18n-en">{entry.descEn}</span>
+          </p>
+          <span class="res-entry-arrow" aria-hidden="true">→</span>
+        </a>
+      ))}
+    </div>
+  </div>
+</section>
+</>
+)}
+
+{section === 'open-source' && (
 <!-- 4. Open-Source Code -->
 <section
   id={resource.openSource.anchor}
@@ -207,7 +327,9 @@ const orderedMechaItems = [
     )}
   </div>
 </section>
+)}
 
+{section === 'programming-tutorials' && (
 <!-- 5. Programming Tutorials -->
 <section
   id={resource.programmingTutorials.anchor}
@@ -395,7 +517,9 @@ const orderedMechaItems = [
     </div>
   </div>
 </section>
+)}
 
+{section === 'mechatronics-guides' && (
 <!-- 6. Mechatronics Guides -->
 <section
   id={resource.mechatronicsGuides.anchor}
@@ -472,7 +596,9 @@ const orderedMechaItems = [
     </div>
   </div>
 </section>
+)}
 
+{section === 'steam-courses' && (
 <!-- 7. STEAM Course Resources -->
 <section
   id={resource.steamResources.anchor}
@@ -512,6 +638,7 @@ const orderedMechaItems = [
     )}
   </div>
 </section>
+)}
 
 <!-- 8. Closing Slogan CTA (matching TeamPage) -->
 <section class="section cta-section" aria-labelledby="resource-cta-heading">
@@ -544,6 +671,16 @@ const orderedMechaItems = [
 </section>
 
 <script>
+  if (window.location.pathname === '/resource' || window.location.pathname === '/resource/') {
+    const hashMap: Record<string, string> = {
+      '#open-source': '/resource/open-source',
+      '#programming-tutorials': '/resource/programming-tutorials',
+      '#mechatronics-guides': '/resource/mechatronics-guides',
+      '#steam-courses': '/resource/steam-courses',
+    };
+    const dest = hashMap[window.location.hash];
+    if (dest) window.location.replace(dest);
+  }
   const anchorLinks = Array.from(
     document.querySelectorAll<HTMLAnchorElement>('[data-anchor-link]')
   );
@@ -1325,6 +1462,41 @@ const orderedMechaItems = [
   @media (min-width: 1024px) {
     .mecha-grid {
       grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+
+  .res-entry-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px;
+  }
+
+  .res-entry-card {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding: 26px 24px;
+    min-height: 168px;
+  }
+
+  .res-entry-num {
+    font-family: var(--font-display);
+    font-size: 0.9rem;
+    font-weight: 800;
+    font-style: italic;
+    color: var(--color-accent);
+  }
+
+  .res-entry-arrow {
+    margin-top: auto;
+    font-size: 1.05rem;
+    font-weight: 700;
+    color: var(--color-accent);
+  }
+
+  @media (max-width: 768px) {
+    .res-entry-grid {
+      grid-template-columns: 1fr;
     }
   }
 </style>

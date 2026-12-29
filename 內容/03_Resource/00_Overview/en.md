@@ -2,8 +2,10 @@
 title: "Resources"
 subtitle: "We share the code, lessons, and STEAM courses we learned in our own nest, helping other teams, schools, and teachers grow nests of their own, so nests spread across the whole forest."
 heroImage: "hero.jpg"
-slug: "resource"
-order: 3
+slug: "overview"
+order: 0
+topicSlug: "resource"
+topicTitle: "Resources"
 
 hero:
   eyebrow: "FRC 10114 · RESOURCE"

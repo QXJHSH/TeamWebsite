@@ -3,6 +3,8 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 import ImpactOverview from '../../components/ImpactOverview.astro';
 import ImpactSubpage from '../../components/ImpactSubpage.astro';
 import ProgramPage from '../../components/ProgramPage.astro';
+import TeamPage, { type TeamSection } from '../../components/TeamPage.astro';
+import ResourcePage, { type ResourceSection } from '../../components/ResourcePage.astro';
 import type { SubTab } from '../../components/Navbar.astro';
 import { getAllTopics, type PageContent, type ProgramKind, type TopicData } from '../../lib/content';
 
@@ -63,6 +65,8 @@ const PROGRAM_SLUGS: ReadonlySet<string> = new Set<ProgramKind>([
   'outreach',
 ]);
 const isProgramPage = topic.slug === 'impact' && PROGRAM_SLUGS.has(page.slug);
+const isTeamSubpage = topic.slug === 'team';
+const isResourceSubpage = topic.slug === 'resource';
 ---
 
 <BaseLayout
@@ -73,9 +77,19 @@ const isProgramPage = topic.slug === 'impact' && PROGRAM_SLUGS.has(page.slug);
   overlayNav={false}
 >
   {isOverview ? (
-    <ImpactOverview topic={topic} />
+    topic.slug === 'team' ? (
+      <TeamPage section="overview" />
+    ) : topic.slug === 'resource' ? (
+      <ResourcePage section="overview" />
+    ) : (
+      <ImpactOverview topic={topic} />
+    )
   ) : isProgramPage ? (
     <ProgramPage kind={page.slug as ProgramKind} />
+  ) : isTeamSubpage ? (
+    <TeamPage section={page.slug as TeamSection} />
+  ) : isResourceSubpage ? (
+    <ResourcePage section={page.slug as ResourceSection} />
   ) : (
     <ImpactSubpage topic={topic} page={page} />
   )}

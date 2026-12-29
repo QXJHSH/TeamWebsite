@@ -2,8 +2,9 @@
 title: "關於團隊"
 subtitle: "FRC 10114 Phantom Talons 是錦和高中的第一支 FRC 隊伍。我們從一個巢出發，在每一次挑戰中持續學習、創造與成長。"
 heroImage: "hero.jpg"
-slug: "team"
-order: 2
+slug: "overview"
+order: 0
+topicTitle: "關於團隊"
 ctaSloganZh: "從一個巢出發，遍及整片森林"
 
 hero:
@@ -14,7 +15,7 @@ hero:
 story:
   eyebrow: "ABOUT FRC 10114"
   title: "關於 FRC 10114 團隊"
-  body: "FRC 10114 Phantom Talons 是錦和高中的第一支 FIRST 機器人競賽（FRC）隊伍，成立於 2024 年。我們由熱愛科技的學生與教師組成，透過實際設計、製作與操控機器人，參與國際級機器人競賽。\n\n隊名「Phantom Talons（幻影之爪）」呼應我們以貓頭鷹為核心的品牌意象——安靜、專注且精準，2026 賽季機器人也以此命名為「Owlsome」。這裡是我們的第一個巢：學生在這裡一起動手、一起犯錯、一起進步，再把學到的帶出去，讓巢遍及整片森林。"
+  body: "FRC 10114 Phantom Talons 是錦和高中的第一支 FIRST 機器人競賽（FRC）隊伍，成立於 2024 年。我們由熱愛科技的學生與教師組成，透過實際設計、製作與操控機器人，參與國際級機器人競賽。\n\n隊名 Phantom Talons 呼應我們以貓頭鷹為核心的品牌意象——安靜、專注且精準，2026 賽季機器人也以此命名為「Owlsome」。這裡是我們的第一個巢：學生在這裡一起動手、一起犯錯、一起進步，再把學到的帶出去，讓巢遍及整片森林。"
   teamStructure:
     eyebrow: "TEAM STRUCTURE"
     title: "隊伍組成"
