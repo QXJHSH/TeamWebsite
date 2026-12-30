@@ -344,15 +344,9 @@ export const GLOBAL_CONNECT_ENTRIES: GlobalConnectEntry[] = [
     "category": "online",
     "titleZh": "與 FRC 2486 線上交流",
     "titleEn": "Online exchange with FRC 2486.",
-    "photo": "01_Impact/05_交流參訪/照片/20260228_frc2486/01.jpg",
+    "photo": "01_Impact/05_交流參訪/照片/20260228_frc2486/04.jpg",
     "album": [
-      "01_Impact/05_交流參訪/照片/20260228_frc2486/01.jpg",
-      "01_Impact/05_交流參訪/照片/20260228_frc2486/02.jpg",
-      "01_Impact/05_交流參訪/照片/20260228_frc2486/03.jpg",
-      "01_Impact/05_交流參訪/照片/20260228_frc2486/04.jpg",
-      "01_Impact/05_交流參訪/照片/20260228_frc2486/05.jpg",
-      "01_Impact/05_交流參訪/照片/20260228_frc2486/06.jpg",
-      "01_Impact/05_交流參訪/照片/20260228_frc2486/07.jpg"
+      "01_Impact/05_交流參訪/照片/20260228_frc2486/04.jpg"
     ]
   },
   {
@@ -364,10 +358,7 @@ export const GLOBAL_CONNECT_ENTRIES: GlobalConnectEntry[] = [
     "photo": "01_Impact/05_交流參訪/照片/20260208_frc4550/01.jpg",
     "album": [
       "01_Impact/05_交流參訪/照片/20260208_frc4550/01.jpg",
-      "01_Impact/05_交流參訪/照片/20260208_frc4550/02.jpg",
-      "01_Impact/05_交流參訪/照片/20260208_frc4550/04.jpg",
-      "01_Impact/05_交流參訪/照片/20260208_frc4550/05.jpg",
-      "01_Impact/05_交流參訪/照片/20260208_frc4550/06.jpg"
+      "01_Impact/05_交流參訪/照片/20260208_frc4550/04.jpg"
     ]
   },
   {
@@ -381,14 +372,10 @@ export const GLOBAL_CONNECT_ENTRIES: GlobalConnectEntry[] = [
       "zh": "後續：實地來訪 →",
       "en": "Follow-up: In-person visit →"
     },
-    "photo": "01_Impact/05_交流參訪/照片/20260207_frc1339_online/01.jpg",
+    "photo": "01_Impact/05_交流參訪/照片/20260207_frc1339_online/02.jpg",
     "album": [
-      "01_Impact/05_交流參訪/照片/20260207_frc1339_online/01.jpg",
       "01_Impact/05_交流參訪/照片/20260207_frc1339_online/02.jpg",
-      "01_Impact/05_交流參訪/照片/20260207_frc1339_online/03.jpg",
-      "01_Impact/05_交流參訪/照片/20260207_frc1339_online/04.jpg",
-      "01_Impact/05_交流參訪/照片/20260207_frc1339_online/05.jpg",
-      "01_Impact/05_交流參訪/照片/20260207_frc1339_online/06.jpg"
+      "01_Impact/05_交流參訪/照片/20260207_frc1339_online/04.jpg"
     ]
   },
   {
@@ -416,9 +403,6 @@ export const GLOBAL_CONNECT_ENTRIES: GlobalConnectEntry[] = [
     "album": [
       "01_Impact/05_交流參訪/照片/20250213_frc9085/01.jpg",
       "01_Impact/05_交流參訪/照片/20250213_frc9085/02.jpg",
-      "01_Impact/05_交流參訪/照片/20250213_frc9085/03.jpg",
-      "01_Impact/05_交流參訪/照片/20250213_frc9085/04.jpg",
-      "01_Impact/05_交流參訪/照片/20250213_frc9085/05.jpg",
       "01_Impact/05_交流參訪/照片/20250213_frc9085/06.jpg"
     ]
   },
