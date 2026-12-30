@@ -221,6 +221,11 @@ for (const p of albumPaths) {
     min-height: 44px;
   }
 
+  .psc-btn:focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 2px;
+  }
+
   @media (max-width: 900px) {
     .psc-card {
       grid-template-columns: 1fr;

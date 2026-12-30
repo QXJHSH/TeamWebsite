@@ -1,6 +1,6 @@
 ---
-title: "Results & Partners"
-subtitle: "Our FRC and related competition results alongside the partner schools that stand with us."
+title: "Results"
+subtitle: "Our FRC and related competition results."
 slug: "results"
 order: 2
 ---

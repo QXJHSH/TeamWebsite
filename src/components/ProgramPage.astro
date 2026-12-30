@@ -43,6 +43,10 @@ if (kind === 'student-camps') {
     qinxianAlbum.push({ full: full.src, thumb: thumb.src });
   }
 }
+const displayAlbums =
+  kind === 'student-camps'
+    ? data.albums.filter((a) => a.folderName !== '20261016_欽賢國中Matrix偏鄉教學')
+    : data.albums;
 ---
 
 <ProgramHero
@@ -116,7 +120,7 @@ if (kind === 'student-camps') {
   eyebrow={data.galleryTitle}
   title={data.gallerySubtitle}
   emptyText={data.emptyGalleryText}
-  items={data.albums}
+  items={displayAlbums}
   variant="ring"
 />
 

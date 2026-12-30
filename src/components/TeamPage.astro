@@ -37,11 +37,11 @@ const heroMetaMap: Record<
     },
   },
   results: {
-    eyebrow: 'TEAM · RESULTS & PARTNERS',
-    title: 'Results & Partners',
+    eyebrow: 'TEAM · RESULTS',
+    title: 'Results',
     subtitle: {
-      zh: 'FRC 與相關競賽成果，以及支持我們的合作夥伴。',
-      en: 'Our FRC and related competition results alongside the partner schools that stand with us.',
+      zh: 'FRC 與相關競賽成果。',
+      en: 'Our FRC and related competition results.',
     },
     photo: {
       filename: 'hero-results.jpg',
@@ -67,8 +67,6 @@ const storyParasZh = team.story.body.zh.split(/\n\s*\n/).filter(Boolean);
 const storyParasEn = team.story.body.en.split(/\n\s*\n/).filter(Boolean);
 const howWeWorkParasZh = team.howWeWork.body.zh.split(/\n\s*\n/).filter(Boolean);
 const howWeWorkParasEn = team.howWeWork.body.en.split(/\n\s*\n/).filter(Boolean);
-const partnerParasZh = team.partners.body.zh.split(/\n\s*\n/).filter(Boolean);
-const partnerParasEn = team.partners.body.en.split(/\n\s*\n/).filter(Boolean);
 const frcParasZh = team.whatIsFRC.body.zh.split(/\n\s*\n/).filter(Boolean);
 const frcParasEn = team.whatIsFRC.body.en.split(/\n\s*\n/).filter(Boolean);
 
@@ -454,34 +452,6 @@ const ctaSloganParts = splitSlogan(team.cta.sloganZh);
         </div>
       ))}
     </div>
-  </div>
-</section>
-
-<!-- 11. I: Partners -->
-<section class="section geo-section" aria-labelledby="partners-heading">
-  <div class="container geo-content">
-    <SectionHeader
-      eyebrow={team.partners.eyebrow}
-      title={team.partners.title}
-      headingId="partners-heading"
-    />
-
-    <article class="glass-card partner-card">
-      <h3 class="partner-name">
-        <span class="i18n-zh">{team.partners.name.zh}</span>
-        <span class="i18n-en">{team.partners.name.en}</span>
-      </h3>
-      <div class="i18n-zh story-prose">
-        {partnerParasZh.map((p) => (
-          <p>{p}</p>
-        ))}
-      </div>
-      <div class="i18n-en story-prose">
-        {partnerParasEn.map((p) => (
-          <p>{p}</p>
-        ))}
-      </div>
-    </article>
   </div>
 </section>
 </>

@@ -25,8 +25,8 @@ export interface GlobalConnectEntry {
 export const GLOBAL_CONNECT_HERO_PHOTO = '01_Impact/05_交流參訪/照片/hero.jpg';
 
 export const GLOBAL_CONNECT_INTRO = {
-  zh: '從錦和高中出發，我們進行海外交流、接待外賓、線上交流與國內交流，累積 31 場與各校及機器人隊伍的互動。',
-  en: 'From Jinhe High School, we visit teams abroad, host international visitors, connect through video calls, and exchange with schools across Taiwan—31 exchanges in total.',
+  zh: '從錦和高中出發，我們進行海外交流、接待外賓、線上交流與國內交流，累積 32 場與各校及機器人隊伍的互動。',
+  en: 'From Jinhe High School, we visit teams abroad, host international visitors, connect through video calls, and exchange with schools across Taiwan—32 exchanges in total.',
 };
 
 export const GLOBAL_CONNECT_FILTERS: Array<{
@@ -501,6 +501,24 @@ export const GLOBAL_CONNECT_ENTRIES: GlobalConnectEntry[] = [
       "01_Impact/05_交流參訪/照片/20260222_frc9501/04.jpg",
       "01_Impact/05_交流參訪/照片/20260222_frc9501/05.jpg",
       "01_Impact/05_交流參訪/照片/20260222_frc9501/06.jpg"
+    ]
+  },
+  {
+    "id": "20251229_nangang",
+    "date": "2025/12/29",
+    "category": "taiwan",
+    "titleZh": "到南港高工使用設備學習車床加工，並一起製作 Swerve 轉向輪底盤",
+    "titleEn": "Learned lathe machining with the equipment at Nangang Vocational High School and built a swerve drive chassis together.",
+    "photo": "01_Impact/05_交流參訪/照片/20251229_nangang/01.jpg",
+    "album": [
+      "01_Impact/05_交流參訪/照片/20251229_nangang/01.jpg",
+      "01_Impact/05_交流參訪/照片/20251229_nangang/02.jpg",
+      "01_Impact/05_交流參訪/照片/20251229_nangang/03.jpg",
+      "01_Impact/05_交流參訪/照片/20251229_nangang/04.jpg",
+      "01_Impact/05_交流參訪/照片/20251229_nangang/05.jpg",
+      "01_Impact/05_交流參訪/照片/20251229_nangang/06.jpg",
+      "01_Impact/05_交流參訪/照片/20251229_nangang/07.jpg",
+      "01_Impact/05_交流參訪/照片/20251229_nangang/08.jpg"
     ]
   },
   {
