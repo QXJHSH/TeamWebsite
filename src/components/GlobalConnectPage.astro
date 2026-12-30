@@ -1,5 +1,5 @@
 ---
-import { Image } from 'astro:assets';
+import { Image, getImage } from 'astro:assets';
 import { resolveContentImage } from '../lib/content';
 import SectionHeader from './SectionHeader.astro';
 import {
@@ -9,12 +9,44 @@ import {
   GLOBAL_CONNECT_GROUPS,
   GLOBAL_CONNECT_FEATURED,
   GLOBAL_CONNECT_ENTRIES,
+  type GlobalConnectEntry,
 } from '../data/globalConnect';
 
 const heroImg = resolveContentImage(GLOBAL_CONNECT_HERO_PHOTO);
-const featuredImg = GLOBAL_CONNECT_FEATURED.photo
+
+async function buildLightboxItems(entry: GlobalConnectEntry) {
+  const paths = entry.album && entry.album.length > 0
+    ? entry.album
+    : entry.photo
+      ? [entry.photo]
+      : [];
+  const urls: Array<{ full: string; thumb: string }> = [];
+  for (const p of paths) {
+    const mod = resolveContentImage(p);
+    if (!mod) continue;
+    const [full, thumb] = await Promise.all([
+      getImage({ src: mod, width: 1600, format: 'webp', quality: 84 }),
+      getImage({ src: mod, width: 160, format: 'webp', quality: 72 }),
+    ]);
+    urls.push({ full: full.src, thumb: thumb.src });
+  }
+  return urls;
+}
+
+const featuredCover = GLOBAL_CONNECT_FEATURED.photo
   ? resolveContentImage(GLOBAL_CONNECT_FEATURED.photo)
   : null;
+const featuredAlbum = await buildLightboxItems(GLOBAL_CONNECT_FEATURED);
+
+const entryMedia = new Map<
+  string,
+  { cover: ReturnType<typeof resolveContentImage>; album: Array<{ full: string; thumb: string }> }
+>();
+for (const entry of GLOBAL_CONNECT_ENTRIES) {
+  const cover = entry.photo ? resolveContentImage(entry.photo) : null;
+  const album = await buildLightboxItems(entry);
+  entryMedia.set(entry.id, { cover, album });
+}
 ---
 
 <!-- 1. Full-Bleed Hero -->
@@ -23,7 +55,7 @@ const featuredImg = GLOBAL_CONNECT_FEATURED.photo
     {heroImg && (
       <Image
         src={heroImg}
-        alt="Naniwa High School sister-school signing and campus visit"
+        alt="Phantom Talons 10114 team and partner school exchange group photo"
         widths={[640, 1024, 1440, 1920, 2560, 3200]}
         sizes="100vw"
         quality={85}
@@ -71,40 +103,54 @@ const featuredImg = GLOBAL_CONNECT_FEATURED.photo
 
     <!-- 3. Featured Full-Width Card -->
     <article
+      id={`gc-entry-${GLOBAL_CONNECT_FEATURED.id}`}
       class="gc-featured-card"
       data-gc-card
       data-gc-category={GLOBAL_CONNECT_FEATURED.category}
     >
-      <div class="gc-featured-media">
-        {featuredImg && (
-          <Image
-            src={featuredImg}
-            alt={GLOBAL_CONNECT_FEATURED.titleEn}
-            widths={[640, 1024, 1440]}
-            sizes="(max-width: 768px) 100vw, 55vw"
-            quality={85}
-            format="webp"
-            loading="eager"
-            class="gc-card-img"
-          />
-        )}
-      </div>
-      <div class="gc-featured-body">
-        <div class="gc-featured-meta">
-          <span class="gc-badge">
-            <span class="i18n-zh">重點交流</span>
-            <span class="i18n-en">FEATURED</span>
-          </span>
-          <span class="gc-date">{GLOBAL_CONNECT_FEATURED.date}</span>
+      <button
+        type="button"
+        class="gc-featured-trigger"
+        data-gc-open-album
+        data-title-zh={GLOBAL_CONNECT_FEATURED.titleZh}
+        data-title-en={GLOBAL_CONNECT_FEATURED.titleEn}
+        data-album={JSON.stringify(featuredAlbum)}
+        aria-label={`開啟相簿：${GLOBAL_CONNECT_FEATURED.titleZh}（${featuredAlbum.length} 張） / Open album: ${GLOBAL_CONNECT_FEATURED.titleEn}`}
+      >
+        <div class="gc-featured-media">
+          {featuredCover && (
+            <Image
+              src={featuredCover}
+              alt={GLOBAL_CONNECT_FEATURED.titleEn}
+              widths={[640, 1024, 1440]}
+              sizes="(max-width: 768px) 100vw, 55vw"
+              quality={85}
+              format="webp"
+              loading="eager"
+              class="gc-card-img"
+            />
+          )}
+          {featuredAlbum.length > 0 && (
+            <span class="gc-count-badge" aria-hidden="true">📷 {featuredAlbum.length}</span>
+          )}
         </div>
-        <h2 class="gc-featured-title">
-          <span class="i18n-zh">{GLOBAL_CONNECT_FEATURED.titleZh}</span>
-          <span class="i18n-en">{GLOBAL_CONNECT_FEATURED.titleEn}</span>
-        </h2>
-      </div>
+        <div class="gc-featured-body">
+          <div class="gc-featured-meta">
+            <span class="gc-badge">
+              <span class="i18n-zh">重點交流</span>
+              <span class="i18n-en">FEATURED</span>
+            </span>
+            <span class="gc-date">{GLOBAL_CONNECT_FEATURED.date}</span>
+          </div>
+          <h2 class="gc-featured-title">
+            <span class="i18n-zh">{GLOBAL_CONNECT_FEATURED.titleZh}</span>
+            <span class="i18n-en">{GLOBAL_CONNECT_FEATURED.titleEn}</span>
+          </h2>
+        </div>
+      </button>
     </article>
 
-    <!-- 4. Grouped Exchange Cards (26 cards + 1 featured = 27 total) -->
+    <!-- 4. Grouped Exchange Cards -->
     <div class="gc-groups">
       {GLOBAL_CONNECT_GROUPS.map((group) => {
         const items = GLOBAL_CONNECT_ENTRIES.filter((e) => e.category === group.id);
@@ -117,35 +163,71 @@ const featuredImg = GLOBAL_CONNECT_FEATURED.photo
             />
             <div class="gc-grid">
               {items.map((item) => {
-                const img = item.photo ? resolveContentImage(item.photo) : null;
+                const media = entryMedia.get(item.id);
+                const img = media?.cover ?? null;
+                const album = media?.album ?? [];
+                const hasAlbum = album.length > 0;
                 return (
                   <article
+                    id={`gc-entry-${item.id}`}
                     class:list={['gc-card', { 'gc-card--text-only': !img }]}
                     data-gc-card
                     data-gc-category={item.category}
                   >
-                    {img && (
-                      <div class="gc-card-media">
-                        <Image
-                          src={img}
-                          alt={item.titleEn}
-                          widths={[480, 760, 1080]}
-                          sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
-                          quality={82}
-                          format="webp"
-                          loading="lazy"
-                          decoding="async"
-                          class="gc-card-img"
-                        />
+                    {hasAlbum && img ? (
+                      <button
+                        type="button"
+                        class="gc-card-trigger"
+                        data-gc-open-album
+                        data-title-zh={item.titleZh}
+                        data-title-en={item.titleEn}
+                        data-album={JSON.stringify(album)}
+                        aria-label={`開啟相簿：${item.titleZh}（${album.length} 張） / Open album: ${item.titleEn}`}
+                      >
+                        <div class="gc-card-media">
+                          <Image
+                            src={img}
+                            alt={item.titleEn}
+                            widths={[480, 760, 1080]}
+                            sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
+                            quality={82}
+                            format="webp"
+                            loading="lazy"
+                            decoding="async"
+                            class="gc-card-img"
+                          />
+                          <span class="gc-count-badge" aria-hidden="true">📷 {album.length}</span>
+                        </div>
+                        <div class="gc-card-body">
+                          <span class="gc-date">{item.date}</span>
+                          <h3 class="gc-card-title">
+                            <span class="i18n-zh">{item.titleZh}</span>
+                            <span class="i18n-en">{item.titleEn}</span>
+                          </h3>
+                        </div>
+                      </button>
+                    ) : (
+                      <div class="gc-card-static">
+                        <div class="gc-card-body">
+                          <span class="gc-date">{item.date}</span>
+                          <h3 class="gc-card-title">
+                            <span class="i18n-zh">{item.titleZh}</span>
+                            <span class="i18n-en">{item.titleEn}</span>
+                          </h3>
+                        </div>
                       </div>
                     )}
-                    <div class="gc-card-body">
-                      <span class="gc-date">{item.date}</span>
-                      <h3 class="gc-card-title">
-                        <span class="i18n-zh">{item.titleZh}</span>
-                        <span class="i18n-en">{item.titleEn}</span>
-                      </h3>
-                    </div>
+
+                    {item.linkTo && (
+                      <a
+                        href={`#gc-entry-${item.linkTo.id}`}
+                        class="gc-cross-link"
+                        data-gc-jump={item.linkTo.id}
+                      >
+                        <span class="i18n-zh">{item.linkTo.zh}</span>
+                        <span class="i18n-en">{item.linkTo.en}</span>
+                      </a>
+                    )}
                   </article>
                 );
               })}
@@ -185,6 +267,67 @@ const featuredImg = GLOBAL_CONNECT_FEATURED.photo
     </div>
   </div>
 </section>
+
+<!-- 6. Fullscreen Album Lightbox (lazy-loaded images on open) -->
+<div
+  id="gc-lightbox"
+  class="gc-lb"
+  role="dialog"
+  aria-modal="true"
+  aria-hidden="true"
+  aria-label="活動相簿 / Exchange Album"
+  hidden
+>
+  <div class="gc-lb-backdrop" data-gc-lb-close></div>
+
+  <div class="gc-lb-panel" role="document">
+    <button
+      type="button"
+      class="gc-lb-close"
+      data-gc-lb-close
+      aria-label="關閉相簿 / Close album"
+    >
+      <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.2">
+        <line x1="18" y1="6" x2="6" y2="18" />
+        <line x1="6" y1="6" x2="18" y2="18" />
+      </svg>
+    </button>
+
+    <div class="gc-lb-stage" id="gc-lb-stage">
+      <button
+        type="button"
+        class="gc-lb-nav gc-lb-prev"
+        id="gc-lb-prev"
+        aria-label="上一張照片 / Previous photo"
+      >
+        <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2.4">
+          <polyline points="15 18 9 12 15 6" />
+        </svg>
+      </button>
+
+      <img id="gc-lb-img" class="gc-lb-img" src="" alt="" decoding="async" />
+
+      <button
+        type="button"
+        class="gc-lb-nav gc-lb-next"
+        id="gc-lb-next"
+        aria-label="下一張照片 / Next photo"
+      >
+        <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2.4">
+          <polyline points="9 6 15 12 9 18" />
+        </svg>
+      </button>
+    </div>
+
+    <div class="gc-lb-meta">
+      <span id="gc-lb-counter" class="gc-lb-counter">1 / 1</span>
+      <span id="gc-lb-title-zh" class="gc-lb-title i18n-zh"></span>
+      <span id="gc-lb-title-en" class="gc-lb-title i18n-en"></span>
+    </div>
+
+    <div class="gc-lb-thumbs" id="gc-lb-thumbs" role="tablist" aria-label="相簿縮圖 / Album thumbnails"></div>
+  </div>
+</div>
 
 <script>
   const chips = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-gc-filter]'));
@@ -242,6 +385,215 @@ const featuredImg = GLOBAL_CONNECT_FEATURED.photo
       applyFilter(filter);
     });
   });
+
+  // Cross-link jumps ensure target group is visible if currently filtered
+  document.querySelectorAll<HTMLAnchorElement>('[data-gc-jump]').forEach((link) => {
+    link.addEventListener('click', (e) => {
+      const targetId = link.dataset.gcJump;
+      if (!targetId) return;
+      const targetEl = document.getElementById(`gc-entry-${targetId}`);
+      if (!targetEl) return;
+      e.preventDefault();
+      if (targetEl.hidden) {
+        applyFilter('all');
+      }
+      window.setTimeout(() => {
+        targetEl.scrollIntoView({ behavior: prefersReduced ? 'auto' : 'smooth', block: 'center' });
+        targetEl.classList.add('is-highlighted');
+        window.setTimeout(() => targetEl.classList.remove('is-highlighted'), 1600);
+      }, targetEl.hidden ? 240 : 0);
+    });
+  });
+
+  // Fullscreen Album Lightbox
+  type LbItem = { full: string; thumb: string };
+  const lb = document.getElementById('gc-lightbox') as HTMLElement | null;
+  const lbImg = document.getElementById('gc-lb-img') as HTMLImageElement | null;
+  const lbCounter = document.getElementById('gc-lb-counter') as HTMLElement | null;
+  const lbTitleZh = document.getElementById('gc-lb-title-zh') as HTMLElement | null;
+  const lbTitleEn = document.getElementById('gc-lb-title-en') as HTMLElement | null;
+  const lbThumbs = document.getElementById('gc-lb-thumbs') as HTMLElement | null;
+  const lbPrev = document.getElementById('gc-lb-prev') as HTMLButtonElement | null;
+  const lbNext = document.getElementById('gc-lb-next') as HTMLButtonElement | null;
+  const lbStage = document.getElementById('gc-lb-stage') as HTMLElement | null;
+
+  let currentItems: LbItem[] = [];
+  let currentIndex = 0;
+  let lastTrigger: HTMLElement | null = null;
+  let currentTitleEn = '';
+
+  function showSlide(index: number) {
+    if (!lbImg || !lbCounter || currentItems.length === 0) return;
+    currentIndex = (index + currentItems.length) % currentItems.length;
+    const item = currentItems[currentIndex];
+    if (!prefersReduced) {
+      lbImg.classList.add('is-switching');
+      window.setTimeout(() => {
+        lbImg.src = item.full;
+        lbImg.alt = `${currentTitleEn} (${currentIndex + 1} / ${currentItems.length})`;
+        lbImg.classList.remove('is-switching');
+      }, 90);
+    } else {
+      lbImg.src = item.full;
+      lbImg.alt = `${currentTitleEn} (${currentIndex + 1} / ${currentItems.length})`;
+    }
+    lbCounter.textContent = `${currentIndex + 1} / ${currentItems.length}`;
+
+    if (lbThumbs) {
+      Array.from(lbThumbs.querySelectorAll<HTMLButtonElement>('.gc-lb-thumb')).forEach((btn, idx) => {
+        const active = idx === currentIndex;
+        btn.classList.toggle('is-active', active);
+        btn.setAttribute('aria-selected', active ? 'true' : 'false');
+        if (active) {
+          btn.scrollIntoView({ behavior: prefersReduced ? 'auto' : 'smooth', inline: 'center', block: 'nearest' });
+        }
+      });
+    }
+
+    const showNav = currentItems.length > 1;
+    if (lbPrev) lbPrev.hidden = !showNav;
+    if (lbNext) lbNext.hidden = !showNav;
+  }
+
+  function openLightbox(trigger: HTMLElement) {
+    if (!lb || !lbThumbs || !lbTitleZh || !lbTitleEn) return;
+    const raw = trigger.dataset.album;
+    if (!raw) return;
+    try {
+      currentItems = JSON.parse(raw) as LbItem[];
+    } catch {
+      return;
+    }
+    if (currentItems.length === 0) return;
+
+    lastTrigger = trigger;
+    const titleZh = trigger.dataset.titleZh || '';
+    const titleEn = trigger.dataset.titleEn || '';
+    currentTitleEn = titleEn;
+    lbTitleZh.textContent = titleZh;
+    lbTitleEn.textContent = titleEn;
+
+    // Build thumbnails lazily only when opening
+    lbThumbs.innerHTML = '';
+    currentItems.forEach((it, idx) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'gc-lb-thumb';
+      btn.setAttribute('role', 'tab');
+      btn.setAttribute('aria-label', `${idx + 1} / ${currentItems.length}`);
+      const img = document.createElement('img');
+      img.src = it.thumb;
+      img.alt = '';
+      img.loading = 'lazy';
+      img.decoding = 'async';
+      btn.appendChild(img);
+      btn.addEventListener('click', () => showSlide(idx));
+      lbThumbs.appendChild(btn);
+    });
+
+    lb.hidden = false;
+    lb.setAttribute('aria-hidden', 'false');
+    document.body.style.overflow = 'hidden';
+    showSlide(0);
+    requestAnimationFrame(() => {
+      lb.classList.add('is-open');
+      const closeBtn = lb.querySelector<HTMLButtonElement>('.gc-lb-close');
+      closeBtn?.focus();
+    });
+  }
+
+  function closeLightbox() {
+    if (!lb) return;
+    lb.classList.remove('is-open');
+    lb.setAttribute('aria-hidden', 'true');
+    document.body.style.overflow = '';
+    const delay = prefersReduced ? 0 : 200;
+    window.setTimeout(() => {
+      if (!lb.classList.contains('is-open')) {
+        lb.hidden = true;
+        if (lbImg) lbImg.src = '';
+        if (lbThumbs) lbThumbs.innerHTML = '';
+      }
+      lastTrigger?.focus();
+      lastTrigger = null;
+    }, delay);
+  }
+
+  document.querySelectorAll<HTMLElement>('[data-gc-open-album]').forEach((btn) => {
+    btn.addEventListener('click', () => openLightbox(btn));
+  });
+
+  lb?.querySelectorAll<HTMLElement>('[data-gc-lb-close]').forEach((el) => {
+    el.addEventListener('click', closeLightbox);
+  });
+
+  lbPrev?.addEventListener('click', (e) => {
+    e.stopPropagation();
+    showSlide(currentIndex - 1);
+  });
+  lbNext?.addEventListener('click', (e) => {
+    e.stopPropagation();
+    showSlide(currentIndex + 1);
+  });
+
+  // Keyboard navigation + focus trap
+  document.addEventListener('keydown', (e) => {
+    if (!lb || lb.hidden) return;
+    if (e.key === 'Escape') {
+      e.preventDefault();
+      closeLightbox();
+      return;
+    }
+    if (e.key === 'ArrowLeft' && currentItems.length > 1) {
+      e.preventDefault();
+      showSlide(currentIndex - 1);
+      return;
+    }
+    if (e.key === 'ArrowRight' && currentItems.length > 1) {
+      e.preventDefault();
+      showSlide(currentIndex + 1);
+      return;
+    }
+    if (e.key === 'Tab') {
+      const focusable = Array.from(
+        lb.querySelectorAll<HTMLElement>('button:not([hidden]):not([disabled]), [tabindex]:not([tabindex="-1"])')
+      );
+      if (focusable.length === 0) return;
+      const first = focusable[0];
+      const last = focusable[focusable.length - 1];
+      if (e.shiftKey) {
+        if (document.activeElement === first || !lb.contains(document.activeElement)) {
+          e.preventDefault();
+          last.focus();
+        }
+      } else if (document.activeElement === last || !lb.contains(document.activeElement)) {
+        e.preventDefault();
+        first.focus();
+      }
+    }
+  });
+
+  // Mobile swipe navigation
+  let touchStartX = 0;
+  lbStage?.addEventListener(
+    'touchstart',
+    (e) => {
+      touchStartX = e.changedTouches[0]?.clientX ?? 0;
+    },
+    { passive: true }
+  );
+  lbStage?.addEventListener(
+    'touchend',
+    (e) => {
+      if (currentItems.length <= 1) return;
+      const endX = e.changedTouches[0]?.clientX ?? 0;
+      const dx = endX - touchStartX;
+      if (Math.abs(dx) > 48) {
+        showSlide(dx < 0 ? currentIndex + 1 : currentIndex - 1);
+      }
+    },
+    { passive: true }
+  );
 </script>
 
 <style>
@@ -265,7 +617,7 @@ const featuredImg = GLOBAL_CONNECT_FEATURED.photo
     width: 100%;
     height: 100%;
     object-fit: cover;
-    object-position: center 28%;
+    object-position: center 42%;
     display: block;
   }
 
@@ -275,9 +627,9 @@ const featuredImg = GLOBAL_CONNECT_FEATURED.photo
     z-index: 1;
     background: linear-gradient(
       to top,
-      rgba(14, 12, 11, 0.92) 0%,
-      rgba(14, 12, 11, 0.56) 45%,
-      rgba(14, 12, 11, 0.25) 100%
+      rgba(14, 12, 11, 0.9) 0%,
+      rgba(14, 12, 11, 0.45) 45%,
+      rgba(14, 12, 11, 0.18) 100%
     );
     pointer-events: none;
   }
@@ -362,6 +714,7 @@ const featuredImg = GLOBAL_CONNECT_FEATURED.photo
     font-weight: 600;
     white-space: nowrap;
     flex-shrink: 0;
+    cursor: pointer;
     transition:
       background-color 180ms cubic-bezier(0.16, 1, 0.3, 1),
       border-color 180ms cubic-bezier(0.16, 1, 0.3, 1),
@@ -380,15 +733,19 @@ const featuredImg = GLOBAL_CONNECT_FEATURED.photo
     font-weight: 700;
   }
 
-  .gc-chip:focus-visible {
+  .gc-chip:focus-visible,
+  .gc-card-trigger:focus-visible,
+  .gc-featured-trigger:focus-visible,
+  .gc-cross-link:focus-visible,
+  .gc-lb-close:focus-visible,
+  .gc-lb-nav:focus-visible,
+  .gc-lb-thumb:focus-visible {
     outline: 2px solid var(--color-accent);
     outline-offset: 2px;
   }
 
   /* Featured Full-Width Card */
   .gc-featured-card {
-    display: grid;
-    grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
     border-radius: 16px;
     overflow: hidden;
     background-color: var(--color-card);
@@ -397,10 +754,28 @@ const featuredImg = GLOBAL_CONNECT_FEATURED.photo
     opacity: 1;
     transition:
       opacity 220ms cubic-bezier(0.16, 1, 0.3, 1),
-      transform 220ms cubic-bezier(0.16, 1, 0.3, 1);
+      transform 220ms cubic-bezier(0.16, 1, 0.3, 1),
+      border-color 180ms cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  .gc-featured-card:hover {
+    border-color: rgba(242, 153, 68, 0.7);
+  }
+
+  .gc-featured-trigger {
+    width: 100%;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: inherit;
+    text-align: left;
+    cursor: pointer;
+    display: grid;
+    grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
   }
 
   .gc-featured-media {
+    position: relative;
     aspect-ratio: 3 / 2;
     overflow: hidden;
     background-color: #0E0C0B;
@@ -458,6 +833,7 @@ const featuredImg = GLOBAL_CONNECT_FEATURED.photo
   .gc-card {
     display: flex;
     flex-direction: column;
+    justify-content: space-between;
     border-radius: 12px;
     overflow: hidden;
     background-color: var(--color-card);
@@ -467,6 +843,11 @@ const featuredImg = GLOBAL_CONNECT_FEATURED.photo
       opacity 220ms cubic-bezier(0.16, 1, 0.3, 1),
       transform 220ms cubic-bezier(0.16, 1, 0.3, 1),
       border-color 180ms cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  .gc-card.is-highlighted {
+    border-color: var(--color-accent);
+    box-shadow: 0 0 0 2px rgba(242, 153, 68, 0.35);
   }
 
   .gc-card.is-fading,
@@ -483,10 +864,39 @@ const featuredImg = GLOBAL_CONNECT_FEATURED.photo
   }
 
   .gc-card:hover {
-    border-color: rgba(242, 153, 68, 0.4);
+    border-color: rgba(242, 153, 68, 0.5);
+  }
+
+  .gc-card-trigger {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: inherit;
+    text-align: left;
+    cursor: pointer;
+    flex: 1 1 auto;
+  }
+
+  .gc-card-static {
+    flex: 1 1 auto;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+
+  .gc-card--text-only {
+    min-height: 140px;
+    background-color: var(--color-card);
+    border-style: dashed;
+    border-color: rgba(242, 153, 68, 0.35);
   }
 
   .gc-card-media {
+    position: relative;
+    width: 100%;
     aspect-ratio: 3 / 2;
     overflow: hidden;
     background-color: #0E0C0B;
@@ -498,10 +908,33 @@ const featuredImg = GLOBAL_CONNECT_FEATURED.photo
     object-fit: cover;
     object-position: center 35%;
     display: block;
+    transition: transform 280ms cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  .gc-card-trigger:hover .gc-card-img,
+  .gc-featured-trigger:hover .gc-card-img {
+    transform: scale(1.03);
+  }
+
+  .gc-count-badge {
+    position: absolute;
+    right: 10px;
+    bottom: 10px;
+    padding: 4px 10px;
+    border-radius: 999px;
+    background-color: rgba(14, 12, 11, 0.84);
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    color: #FFFFFF;
+    font-family: var(--font-display);
+    font-size: 0.78rem;
+    font-weight: 700;
+    line-height: 1.2;
+    letter-spacing: 0.02em;
+    pointer-events: none;
   }
 
   .gc-card-body {
-    padding: 16px 18px 20px;
+    padding: 16px 18px 18px;
     display: flex;
     flex-direction: column;
     gap: 6px;
@@ -521,6 +954,22 @@ const featuredImg = GLOBAL_CONNECT_FEATURED.photo
     font-weight: 700;
     line-height: 1.5;
     color: var(--color-text);
+  }
+
+  .gc-cross-link {
+    display: inline-flex;
+    align-items: center;
+    padding: 10px 18px 14px;
+    font-size: 0.86rem;
+    font-weight: 700;
+    color: var(--color-accent);
+    text-decoration: none;
+    border-top: 1px solid rgba(255, 255, 255, 0.08);
+    transition: background-color 180ms cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  .gc-cross-link:hover {
+    background-color: rgba(242, 153, 68, 0.08);
   }
 
   /* Closing CTA */
@@ -567,10 +1016,215 @@ const featuredImg = GLOBAL_CONNECT_FEATURED.photo
     min-height: 44px;
   }
 
+  /* Fullscreen Album Lightbox */
+  .gc-lb {
+    position: fixed;
+    inset: 0;
+    z-index: 900;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    opacity: 0;
+    transition: opacity 220ms cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  .gc-lb[hidden] {
+    display: none;
+  }
+
+  .gc-lb.is-open {
+    opacity: 1;
+  }
+
+  .gc-lb-backdrop {
+    position: absolute;
+    inset: 0;
+    background-color: rgba(10, 9, 8, 0.94);
+  }
+
+  .gc-lb-panel {
+    position: relative;
+    z-index: 1;
+    width: 100%;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    padding: 56px 16px 20px;
+    pointer-events: none;
+  }
+
+  .gc-lb-close,
+  .gc-lb-stage,
+  .gc-lb-meta,
+  .gc-lb-thumbs {
+    pointer-events: auto;
+  }
+
+  .gc-lb-close {
+    position: absolute;
+    top: 14px;
+    right: 16px;
+    width: 44px;
+    height: 44px;
+    border-radius: 999px;
+    border: 1px solid rgba(255, 255, 255, 0.25);
+    background-color: rgba(22, 19, 18, 0.9);
+    color: #FFFFFF;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: border-color 180ms cubic-bezier(0.16, 1, 0.3, 1), color 180ms cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  .gc-lb-close:hover {
+    border-color: var(--color-accent);
+    color: var(--color-accent);
+  }
+
+  .gc-lb-stage {
+    position: relative;
+    width: 100%;
+    max-width: 1280px;
+    flex: 1 1 auto;
+    min-height: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+  }
+
+  .gc-lb-img {
+    max-width: calc(100% - 112px);
+    max-height: min(74vh, 90svh);
+    width: auto;
+    height: auto;
+    object-fit: contain;
+    border-radius: 8px;
+    background-color: #161312;
+    opacity: 1;
+    transition: opacity 180ms cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  .gc-lb-img.is-switching {
+    opacity: 0;
+  }
+
+  .gc-lb-nav {
+    position: relative;
+    z-index: 3;
+    pointer-events: auto;
+    width: 48px;
+    height: 48px;
+    min-width: 44px;
+    min-height: 44px;
+    border-radius: 999px;
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    background-color: rgba(22, 19, 18, 0.9);
+    color: #FFFFFF;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    flex-shrink: 0;
+    transition: border-color 180ms cubic-bezier(0.16, 1, 0.3, 1), color 180ms cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  .gc-lb-nav svg {
+    pointer-events: none;
+  }
+
+  .gc-lb-nav[hidden] {
+    display: none;
+  }
+
+  .gc-lb-nav:hover {
+    border-color: var(--color-accent);
+    color: var(--color-accent);
+  }
+
+  .gc-lb-meta {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 10px 14px;
+    max-width: 900px;
+    text-align: center;
+    padding: 0 12px;
+  }
+
+  .gc-lb-counter {
+    font-family: var(--font-display);
+    font-size: 0.88rem;
+    font-weight: 800;
+    color: var(--color-accent);
+    white-space: nowrap;
+  }
+
+  .gc-lb-title {
+    font-size: 0.96rem;
+    font-weight: 600;
+    color: rgba(255, 255, 255, 0.92);
+  }
+
+  .gc-lb-thumbs {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    max-width: 96vw;
+    overflow-x: auto;
+    padding: 4px 8px 6px;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .gc-lb-thumbs::-webkit-scrollbar {
+    display: none;
+  }
+
+  :global(.gc-lb-thumb) {
+    width: 68px;
+    height: 46px;
+    padding: 0;
+    border-radius: 6px;
+    overflow: hidden;
+    border: 2px solid transparent;
+    background-color: #161312;
+    cursor: pointer;
+    flex-shrink: 0;
+    opacity: 0.55;
+    transition: opacity 180ms cubic-bezier(0.16, 1, 0.3, 1), border-color 180ms cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  :global(.gc-lb-thumb img) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+
+  :global(.gc-lb-thumb:hover) {
+    opacity: 0.9;
+  }
+
+  :global(.gc-lb-thumb.is-active) {
+    opacity: 1;
+    border-color: var(--color-accent);
+  }
+
   @media (prefers-reduced-motion: reduce) {
     .gc-chip,
     .gc-card,
-    .gc-featured-card {
+    .gc-featured-card,
+    .gc-card-img,
+    .gc-lb,
+    .gc-lb-img,
+    :global(.gc-lb-thumb) {
       transition: none;
     }
 
@@ -581,7 +1235,7 @@ const featuredImg = GLOBAL_CONNECT_FEATURED.photo
   }
 
   @media (max-width: 1024px) {
-    .gc-featured-card {
+    .gc-featured-trigger {
       grid-template-columns: 1fr;
     }
 
@@ -610,6 +1264,34 @@ const featuredImg = GLOBAL_CONNECT_FEATURED.photo
 
     .gc-cta-card {
       padding: 24px 20px;
+    }
+
+    .gc-lb-img {
+      max-width: 96vw;
+      max-height: 62svh;
+    }
+
+    .gc-lb-nav {
+      position: absolute;
+      bottom: 8px;
+      background-color: rgba(22, 19, 18, 0.85);
+    }
+
+    .gc-lb-prev {
+      left: 8px;
+    }
+
+    .gc-lb-next {
+      right: 8px;
+    }
+
+    .gc-lb-thumbs {
+      justify-content: flex-start;
+    }
+
+    :global(.gc-lb-thumb) {
+      width: 58px;
+      height: 40px;
     }
   }
 </style>

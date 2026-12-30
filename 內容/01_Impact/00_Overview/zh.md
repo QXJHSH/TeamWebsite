@@ -115,8 +115,8 @@ stages:
         icon: "network"
 
 programsSectionEyebrow: "EXPLORE PROGRAMS"
-programsSectionTitle: "探索四大行動方案"
-programsSectionTitleEn: "Explore Our Four Programs"
+programsSectionTitle: "探索五大行動方案"
+programsSectionTitleEn: "Explore Our Five Programs"
 programsSectionSubtitle: "點擊進入各項計畫，查看完整執行紀錄、現場照片與成果數據。"
 programsSectionSubtitleEn: "Open each program to see its full record, on-site photos, and results."
 programsCtaLabel: "查看計畫詳情"

@@ -9,6 +9,14 @@ import { NEW_NESTS_HERO_IMAGE, NEW_NESTS_INTRO } from '../../data/newNests';
 const topics = getAllTopics();
 const impactTopic = topics.find((t) => t.slug === 'impact');
 
+const IMPACT_SHORT_EN: Record<string, string> = {
+  'student-camps': 'Camps',
+  'teacher-workshops': 'Workshops',
+  'education-kits': 'Kits',
+  'outreach': 'Outreach',
+  'global-connect': 'Global Connect',
+};
+
 const subTabs: SubTab[] = impactTopic
   ? [
       {
@@ -17,7 +25,9 @@ const subTabs: SubTab[] = impactTopic
         active: false,
       },
       ...impactTopic.subpages.map((sub) => ({
-        label: sub.title,
+        label: IMPACT_SHORT_EN[sub.slug]
+          ? { ...sub.title, en: IMPACT_SHORT_EN[sub.slug] }
+          : sub.title,
         href: `/${impactTopic.slug}/${sub.slug}`,
         active: false,
       })),

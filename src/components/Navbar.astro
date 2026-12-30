@@ -39,13 +39,15 @@ const navLogo = brandAssets.logoColor ?? brandAssets.markCircle;
     </a>
 
     {subTabs.length > 0 && (
-      <nav class="subtabs-desktop" aria-label="Section navigation">
-        {subTabs.map((tab) => (
-          <a href={tab.href} class:list={['subtab-link', { active: tab.active }]}>
-            <Bilingual text={tab.label} />
-          </a>
-        ))}
-      </nav>
+      <div class="subtabs-desktop-wrap">
+        <nav class="subtabs-desktop" aria-label="Section navigation">
+          {subTabs.map((tab) => (
+            <a href={tab.href} class:list={['subtab-link', { active: tab.active }]}>
+              <Bilingual text={tab.label} />
+            </a>
+          ))}
+        </nav>
+      </div>
     )}
 
     <div class="nav-actions">
@@ -415,13 +417,39 @@ const navLogo = brandAssets.logoColor ?? brandAssets.markCircle;
   }
 
   /* Desktop center sub-tabs */
+  .subtabs-desktop-wrap {
+    position: relative;
+    flex: 1 1 auto;
+    min-width: 0;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
   .subtabs-desktop {
     display: flex;
     align-items: center;
     justify-content: center;
-    gap: 26px;
+    gap: 20px;
     height: 100%;
-    overflow-x: auto;
+    overflow-x: visible;
+    scrollbar-width: none;
+  }
+
+  .subtabs-desktop::-webkit-scrollbar {
+    display: none;
+  }
+
+  @media (max-width: 1279px) and (min-width: 961px) {
+    .subtabs-desktop {
+      justify-content: flex-start;
+      overflow-x: auto;
+      padding: 0 24px;
+      width: 100%;
+      -webkit-mask-image: linear-gradient(to right, transparent 0, #000 24px, #000 calc(100% - 24px), transparent 100%);
+      mask-image: linear-gradient(to right, transparent 0, #000 24px, #000 calc(100% - 24px), transparent 100%);
+    }
   }
 
   .subtab-link {
@@ -703,6 +731,7 @@ const navLogo = brandAssets.logoColor ?? brandAssets.markCircle;
   }
 
   @media (max-width: 960px) {
+    .subtabs-desktop-wrap,
     .subtabs-desktop {
       display: none;
     }
@@ -717,23 +746,17 @@ const navLogo = brandAssets.logoColor ?? brandAssets.markCircle;
       display: flex;
       align-items: center;
       gap: 22px;
-      padding: 0 28px 0 20px;
+      padding: 0 24px;
       height: 46px;
       overflow-x: auto;
       -webkit-overflow-scrolling: touch;
       scrollbar-width: none;
+      -webkit-mask-image: linear-gradient(to right, transparent 0, #000 24px, #000 calc(100% - 24px), transparent 100%);
+      mask-image: linear-gradient(to right, transparent 0, #000 24px, #000 calc(100% - 24px), transparent 100%);
     }
 
     .subtabs-fade-right {
-      position: absolute;
-      top: 0;
-      right: 0;
-      bottom: 0;
-      width: 44px;
-      background: linear-gradient(to left, rgba(14, 12, 11, 0.94) 15%, rgba(14, 12, 11, 0) 100%);
-      pointer-events: none;
-      opacity: 0;
-      transition: opacity 0.2s ease;
+      display: none;
     }
 
     .subtabs-mobile-wrap.has-more-right .subtabs-fade-right {

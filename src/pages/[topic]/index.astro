@@ -31,6 +31,14 @@ interface Props {
 
 const { topic } = Astro.props;
 
+const IMPACT_SHORT_EN: Record<string, string> = {
+  'student-camps': 'Camps',
+  'teacher-workshops': 'Workshops',
+  'education-kits': 'Kits',
+  'outreach': 'Outreach',
+  'global-connect': 'Global Connect',
+};
+
 const subTabs: SubTab[] = topic.isMultiPage
   ? [
       {
@@ -39,7 +47,10 @@ const subTabs: SubTab[] = topic.isMultiPage
         active: true,
       },
       ...topic.subpages.map((sub) => ({
-        label: sub.title,
+        label:
+          topic.slug === 'impact' && IMPACT_SHORT_EN[sub.slug]
+            ? { ...sub.title, en: IMPACT_SHORT_EN[sub.slug] }
+            : sub.title,
         href: `/${topic.slug}/${sub.slug}`,
         active: false,
       })),
