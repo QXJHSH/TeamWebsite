@@ -3,6 +3,7 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 import ImpactOverview from '../../components/ImpactOverview.astro';
 import ImpactSubpage from '../../components/ImpactSubpage.astro';
 import ProgramPage from '../../components/ProgramPage.astro';
+import GlobalConnectPage from '../../components/GlobalConnectPage.astro';
 import TeamPage, { type TeamSection } from '../../components/TeamPage.astro';
 import ResourcePage, { type ResourceSection } from '../../components/ResourcePage.astro';
 import type { SubTab } from '../../components/Navbar.astro';
@@ -65,6 +66,7 @@ const PROGRAM_SLUGS: ReadonlySet<string> = new Set<ProgramKind>([
   'outreach',
 ]);
 const isProgramPage = topic.slug === 'impact' && PROGRAM_SLUGS.has(page.slug);
+const isGlobalConnectPage = topic.slug === 'impact' && page.slug === 'global-connect';
 const isTeamSubpage = topic.slug === 'team';
 const isResourceSubpage = topic.slug === 'resource';
 ---
@@ -86,6 +88,8 @@ const isResourceSubpage = topic.slug === 'resource';
     )
   ) : isProgramPage ? (
     <ProgramPage kind={page.slug as ProgramKind} />
+  ) : isGlobalConnectPage ? (
+    <GlobalConnectPage />
   ) : isTeamSubpage ? (
     <TeamPage section={page.slug as TeamSection} />
   ) : isResourceSubpage ? (

@@ -371,6 +371,25 @@ const data = getImpactOverviewZhData();
           </span>
         </a>
       ))}
+      <a href="/impact/global-connect" class="card program-card" data-reveal style={`--reveal-index: ${data.programs.length};`}>
+        <div class="program-card-top">
+          <span class="program-num">{String(data.programs.length + 1).padStart(2, '0')}</span>
+          <span class="program-en i18n-zh">Global Connect</span>
+        </div>
+        <h3 class="program-title">
+          <span class="i18n-zh">交流參訪</span>
+          <span class="i18n-en">Global Connect</span>
+        </h3>
+        <p class="program-desc">
+          <span class="i18n-zh">走出去、請進來，並與全台各校持續交流，連結 27 場國內外團隊互動。</span>
+          <span class="i18n-en">Going out, welcoming teams in, and exchanging with schools across Taiwan — 27 exchanges and growing.</span>
+        </p>
+        <span class="program-cta">
+          <span class="i18n-zh">{data.programsCtaLabel}</span>
+          <span class="i18n-en">{data.programsCtaLabelEn}</span>
+          <span aria-hidden="true">&rarr;</span>
+        </span>
+      </a>
     </div>
 
     <div class="programs-steam-cta">

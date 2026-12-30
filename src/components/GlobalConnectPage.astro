@@ -1,0 +1,615 @@
+---
+import { Image } from 'astro:assets';
+import { resolveContentImage } from '../lib/content';
+import SectionHeader from './SectionHeader.astro';
+import {
+  GLOBAL_CONNECT_HERO_PHOTO,
+  GLOBAL_CONNECT_INTRO,
+  GLOBAL_CONNECT_FILTERS,
+  GLOBAL_CONNECT_GROUPS,
+  GLOBAL_CONNECT_FEATURED,
+  GLOBAL_CONNECT_ENTRIES,
+} from '../data/globalConnect';
+
+const heroImg = resolveContentImage(GLOBAL_CONNECT_HERO_PHOTO);
+const featuredImg = GLOBAL_CONNECT_FEATURED.photo
+  ? resolveContentImage(GLOBAL_CONNECT_FEATURED.photo)
+  : null;
+---
+
+<!-- 1. Full-Bleed Hero -->
+<section class="gc-hero" data-hero-full aria-labelledby="gc-hero-title">
+  <div class="gc-hero-media">
+    {heroImg && (
+      <Image
+        src={heroImg}
+        alt="Naniwa High School sister-school signing and campus visit"
+        widths={[640, 1024, 1440, 1920, 2560, 3200]}
+        sizes="100vw"
+        quality={85}
+        format="webp"
+        loading="eager"
+        fetchpriority="high"
+        class="gc-hero-img"
+      />
+    )}
+  </div>
+  <div class="gc-hero-scrim" aria-hidden="true"></div>
+  <div class="container gc-hero-inner">
+    <span class="gc-hero-eyebrow">GLOBAL CONNECT</span>
+    <h1 id="gc-hero-title" class="gc-hero-title">From One Nest to the World</h1>
+    <p class="gc-hero-subtitle">
+      <span class="i18n-zh">交流參訪</span>
+      <span class="i18n-en">Global Connect</span>
+    </p>
+  </div>
+</section>
+
+<!-- 2. Intro + Filter Chips -->
+<section class="section gc-section">
+  <div class="container">
+    <p class="gc-intro" data-reveal>
+      <span class="i18n-zh">{GLOBAL_CONNECT_INTRO.zh}</span>
+      <span class="i18n-en">{GLOBAL_CONNECT_INTRO.en}</span>
+    </p>
+
+    <div class="gc-filter-wrap">
+      <div class="gc-filters" role="group" aria-label="交流類型篩選 / Filter exchanges">
+        {GLOBAL_CONNECT_FILTERS.map((f, idx) => (
+          <button
+            type="button"
+            class:list={['gc-chip', { 'is-active': idx === 0 }]}
+            data-gc-filter={f.id}
+            aria-pressed={idx === 0 ? 'true' : 'false'}
+          >
+            <span class="i18n-zh">{f.zh}</span>
+            <span class="i18n-en">{f.en}</span>
+          </button>
+        ))}
+      </div>
+    </div>
+
+    <!-- 3. Featured Full-Width Card -->
+    <article
+      class="gc-featured-card"
+      data-gc-card
+      data-gc-category={GLOBAL_CONNECT_FEATURED.category}
+    >
+      <div class="gc-featured-media">
+        {featuredImg && (
+          <Image
+            src={featuredImg}
+            alt={GLOBAL_CONNECT_FEATURED.titleEn}
+            widths={[640, 1024, 1440]}
+            sizes="(max-width: 768px) 100vw, 55vw"
+            quality={85}
+            format="webp"
+            loading="eager"
+            class="gc-card-img"
+          />
+        )}
+      </div>
+      <div class="gc-featured-body">
+        <div class="gc-featured-meta">
+          <span class="gc-badge">
+            <span class="i18n-zh">重點交流</span>
+            <span class="i18n-en">FEATURED</span>
+          </span>
+          <span class="gc-date">{GLOBAL_CONNECT_FEATURED.date}</span>
+        </div>
+        <h2 class="gc-featured-title">
+          <span class="i18n-zh">{GLOBAL_CONNECT_FEATURED.titleZh}</span>
+          <span class="i18n-en">{GLOBAL_CONNECT_FEATURED.titleEn}</span>
+        </h2>
+      </div>
+    </article>
+
+    <!-- 4. Grouped Exchange Cards (26 cards + 1 featured = 27 total) -->
+    <div class="gc-groups">
+      {GLOBAL_CONNECT_GROUPS.map((group) => {
+        const items = GLOBAL_CONNECT_ENTRIES.filter((e) => e.category === group.id);
+        return (
+          <section class="gc-group" data-gc-group={group.id} aria-labelledby={`gc-group-${group.id}`}>
+            <SectionHeader
+              eyebrow={group.eyebrow}
+              title={{ zh: group.zh, en: group.en }}
+              headingId={`gc-group-${group.id}`}
+            />
+            <div class="gc-grid">
+              {items.map((item) => {
+                const img = item.photo ? resolveContentImage(item.photo) : null;
+                return (
+                  <article
+                    class:list={['gc-card', { 'gc-card--text-only': !img }]}
+                    data-gc-card
+                    data-gc-category={item.category}
+                  >
+                    {img && (
+                      <div class="gc-card-media">
+                        <Image
+                          src={img}
+                          alt={item.titleEn}
+                          widths={[480, 760, 1080]}
+                          sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
+                          quality={82}
+                          format="webp"
+                          loading="lazy"
+                          decoding="async"
+                          class="gc-card-img"
+                        />
+                      </div>
+                    )}
+                    <div class="gc-card-body">
+                      <span class="gc-date">{item.date}</span>
+                      <h3 class="gc-card-title">
+                        <span class="i18n-zh">{item.titleZh}</span>
+                        <span class="i18n-en">{item.titleEn}</span>
+                      </h3>
+                    </div>
+                  </article>
+                );
+              })}
+            </div>
+          </section>
+        );
+      })}
+    </div>
+  </div>
+</section>
+
+<!-- 5. Closing CTA (From One Nest to Many) -->
+<section class="section gc-cta-section" aria-labelledby="gc-cta-heading">
+  <div class="container">
+    <div class="gc-cta-card">
+      <div class="gc-cta-copy">
+        <span class="gc-hero-eyebrow">FROM ONE NEST TO MANY</span>
+        <h2 id="gc-cta-heading" class="gc-cta-title">
+          <span class="i18n-zh">從一個巢出發，遍及整片森林</span>
+          <span class="i18n-en">From One Nest to Many</span>
+        </h2>
+        <p class="gc-cta-desc">
+          <span class="i18n-zh">歡迎世界各地與台灣各校的機器人隊伍與我們交流合作。</span>
+          <span class="i18n-en">Teams and schools from Taiwan and around the world are welcome to connect and exchange with us.</span>
+        </p>
+      </div>
+      <div class="gc-cta-actions">
+        <a href="/contact-us" class="btn btn-primary gc-cta-btn">
+          <span class="i18n-zh">聯絡我們</span>
+          <span class="i18n-en">Contact Us</span>
+        </a>
+        <a href="/impact" class="btn btn-outline gc-cta-btn">
+          <span class="i18n-zh">返回社會影響總覽</span>
+          <span class="i18n-en">Back to Impact</span>
+        </a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+  const chips = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-gc-filter]'));
+  const cards = Array.from(document.querySelectorAll<HTMLElement>('[data-gc-card]'));
+  const groups = Array.from(document.querySelectorAll<HTMLElement>('[data-gc-group]'));
+  const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  function applyFilter(selected: string) {
+    chips.forEach((chip) => {
+      const active = chip.dataset.gcFilter === selected;
+      chip.classList.toggle('is-active', active);
+      chip.setAttribute('aria-pressed', active ? 'true' : 'false');
+    });
+
+    cards.forEach((card) => {
+      const match = selected === 'all' || card.dataset.gcCategory === selected;
+      if (prefersReduced) {
+        card.classList.remove('is-fading');
+        card.hidden = !match;
+        return;
+      }
+      if (match) {
+        card.hidden = false;
+        requestAnimationFrame(() => card.classList.remove('is-fading'));
+      } else {
+        card.classList.add('is-fading');
+        window.setTimeout(() => {
+          if (card.classList.contains('is-fading')) {
+            card.hidden = true;
+          }
+        }, 200);
+      }
+    });
+
+    groups.forEach((group) => {
+      const match = selected === 'all' || group.dataset.gcGroup === selected;
+      if (prefersReduced) {
+        group.hidden = !match;
+      } else if (match) {
+        group.hidden = false;
+      } else {
+        window.setTimeout(() => {
+          const anyVisible = Array.from(group.querySelectorAll<HTMLElement>('[data-gc-card]')).some(
+            (c) => !c.classList.contains('is-fading')
+          );
+          if (!anyVisible) group.hidden = true;
+        }, 210);
+      }
+    });
+  }
+
+  chips.forEach((chip) => {
+    chip.addEventListener('click', () => {
+      const filter = chip.dataset.gcFilter || 'all';
+      applyFilter(filter);
+    });
+  });
+</script>
+
+<style>
+  /* Hero */
+  .gc-hero {
+    position: relative;
+    width: 100%;
+    height: clamp(440px, 60svh, 640px);
+    overflow: hidden;
+    display: flex;
+    align-items: flex-end;
+    background-color: #0E0C0B;
+  }
+
+  .gc-hero-media {
+    position: absolute;
+    inset: 0;
+  }
+
+  .gc-hero-img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center 28%;
+    display: block;
+  }
+
+  .gc-hero-scrim {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    background: linear-gradient(
+      to top,
+      rgba(14, 12, 11, 0.92) 0%,
+      rgba(14, 12, 11, 0.56) 45%,
+      rgba(14, 12, 11, 0.25) 100%
+    );
+    pointer-events: none;
+  }
+
+  .gc-hero-inner {
+    position: relative;
+    z-index: 2;
+    padding-top: 64px;
+    padding-bottom: 48px;
+  }
+
+  .gc-hero-eyebrow {
+    display: inline-block;
+    font-family: var(--font-display);
+    font-size: 0.8rem;
+    font-weight: 700;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--color-accent);
+    margin-bottom: 10px;
+  }
+
+  .gc-hero-title {
+    margin: 0 0 10px;
+    font-family: var(--font-display);
+    font-size: clamp(2.1rem, 4.8vw, 3.6rem);
+    font-weight: 800;
+    font-style: italic;
+    line-height: 1.08;
+    letter-spacing: -0.02em;
+    color: #FFFFFF;
+  }
+
+  .gc-hero-subtitle {
+    margin: 0;
+    font-size: clamp(1rem, 1.4vw, 1.2rem);
+    font-weight: 600;
+    color: rgba(255, 255, 255, 0.9);
+  }
+
+  /* Main Section */
+  .gc-section {
+    padding-top: 48px;
+    padding-bottom: 56px;
+  }
+
+  .gc-intro {
+    max-width: 760px;
+    margin: 0 0 28px;
+    font-size: 1.05rem;
+    line-height: 1.78;
+    color: rgba(255, 255, 255, 0.88);
+  }
+
+  /* Filter Chips */
+  .gc-filter-wrap {
+    margin-bottom: 32px;
+  }
+
+  .gc-filters {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    overflow-x: auto;
+    padding-bottom: 4px;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .gc-filters::-webkit-scrollbar {
+    display: none;
+  }
+
+  .gc-chip {
+    min-height: 44px;
+    padding: 0 18px;
+    border-radius: 999px;
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    background-color: var(--color-card);
+    color: var(--color-text-muted);
+    font-size: 0.9rem;
+    font-weight: 600;
+    white-space: nowrap;
+    flex-shrink: 0;
+    transition:
+      background-color 180ms cubic-bezier(0.16, 1, 0.3, 1),
+      border-color 180ms cubic-bezier(0.16, 1, 0.3, 1),
+      color 180ms cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  .gc-chip:hover {
+    border-color: rgba(242, 153, 68, 0.6);
+    color: var(--color-text);
+  }
+
+  .gc-chip.is-active {
+    background-color: var(--color-accent);
+    border-color: var(--color-accent);
+    color: var(--color-on-accent);
+    font-weight: 700;
+  }
+
+  .gc-chip:focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 2px;
+  }
+
+  /* Featured Full-Width Card */
+  .gc-featured-card {
+    display: grid;
+    grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+    border-radius: 16px;
+    overflow: hidden;
+    background-color: var(--color-card);
+    border: 1px solid rgba(242, 153, 68, 0.35);
+    margin-bottom: 52px;
+    opacity: 1;
+    transition:
+      opacity 220ms cubic-bezier(0.16, 1, 0.3, 1),
+      transform 220ms cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  .gc-featured-media {
+    aspect-ratio: 3 / 2;
+    overflow: hidden;
+    background-color: #0E0C0B;
+  }
+
+  .gc-featured-body {
+    padding: 32px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 14px;
+  }
+
+  .gc-featured-meta {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+
+  .gc-badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 3px 10px;
+    border-radius: 999px;
+    background-color: var(--color-accent);
+    color: var(--color-on-accent);
+    font-size: 0.74rem;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+  }
+
+  .gc-featured-title {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: clamp(1.35rem, 2.2vw, 1.85rem);
+    font-weight: 800;
+    line-height: 1.35;
+    color: var(--color-text);
+  }
+
+  /* Groups & Cards */
+  .gc-groups {
+    display: flex;
+    flex-direction: column;
+    gap: 56px;
+  }
+
+  .gc-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 20px;
+  }
+
+  .gc-card {
+    display: flex;
+    flex-direction: column;
+    border-radius: 12px;
+    overflow: hidden;
+    background-color: var(--color-card);
+    border: 1px solid var(--color-card-border);
+    opacity: 1;
+    transition:
+      opacity 220ms cubic-bezier(0.16, 1, 0.3, 1),
+      transform 220ms cubic-bezier(0.16, 1, 0.3, 1),
+      border-color 180ms cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  .gc-card.is-fading,
+  .gc-featured-card.is-fading {
+    opacity: 0;
+    transform: translateY(6px);
+    pointer-events: none;
+  }
+
+  .gc-card[hidden],
+  .gc-featured-card[hidden],
+  .gc-group[hidden] {
+    display: none;
+  }
+
+  .gc-card:hover {
+    border-color: rgba(242, 153, 68, 0.4);
+  }
+
+  .gc-card-media {
+    aspect-ratio: 3 / 2;
+    overflow: hidden;
+    background-color: #0E0C0B;
+  }
+
+  .gc-card-img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center 35%;
+    display: block;
+  }
+
+  .gc-card-body {
+    padding: 16px 18px 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .gc-date {
+    font-family: var(--font-display);
+    font-size: 0.8rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    color: var(--color-accent);
+  }
+
+  .gc-card-title {
+    margin: 0;
+    font-size: 0.98rem;
+    font-weight: 700;
+    line-height: 1.5;
+    color: var(--color-text);
+  }
+
+  /* Closing CTA */
+  .gc-cta-section {
+    padding-top: 24px;
+    padding-bottom: 72px;
+  }
+
+  .gc-cta-card {
+    padding: 36px 40px;
+    border-radius: 16px;
+    background-color: var(--color-card);
+    border: 1px solid rgba(242, 153, 68, 0.25);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 24px;
+  }
+
+  .gc-cta-title {
+    margin: 0 0 8px;
+    font-family: var(--font-display);
+    font-size: clamp(1.5rem, 2.5vw, 2rem);
+    font-weight: 800;
+    font-style: italic;
+    color: var(--color-text);
+  }
+
+  .gc-cta-desc {
+    margin: 0;
+    color: var(--color-text-muted);
+    font-size: 0.96rem;
+  }
+
+  .gc-cta-actions {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+
+  .gc-cta-btn {
+    min-height: 44px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .gc-chip,
+    .gc-card,
+    .gc-featured-card {
+      transition: none;
+    }
+
+    .gc-card.is-fading,
+    .gc-featured-card.is-fading {
+      transform: none;
+    }
+  }
+
+  @media (max-width: 1024px) {
+    .gc-featured-card {
+      grid-template-columns: 1fr;
+    }
+
+    .gc-featured-body {
+      padding: 24px;
+    }
+
+    .gc-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (max-width: 640px) {
+    .gc-hero {
+      height: clamp(360px, 52svh, 460px);
+    }
+
+    .gc-hero-inner {
+      padding-bottom: 28px;
+    }
+
+    .gc-grid {
+      grid-template-columns: 1fr;
+      gap: 16px;
+    }
+
+    .gc-cta-card {
+      padding: 24px 20px;
+    }
+  }
+</style>
