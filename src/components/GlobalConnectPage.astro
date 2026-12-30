@@ -167,7 +167,7 @@ for (const entry of GLOBAL_CONNECT_ENTRIES) {
                 const media = entryMedia.get(item.id);
                 const img = media?.cover ?? null;
                 const album = media?.album ?? [];
-                const hasAlbum = album.length > 0;
+                const hasLightbox = album.length > 1;
                 return (
                   <article
                     id={`gc-entry-${item.id}`}
@@ -175,7 +175,7 @@ for (const entry of GLOBAL_CONNECT_ENTRIES) {
                     data-gc-card
                     data-gc-category={item.category}
                   >
-                    {hasAlbum && img ? (
+                    {hasLightbox && img ? (
                       <button
                         type="button"
                         class="gc-card-trigger"
@@ -207,6 +207,29 @@ for (const entry of GLOBAL_CONNECT_ENTRIES) {
                           </h3>
                         </div>
                       </button>
+                    ) : img ? (
+                      <div class="gc-card-static">
+                        <div class="gc-card-media">
+                          <Image
+                            src={img}
+                            alt={item.titleEn}
+                            widths={[480, 760, 1080]}
+                            sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
+                            quality={82}
+                            format="webp"
+                            loading="lazy"
+                            decoding="async"
+                            class="gc-card-img"
+                          />
+                        </div>
+                        <div class="gc-card-body">
+                          <span class="gc-date">{item.date}</span>
+                          <h3 class="gc-card-title">
+                            <span class="i18n-zh">{item.titleZh}</span>
+                            <span class="i18n-en">{item.titleEn}</span>
+                          </h3>
+                        </div>
+                      </div>
                     ) : (
                       <div class="gc-card-static">
                         <div class="gc-card-body">

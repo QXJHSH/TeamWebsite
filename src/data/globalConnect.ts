@@ -207,9 +207,9 @@ export const GLOBAL_CONNECT_ENTRIES: GlobalConnectEntry[] = [
   {
     "id": "20260906_tas",
     "date": "2026/09/06",
-    "category": "welcoming",
-    "titleZh": "台北美國學校交流研討會",
-    "titleEn": "Exchange seminar with Taipei American School.",
+    "category": "taiwan",
+    "titleZh": "參加台北美國學校交流研討會",
+    "titleEn": "Joined an exchange seminar at Taipei American School.",
     "photo": "01_Impact/05_交流參訪/照片/20260906_tas/01.jpg",
     "album": [
       "01_Impact/05_交流參訪/照片/20260906_tas/01.jpg",
