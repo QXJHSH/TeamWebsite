@@ -25,8 +25,8 @@ export interface GlobalConnectEntry {
 export const GLOBAL_CONNECT_HERO_PHOTO = '01_Impact/05_交流參訪/照片/hero.jpg';
 
 export const GLOBAL_CONNECT_INTRO = {
-  zh: '從錦和出發，我們展翅出巢、敞巢迎賓、跨洋連線，並持續串連全台各校——累積 30 場國內外團隊交流。',
-  en: "From Jinhe, we go global, welcome the world, connect online, and keep exchanging across Taiwan—30 exchanges connecting one nest's experience to many more teams.",
+  zh: '從錦和高中出發，我們進行海外交流、接待外賓、線上交流與國內交流，累積 30 場與各校及機器人隊伍的互動。',
+  en: 'From Jinhe High School, we visit teams abroad, host international visitors, connect through video calls, and exchange with schools across Taiwan—30 exchanges in total.',
 };
 
 export const GLOBAL_CONNECT_FILTERS: Array<{
@@ -35,10 +35,10 @@ export const GLOBAL_CONNECT_FILTERS: Array<{
   en: string;
 }> = [
   { id: 'all', zh: '全部', en: 'All' },
-  { id: 'going-global', zh: '展翅出巢', en: 'Going Global' },
-  { id: 'welcoming', zh: '敞巢迎賓', en: 'Welcoming the World' },
-  { id: 'online', zh: '跨洋連線', en: 'Online Exchanges' },
-  { id: 'taiwan', zh: '串連全台', en: 'Across Taiwan' },
+  { id: 'going-global', zh: '海外交流', en: 'Overseas Exchanges' },
+  { id: 'welcoming', zh: '接待外賓', en: 'Hosting International Visitors' },
+  { id: 'online', zh: '線上交流', en: 'Online Exchanges' },
+  { id: 'taiwan', zh: '國內交流', en: 'Domestic Exchanges' },
 ];
 
 export const GLOBAL_CONNECT_GROUPS: Array<{
@@ -46,11 +46,41 @@ export const GLOBAL_CONNECT_GROUPS: Array<{
   eyebrow: string;
   zh: string;
   en: string;
+  subtitleZh: string;
+  subtitleEn: string;
 }> = [
-  { id: 'going-global', eyebrow: 'GOING GLOBAL', zh: '展翅出巢', en: 'Going Global' },
-  { id: 'welcoming', eyebrow: 'WELCOMING THE WORLD', zh: '敞巢迎賓', en: 'Welcoming the World' },
-  { id: 'online', eyebrow: 'ONLINE EXCHANGES', zh: '跨洋連線', en: 'Online Exchanges' },
-  { id: 'taiwan', eyebrow: 'ACROSS TAIWAN', zh: '串連全台', en: 'Across Taiwan' },
+  {
+    id: 'going-global',
+    eyebrow: 'OVERSEAS EXCHANGES',
+    zh: '海外交流',
+    en: 'Overseas Exchanges',
+    subtitleZh: '到海外拜訪 FRC 隊伍、學校與企業，交流機器人設計與團隊經營。',
+    subtitleEn: 'Visiting FRC teams, schools and companies abroad to exchange ideas on robot design and team building.',
+  },
+  {
+    id: 'welcoming',
+    eyebrow: 'HOSTING INTERNATIONAL VISITORS',
+    zh: '接待外賓',
+    en: 'Hosting International Visitors',
+    subtitleZh: '邀請海外師生到錦和高中參訪，一起交流與實作。',
+    subtitleEn: 'Hosting students and teachers from abroad at Jinhe High School for exchange and hands-on activities.',
+  },
+  {
+    id: 'online',
+    eyebrow: 'ONLINE EXCHANGES',
+    zh: '線上交流',
+    en: 'Online Exchanges',
+    subtitleZh: '透過視訊和海外隊伍分享經驗。',
+    subtitleEn: 'Sharing experience with teams overseas through video calls.',
+  },
+  {
+    id: 'taiwan',
+    eyebrow: 'DOMESTIC EXCHANGES',
+    zh: '國內交流',
+    en: 'Domestic Exchanges',
+    subtitleZh: '和台灣各地的學校、隊伍與企業互相學習。',
+    subtitleEn: 'Learning together with schools, teams and companies across Taiwan.',
+  },
 ];
 
 export const GLOBAL_CONNECT_FEATURED: GlobalConnectEntry = {
@@ -83,7 +113,6 @@ export const GLOBAL_CONNECT_ENTRIES: GlobalConnectEntry[] = [
     "photo": "01_Impact/05_交流參訪/照片/20260609_westlake/01.jpg",
     "album": [
       "01_Impact/05_交流參訪/照片/20260609_westlake/01.jpg",
-      "01_Impact/05_交流參訪/照片/20260609_westlake/02.jpg",
       "01_Impact/05_交流參訪/照片/20260609_westlake/03.jpg",
       "01_Impact/05_交流參訪/照片/20260609_westlake/04.jpg",
       "01_Impact/05_交流參訪/照片/20260609_westlake/05.jpg"
@@ -95,16 +124,12 @@ export const GLOBAL_CONNECT_ENTRIES: GlobalConnectEntry[] = [
     "category": "going-global",
     "titleZh": "美國｜NASA 與 FRC 118 參訪",
     "titleEn": "Visit to NASA and FRC 118.",
-    "photo": "01_Impact/05_交流參訪/照片/20260504_nasa118/01.jpg",
+    "photo": "01_Impact/05_交流參訪/照片/20260504_nasa118/03.jpg",
     "album": [
-      "01_Impact/05_交流參訪/照片/20260504_nasa118/01.jpg",
-      "01_Impact/05_交流參訪/照片/20260504_nasa118/02.jpg",
       "01_Impact/05_交流參訪/照片/20260504_nasa118/03.jpg",
-      "01_Impact/05_交流參訪/照片/20260504_nasa118/04.jpg",
+      "01_Impact/05_交流參訪/照片/20260504_nasa118/01.jpg",
       "01_Impact/05_交流參訪/照片/20260504_nasa118/05.jpg",
-      "01_Impact/05_交流參訪/照片/20260504_nasa118/06.jpg",
-      "01_Impact/05_交流參訪/照片/20260504_nasa118/07.jpg",
-      "01_Impact/05_交流參訪/照片/20260504_nasa118/08.jpg"
+      "01_Impact/05_交流參訪/照片/20260504_nasa118/07.jpg"
     ]
   },
   {
@@ -113,16 +138,14 @@ export const GLOBAL_CONNECT_ENTRIES: GlobalConnectEntry[] = [
     "category": "going-global",
     "titleZh": "美國｜FRC 127 場地借用與測試",
     "titleEn": "Field access and robot testing with FRC 127.",
-    "photo": "01_Impact/05_交流參訪/照片/20260429_frc127/01.jpg",
+    "photo": "01_Impact/05_交流參訪/照片/20260429_frc127/03.jpg",
     "album": [
+      "01_Impact/05_交流參訪/照片/20260429_frc127/03.jpg",
       "01_Impact/05_交流參訪/照片/20260429_frc127/01.jpg",
       "01_Impact/05_交流參訪/照片/20260429_frc127/02.jpg",
-      "01_Impact/05_交流參訪/照片/20260429_frc127/03.jpg",
-      "01_Impact/05_交流參訪/照片/20260429_frc127/04.jpg",
       "01_Impact/05_交流參訪/照片/20260429_frc127/05.jpg",
       "01_Impact/05_交流參訪/照片/20260429_frc127/06.jpg",
-      "01_Impact/05_交流參訪/照片/20260429_frc127/07.jpg",
-      "01_Impact/05_交流參訪/照片/20260429_frc127/08.jpg"
+      "01_Impact/05_交流參訪/照片/20260429_frc127/07.jpg"
     ]
   },
   {
@@ -134,7 +157,6 @@ export const GLOBAL_CONNECT_ENTRIES: GlobalConnectEntry[] = [
     "photo": "01_Impact/05_交流參訪/照片/20260306_frc2996/01.jpg",
     "album": [
       "01_Impact/05_交流參訪/照片/20260306_frc2996/01.jpg",
-      "01_Impact/05_交流參訪/照片/20260306_frc2996/02.jpg",
       "01_Impact/05_交流參訪/照片/20260306_frc2996/03.jpg",
       "01_Impact/05_交流參訪/照片/20260306_frc2996/04.jpg",
       "01_Impact/05_交流參訪/照片/20260306_frc2996/05.jpg",
@@ -154,33 +176,14 @@ export const GLOBAL_CONNECT_ENTRIES: GlobalConnectEntry[] = [
       "zh": "先前：線上交流 →",
       "en": "Earlier: Online exchange →"
     },
-    "photo": "01_Impact/05_交流參訪/照片/20260305_frc1339/01.jpg",
+    "photo": "01_Impact/05_交流參訪/照片/20260305_frc1339/03.jpg",
     "album": [
+      "01_Impact/05_交流參訪/照片/20260305_frc1339/03.jpg",
       "01_Impact/05_交流參訪/照片/20260305_frc1339/01.jpg",
       "01_Impact/05_交流參訪/照片/20260305_frc1339/02.jpg",
-      "01_Impact/05_交流參訪/照片/20260305_frc1339/03.jpg",
       "01_Impact/05_交流參訪/照片/20260305_frc1339/04.jpg",
-      "01_Impact/05_交流參訪/照片/20260305_frc1339/05.jpg",
       "01_Impact/05_交流參訪/照片/20260305_frc1339/06.jpg",
-      "01_Impact/05_交流參訪/照片/20260305_frc1339/07.jpg",
       "01_Impact/05_交流參訪/照片/20260305_frc1339/08.jpg"
-    ]
-  },
-  {
-    "id": "20251218_okinawa",
-    "date": "2025/12/18",
-    "category": "going-global",
-    "titleZh": "日本沖繩｜向陽高校參訪交流",
-    "titleEn": "Exchange visit with Koyo High School, Okinawa.",
-    "photo": "01_Impact/05_交流參訪/照片/20251218_okinawa/01.jpg",
-    "album": [
-      "01_Impact/05_交流參訪/照片/20251218_okinawa/01.jpg",
-      "01_Impact/05_交流參訪/照片/20251218_okinawa/02.jpg",
-      "01_Impact/05_交流參訪/照片/20251218_okinawa/03.jpg",
-      "01_Impact/05_交流參訪/照片/20251218_okinawa/04.jpg",
-      "01_Impact/05_交流參訪/照片/20251218_okinawa/05.jpg",
-      "01_Impact/05_交流參訪/照片/20251218_okinawa/06.jpg",
-      "01_Impact/05_交流參訪/照片/20251218_okinawa/07.jpg"
     ]
   },
   {
@@ -212,7 +215,6 @@ export const GLOBAL_CONNECT_ENTRIES: GlobalConnectEntry[] = [
       "01_Impact/05_交流參訪/照片/20260906_tas/01.jpg",
       "01_Impact/05_交流參訪/照片/20260906_tas/02.jpg",
       "01_Impact/05_交流參訪/照片/20260906_tas/03.jpg",
-      "01_Impact/05_交流參訪/照片/20260906_tas/04.jpg",
       "01_Impact/05_交流參訪/照片/20260906_tas/05.jpg",
       "01_Impact/05_交流參訪/照片/20260906_tas/06.jpg",
       "01_Impact/05_交流參訪/照片/20260906_tas/07.jpg"
@@ -229,7 +231,6 @@ export const GLOBAL_CONNECT_ENTRIES: GlobalConnectEntry[] = [
       "01_Impact/05_交流參訪/照片/20260822_vietnam/01.jpg",
       "01_Impact/05_交流參訪/照片/20260822_vietnam/02.jpg",
       "01_Impact/05_交流參訪/照片/20260822_vietnam/03.jpg",
-      "01_Impact/05_交流參訪/照片/20260822_vietnam/04.jpg",
       "01_Impact/05_交流參訪/照片/20260822_vietnam/05.jpg",
       "01_Impact/05_交流參訪/照片/20260822_vietnam/06.jpg",
       "01_Impact/05_交流參訪/照片/20260822_vietnam/07.jpg",
@@ -255,6 +256,23 @@ export const GLOBAL_CONNECT_ENTRIES: GlobalConnectEntry[] = [
     ]
   },
   {
+    "id": "20251218_okinawa",
+    "date": "2025/12/18",
+    "category": "welcoming",
+    "titleZh": "沖繩向陽高校師生來校參訪交流",
+    "titleEn": "Students and teachers from Koyo High School, Okinawa visited Jinhe High School for an exchange.",
+    "photo": "01_Impact/05_交流參訪/照片/20251218_okinawa/01.jpg",
+    "album": [
+      "01_Impact/05_交流參訪/照片/20251218_okinawa/01.jpg",
+      "01_Impact/05_交流參訪/照片/20251218_okinawa/02.jpg",
+      "01_Impact/05_交流參訪/照片/20251218_okinawa/03.jpg",
+      "01_Impact/05_交流參訪/照片/20251218_okinawa/04.jpg",
+      "01_Impact/05_交流參訪/照片/20251218_okinawa/05.jpg",
+      "01_Impact/05_交流參訪/照片/20251218_okinawa/06.jpg",
+      "01_Impact/05_交流參訪/照片/20251218_okinawa/07.jpg"
+    ]
+  },
+  {
     "id": "20251126_ph_workshop",
     "date": "2025/11/26",
     "category": "welcoming",
@@ -277,16 +295,14 @@ export const GLOBAL_CONNECT_ENTRIES: GlobalConnectEntry[] = [
     "category": "welcoming",
     "titleZh": "泰國與菲律賓團隊參訪",
     "titleEn": "Visit from teams from Thailand and the Philippines.",
-    "photo": "01_Impact/05_交流參訪/照片/20251114_th_ph/01.jpg",
+    "photo": "01_Impact/05_交流參訪/照片/20251114_th_ph/08.jpg",
     "album": [
-      "01_Impact/05_交流參訪/照片/20251114_th_ph/01.jpg",
+      "01_Impact/05_交流參訪/照片/20251114_th_ph/08.jpg",
       "01_Impact/05_交流參訪/照片/20251114_th_ph/02.jpg",
-      "01_Impact/05_交流參訪/照片/20251114_th_ph/03.jpg",
       "01_Impact/05_交流參訪/照片/20251114_th_ph/04.jpg",
       "01_Impact/05_交流參訪/照片/20251114_th_ph/05.jpg",
       "01_Impact/05_交流參訪/照片/20251114_th_ph/06.jpg",
-      "01_Impact/05_交流參訪/照片/20251114_th_ph/07.jpg",
-      "01_Impact/05_交流參訪/照片/20251114_th_ph/08.jpg"
+      "01_Impact/05_交流參訪/照片/20251114_th_ph/07.jpg"
     ]
   },
   {
@@ -334,7 +350,6 @@ export const GLOBAL_CONNECT_ENTRIES: GlobalConnectEntry[] = [
     "album": [
       "01_Impact/05_交流參訪/照片/20260208_frc4550/01.jpg",
       "01_Impact/05_交流參訪/照片/20260208_frc4550/02.jpg",
-      "01_Impact/05_交流參訪/照片/20260208_frc4550/03.jpg",
       "01_Impact/05_交流參訪/照片/20260208_frc4550/04.jpg",
       "01_Impact/05_交流參訪/照片/20260208_frc4550/05.jpg",
       "01_Impact/05_交流參訪/照片/20260208_frc4550/06.jpg"
@@ -367,8 +382,14 @@ export const GLOBAL_CONNECT_ENTRIES: GlobalConnectEntry[] = [
     "category": "online",
     "titleZh": "與 FRC 11479 線上交流",
     "titleEn": "Online exchange with FRC 11479.",
-    "photo": null,
-    "album": []
+    "photo": "01_Impact/05_交流參訪/照片/20260206_frc11479/01.jpg",
+    "album": [
+      "01_Impact/05_交流參訪/照片/20260206_frc11479/01.jpg",
+      "01_Impact/05_交流參訪/照片/20260206_frc11479/02.jpg",
+      "01_Impact/05_交流參訪/照片/20260206_frc11479/03.jpg",
+      "01_Impact/05_交流參訪/照片/20260206_frc11479/04.jpg",
+      "01_Impact/05_交流參訪/照片/20260206_frc11479/05.jpg"
+    ]
   },
   {
     "id": "20250213_frc9085",
@@ -392,10 +413,10 @@ export const GLOBAL_CONNECT_ENTRIES: GlobalConnectEntry[] = [
     "category": "taiwan",
     "titleZh": "大安高工交流",
     "titleEn": "Exchange with Ta-An Vocational High School.",
-    "photo": "01_Impact/05_交流參訪/照片/20261208_taan/01.jpg",
+    "photo": "01_Impact/05_交流參訪/照片/20261208_taan/02.jpg",
     "album": [
-      "01_Impact/05_交流參訪/照片/20261208_taan/01.jpg",
       "01_Impact/05_交流參訪/照片/20261208_taan/02.jpg",
+      "01_Impact/05_交流參訪/照片/20261208_taan/01.jpg",
       "01_Impact/05_交流參訪/照片/20261208_taan/03.jpg",
       "01_Impact/05_交流參訪/照片/20261208_taan/04.jpg",
       "01_Impact/05_交流參訪/照片/20261208_taan/05.jpg",
@@ -412,10 +433,7 @@ export const GLOBAL_CONNECT_ENTRIES: GlobalConnectEntry[] = [
     "titleEn": "Exchange with FRC 11177, Xinzhuang High School.",
     "photo": "01_Impact/05_交流參訪/照片/20261207_xinzhuang/01.jpg",
     "album": [
-      "01_Impact/05_交流參訪/照片/20261207_xinzhuang/01.jpg",
-      "01_Impact/05_交流參訪/照片/20261207_xinzhuang/02.jpg",
-      "01_Impact/05_交流參訪/照片/20261207_xinzhuang/03.jpg",
-      "01_Impact/05_交流參訪/照片/20261207_xinzhuang/04.jpg"
+      "01_Impact/05_交流參訪/照片/20261207_xinzhuang/01.jpg"
     ]
   },
   {
@@ -463,7 +481,6 @@ export const GLOBAL_CONNECT_ENTRIES: GlobalConnectEntry[] = [
     "photo": "01_Impact/05_交流參訪/照片/20260606_pancolour/01.jpg",
     "album": [
       "01_Impact/05_交流參訪/照片/20260606_pancolour/01.jpg",
-      "01_Impact/05_交流參訪/照片/20260606_pancolour/02.jpg",
       "01_Impact/05_交流參訪/照片/20260606_pancolour/03.jpg",
       "01_Impact/05_交流參訪/照片/20260606_pancolour/04.jpg",
       "01_Impact/05_交流參訪/照片/20260606_pancolour/05.jpg",
@@ -481,7 +498,6 @@ export const GLOBAL_CONNECT_ENTRIES: GlobalConnectEntry[] = [
     "photo": "01_Impact/05_交流參訪/照片/20260222_frc9501/01.jpg",
     "album": [
       "01_Impact/05_交流參訪/照片/20260222_frc9501/01.jpg",
-      "01_Impact/05_交流參訪/照片/20260222_frc9501/02.jpg",
       "01_Impact/05_交流參訪/照片/20260222_frc9501/03.jpg",
       "01_Impact/05_交流參訪/照片/20260222_frc9501/04.jpg",
       "01_Impact/05_交流參訪/照片/20260222_frc9501/05.jpg",
@@ -502,8 +518,7 @@ export const GLOBAL_CONNECT_ENTRIES: GlobalConnectEntry[] = [
       "01_Impact/05_交流參訪/照片/20250920_chiayi/04.jpg",
       "01_Impact/05_交流參訪/照片/20250920_chiayi/05.jpg",
       "01_Impact/05_交流參訪/照片/20250920_chiayi/06.jpg",
-      "01_Impact/05_交流參訪/照片/20250920_chiayi/07.jpg",
-      "01_Impact/05_交流參訪/照片/20250920_chiayi/08.jpg"
+      "01_Impact/05_交流參訪/照片/20250920_chiayi/07.jpg"
     ]
   },
   {
@@ -515,7 +530,6 @@ export const GLOBAL_CONNECT_ENTRIES: GlobalConnectEntry[] = [
     "photo": "01_Impact/05_交流參訪/照片/20250803_mingdao/01.jpg",
     "album": [
       "01_Impact/05_交流參訪/照片/20250803_mingdao/01.jpg",
-      "01_Impact/05_交流參訪/照片/20250803_mingdao/02.jpg",
       "01_Impact/05_交流參訪/照片/20250803_mingdao/03.jpg",
       "01_Impact/05_交流參訪/照片/20250803_mingdao/04.jpg",
       "01_Impact/05_交流參訪/照片/20250803_mingdao/05.jpg",
@@ -535,9 +549,7 @@ export const GLOBAL_CONNECT_ENTRIES: GlobalConnectEntry[] = [
       "01_Impact/05_交流參訪/照片/20250614_nanshan/01.jpg",
       "01_Impact/05_交流參訪/照片/20250614_nanshan/02.jpg",
       "01_Impact/05_交流參訪/照片/20250614_nanshan/03.jpg",
-      "01_Impact/05_交流參訪/照片/20250614_nanshan/04.jpg",
       "01_Impact/05_交流參訪/照片/20250614_nanshan/05.jpg",
-      "01_Impact/05_交流參訪/照片/20250614_nanshan/06.jpg",
       "01_Impact/05_交流參訪/照片/20250614_nanshan/07.jpg",
       "01_Impact/05_交流參訪/照片/20250614_nanshan/08.jpg"
     ]
@@ -553,11 +565,8 @@ export const GLOBAL_CONNECT_ENTRIES: GlobalConnectEntry[] = [
       "01_Impact/05_交流參訪/照片/20241221_shulin/01.jpg",
       "01_Impact/05_交流參訪/照片/20241221_shulin/02.jpg",
       "01_Impact/05_交流參訪/照片/20241221_shulin/03.jpg",
-      "01_Impact/05_交流參訪/照片/20241221_shulin/04.jpg",
       "01_Impact/05_交流參訪/照片/20241221_shulin/05.jpg",
-      "01_Impact/05_交流參訪/照片/20241221_shulin/06.jpg",
-      "01_Impact/05_交流參訪/照片/20241221_shulin/07.jpg",
-      "01_Impact/05_交流參訪/照片/20241221_shulin/08.jpg"
+      "01_Impact/05_交流參訪/照片/20241221_shulin/06.jpg"
     ]
   },
   {
@@ -570,12 +579,10 @@ export const GLOBAL_CONNECT_ENTRIES: GlobalConnectEntry[] = [
     "album": [
       "01_Impact/05_交流參訪/照片/20241208_yangming/01.jpg",
       "01_Impact/05_交流參訪/照片/20241208_yangming/02.jpg",
-      "01_Impact/05_交流參訪/照片/20241208_yangming/03.jpg",
       "01_Impact/05_交流參訪/照片/20241208_yangming/04.jpg",
       "01_Impact/05_交流參訪/照片/20241208_yangming/05.jpg",
       "01_Impact/05_交流參訪/照片/20241208_yangming/06.jpg",
-      "01_Impact/05_交流參訪/照片/20241208_yangming/07.jpg",
-      "01_Impact/05_交流參訪/照片/20241208_yangming/08.jpg"
+      "01_Impact/05_交流參訪/照片/20241208_yangming/07.jpg"
     ]
   }
 ];
