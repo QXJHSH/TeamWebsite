@@ -607,6 +607,7 @@ export interface ProgramAlbumEntry {
   photos: ImpactPhotoSlot[];
   sortKeyPrimary: string;
   sortKeySecondary: string;
+  hosted?: boolean;
   card?: ProgramAlbumCard;
 }
 
@@ -820,6 +821,7 @@ export function getProgramPageData(kind: ProgramKind): ProgramPageData {
         const card: ProgramAlbumCard | undefined = nameEn
           ? { tagZh: name, tagEn: nameEn, descZh: '', descEn: '', schoolEn: '' }
           : undefined;
+        const hosted = id.hosted === true;
         albums.push({
           folderName,
           metaPrimary: displayDate,
@@ -831,6 +833,7 @@ export function getProgramPageData(kind: ProgramKind): ProgramPageData {
           photos,
           sortKeyPrimary: kind === 'outreach' ? folderName : rawDate || folderName,
           sortKeySecondary: folderName,
+          hosted: hosted || undefined,
           card,
         });
       } else {

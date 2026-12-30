@@ -1,0 +1,231 @@
+---
+import { Image, getImage } from 'astro:assets';
+import SectionHeader from './SectionHeader.astro';
+import { resolveContentImage } from '../lib/content';
+
+const albumPaths = [
+  '01_Impact/01_學生營隊/國小合作社團/照片/01.jpg',
+  '01_Impact/01_學生營隊/國小合作社團/照片/02.jpg',
+  '01_Impact/01_學生營隊/國小合作社團/照片/03.jpg',
+  '01_Impact/01_學生營隊/國小合作社團/照片/04.jpg',
+  '01_Impact/01_學生營隊/國小合作社團/照片/05.jpg',
+  '01_Impact/01_學生營隊/國小合作社團/照片/06.jpg',
+  '01_Impact/01_學生營隊/國小合作社團/照片/07.jpg',
+];
+
+const cover = resolveContentImage(albumPaths[0]);
+const lbItems: Array<{ full: string; thumb: string }> = [];
+for (const p of albumPaths) {
+  const mod = resolveContentImage(p);
+  if (!mod) continue;
+  const [full, thumb] = await Promise.all([
+    getImage({ src: mod, width: 1600, format: 'webp', quality: 84 }),
+    getImage({ src: mod, width: 160, format: 'webp', quality: 72 }),
+  ]);
+  lbItems.push({ full: full.src, thumb: thumb.src });
+}
+---
+
+<section id="partner-school-clubs" class="section psc-section" aria-labelledby="psc-heading">
+  <div class="container">
+    <SectionHeader
+      eyebrow="PARTNER SCHOOL CLUBS"
+      title={{ zh: '國小合作社團', en: 'Partner School Clubs' }}
+      headingId="psc-heading"
+    />
+
+    <div class="psc-card">
+      <button
+        type="button"
+        class="psc-media-btn"
+        data-b2-open-album
+        data-title-zh="國小合作社團"
+        data-title-en="Partner School Clubs"
+        data-album={JSON.stringify(lbItems)}
+        aria-label={`開啟相簿：國小合作社團（${lbItems.length} 張） / Open album: Partner School Clubs`}
+      >
+        {cover && (
+          <Image
+            src={cover}
+            alt="Partner elementary school students practicing robotics at Jinhe High School"
+            widths={[480, 760, 1080]}
+            sizes="(max-width: 900px) 100vw, 48vw"
+            quality={84}
+            format="webp"
+            loading="lazy"
+            class="psc-img"
+          />
+        )}
+        {lbItems.length > 1 && (
+          <span class="b2-count-badge" aria-hidden="true">📷 {lbItems.length}</span>
+        )}
+      </button>
+
+      <div class="psc-body">
+        <ol class="psc-steps">
+          <li>
+            <span class="psc-step-num" aria-hidden="true">01</span>
+            <p>
+              <span class="i18n-zh">學校與我們約好培訓時間</span>
+              <span class="i18n-en">Schools schedule training sessions with us.</span>
+            </p>
+          </li>
+          <li>
+            <span class="psc-step-num" aria-hidden="true">02</span>
+            <p>
+              <span class="i18n-zh">學生到錦和高中，由團隊帶領機器人培訓</span>
+              <span class="i18n-en">Students come to Jinhe High School for robotics training led by our team.</span>
+            </p>
+          </li>
+          <li>
+            <span class="psc-step-num" aria-hidden="true">03</span>
+            <p>
+              <span class="i18n-zh">不定期安排相關課程，協助學校經營社團</span>
+              <span class="i18n-en">We offer occasional courses and help schools run their own robotics clubs.</span>
+            </p>
+          </li>
+        </ol>
+
+        <p class="psc-closing">
+          <span class="i18n-zh">歡迎各校與我們聯繫，一起規劃適合的合作方式。</span>
+          <span class="i18n-en">Schools interested in this model are welcome to reach out.</span>
+        </p>
+
+        <div class="psc-actions">
+          <a href="/contact-us" class="btn btn-primary psc-btn">
+            <span class="i18n-zh">歡迎學校洽詢合作</span>
+            <span class="i18n-en">Partner With Us</span>
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .psc-section {
+    padding-top: 32px;
+    padding-bottom: 56px;
+  }
+
+  .psc-card {
+    display: grid;
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+    gap: 32px;
+    align-items: center;
+    padding: 28px;
+    border-radius: 16px;
+    background-color: var(--color-card);
+    border: 1px solid var(--color-card-border);
+  }
+
+  .psc-media-btn {
+    position: relative;
+    display: block;
+    width: 100%;
+    aspect-ratio: 3 / 2;
+    border-radius: 12px;
+    overflow: hidden;
+    padding: 0;
+    border: 0;
+    background-color: #0E0C0B;
+    cursor: pointer;
+  }
+
+  .psc-media-btn:focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 2px;
+  }
+
+  .psc-img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+    transition: transform 280ms cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  .psc-media-btn:hover .psc-img {
+    transform: scale(1.03);
+  }
+
+  .b2-count-badge {
+    position: absolute;
+    right: 12px;
+    bottom: 12px;
+    padding: 4px 10px;
+    border-radius: 999px;
+    background-color: rgba(14, 12, 11, 0.85);
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    color: #FFFFFF;
+    font-family: var(--font-display);
+    font-size: 0.78rem;
+    font-weight: 700;
+    pointer-events: none;
+  }
+
+  .psc-body {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+  }
+
+  .psc-steps {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  .psc-steps li {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+  }
+
+  .psc-step-num {
+    flex-shrink: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 30px;
+    height: 26px;
+    padding: 0 6px;
+    border-radius: 6px;
+    background-color: rgba(242, 153, 68, 0.16);
+    color: var(--color-accent);
+    font-family: var(--font-display);
+    font-size: 0.78rem;
+    font-weight: 800;
+  }
+
+  .psc-steps p {
+    margin: 0;
+    font-size: 0.98rem;
+    line-height: 1.55;
+    color: var(--color-text);
+  }
+
+  .psc-closing {
+    margin: 0;
+    padding-top: 12px;
+    border-top: 1px solid rgba(255, 255, 255, 0.1);
+    color: var(--color-text-muted);
+    font-size: 0.94rem;
+    line-height: 1.6;
+  }
+
+  .psc-btn {
+    min-height: 44px;
+  }
+
+  @media (max-width: 900px) {
+    .psc-card {
+      grid-template-columns: 1fr;
+      padding: 20px;
+      gap: 20px;
+    }
+  }
+</style>

@@ -32,6 +32,30 @@
     "營隊": {
       "tag": { "zh": "營隊", "en": "Camp" },
       "desc": { "zh": "", "en": "" }
+    },
+    "發光卡片營隊": {
+      "tag": { "zh": "中和國小 發光卡片營隊", "en": "Light-Up Card Camp at Zhonghe Elementary" },
+      "desc": { "zh": "透過簡單電路與紙卡設計，做出會發光的創意卡片。", "en": "Students combine simple circuits and card design to craft glowing cards." }
+    },
+    "Matrix 營隊": {
+      "tag": { "zh": "花蓮高中 Matrix 營隊", "en": "Matrix Robotics Camp at National Hualien Senior High School" },
+      "desc": { "zh": "動手組裝與程式控制 MATRIX 機器人。", "en": "Hands-on assembly and coding with MATRIX robotics." }
+    },
+    "燈光畫": {
+      "tag": { "zh": "中山國小 燈光畫", "en": "Light Painting at Zhongshan Elementary" },
+      "desc": { "zh": "結合圖案設計與燈條配置，完成發光作品。", "en": "Students design artwork and light strips to finish a glowing frame." }
+    },
+    "扶輪之子 Matrix 機器人營": {
+      "tag": { "zh": "扶輪之子 Matrix 機器人營", "en": "Matrix Robotics Camp for Rotary Scholars" },
+      "desc": { "zh": "從組裝、配線到操控，帶學生體驗 MATRIX 機器人工程。", "en": "Students explore MATRIX robotics engineering from build to control." }
+    },
+    "翻轉燈＋發光卡片": {
+      "tag": { "zh": "集美國小 翻轉燈＋發光卡片", "en": "Flip Lights & Light-Up Cards at Jimei Elementary" },
+      "desc": { "zh": "一次體驗翻轉燈與發光卡片兩項實作課程。", "en": "Two hands-on sessions combining flip lights and light-up cards." }
+    },
+    "Matrix 偏鄉教學": {
+      "tag": { "zh": "欽賢國中 Matrix 偏鄉教學", "en": "MATRIX Rural Outreach at Qinxian Junior High School" },
+      "desc": { "zh": "帶著 MATRIX 機器人前進欽賢國中，進行動手組裝與程式實作。", "en": "Bringing MATRIX robotics to Qinxian Junior High School for hands-on building and coding." }
     }
   },
   "albums": {
@@ -97,6 +121,24 @@
     },
     "20240424_中山國小AI繪圖燈光畫營隊": {
       "desc": { "zh": "用 Copilot 生成圖像，親手組裝燈架與燈條完成燈光畫。", "en": "Kids generate images with Copilot and wire up their own glowing lightbox." }
+    },
+    "20261013_中和國小發光卡片營隊": {
+      "desc": { "zh": "透過簡單電路與紙卡設計，做出會發光的創意卡片。", "en": "Students combine simple circuits and card design to craft glowing cards." }
+    },
+    "20261022_花蓮高中Matrix營隊": {
+      "desc": { "zh": "動手組裝與程式控制 MATRIX 機器人。", "en": "Hands-on assembly and coding with MATRIX robotics." }
+    },
+    "20261209_中山國小燈光畫": {
+      "desc": { "zh": "結合圖案設計與燈條配置，完成發光作品。", "en": "Students design artwork and light strips to finish a glowing frame." }
+    },
+    "20261213_扶輪之子Matrix機器人營": {
+      "desc": { "zh": "從組裝、配線到操控，帶學生體驗 MATRIX 機器人工程。", "en": "Students explore MATRIX robotics engineering from build to control." }
+    },
+    "20261221_集美國小翻轉燈+發光卡片": {
+      "desc": { "zh": "一次體驗翻轉燈與發光卡片兩項實作課程。", "en": "Two hands-on sessions combining flip lights and light-up cards." }
+    },
+    "20261016_欽賢國中Matrix偏鄉教學": {
+      "desc": { "zh": "帶著 MATRIX 機器人前進欽賢國中，進行動手組裝與程式實作。", "en": "Bringing MATRIX robotics to Qinxian Junior High School for hands-on building and coding." }
     }
   },
   "schools": {
@@ -109,6 +151,9 @@
     "新北市信義國小": "Xinyi Elementary School, New Taipei",
     "新北市中山國小": "Zhongshan Elementary School, Banqiao, New Taipei",
     "新北市錦和高中": "Jinhe Senior High School, New Taipei",
-    "臺北市劍潭國小": "Jiantan Elementary School, Taipei"
+    "臺北市劍潭國小": "Jiantan Elementary School, Taipei",
+    "花蓮縣花蓮高中": "National Hualien Senior High School",
+    "集美國小": "Jimei Elementary School, New Taipei",
+    "欽賢國中": "Qinxian Junior High School"
   }
 }

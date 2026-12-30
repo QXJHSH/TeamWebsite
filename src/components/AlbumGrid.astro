@@ -13,6 +13,7 @@ export interface AlbumItem {
   modalMeta?: string;
   descriptionHtml: string;
   photos: ImpactPhotoSlot[];
+  hosted?: boolean;
   card?: ProgramAlbumCard;
 }
 
@@ -189,6 +190,15 @@ const serializedItems = await Promise.all(
                             </svg>
                           </span>
                         )}
+                        {item.hosted && (
+                          <span class="album-hosted-badge">
+                            <span class="i18n-zh">主辦</span>
+                            <span class="i18n-en">Hosted</span>
+                          </span>
+                        )}
+                        {photoCount > 1 && (
+                          <span class="album-count-badge" aria-hidden="true">📷 {photoCount}</span>
+                        )}
                       </span>
                       <span class="album-ring-scrim" aria-hidden="true"></span>
                       <span class="album-ring-panel">
@@ -294,6 +304,19 @@ const serializedItems = await Promise.all(
                     item.name
                   )}
                 </span>
+                {(item.hosted || photoCount > 1) && (
+                  <span class="activity-badges-row">
+                    {item.hosted && (
+                      <span class="activity-hosted-pill">
+                        <span class="i18n-zh">主辦</span>
+                        <span class="i18n-en">Hosted</span>
+                      </span>
+                    )}
+                    {photoCount > 1 && (
+                      <span class="activity-count-pill" aria-hidden="true">📷 {photoCount}</span>
+                    )}
+                  </span>
+                )}
               </div>
             </button>
           ))}
@@ -2439,5 +2462,69 @@ const serializedItems = await Promise.all(
     .album-ring-view.is-flat-strip .album-ring {
       scroll-behavior: auto;
     }
+  }
+  .album-hosted-badge {
+    position: absolute;
+    top: 10px;
+    left: 10px;
+    z-index: 3;
+    padding: 4px 10px;
+    border-radius: 999px;
+    background-color: var(--color-accent);
+    color: var(--color-on-accent);
+    font-family: var(--font-display);
+    font-size: 0.72rem;
+    font-weight: 800;
+    letter-spacing: 0.04em;
+    line-height: 1.2;
+    pointer-events: none;
+  }
+
+  .album-count-badge {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    z-index: 3;
+    padding: 4px 9px;
+    border-radius: 999px;
+    background-color: rgba(14, 12, 11, 0.84);
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    color: #FFFFFF;
+    font-family: var(--font-display);
+    font-size: 0.72rem;
+    font-weight: 700;
+    line-height: 1.2;
+    pointer-events: none;
+  }
+
+  .activity-badges-row {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 6px;
+    flex-wrap: wrap;
+  }
+
+  .activity-hosted-pill {
+    display: inline-flex;
+    align-items: center;
+    padding: 2px 9px;
+    border-radius: 999px;
+    background-color: var(--color-accent);
+    color: var(--color-on-accent);
+    font-size: 0.72rem;
+    font-weight: 800;
+    letter-spacing: 0.04em;
+  }
+
+  .activity-count-pill {
+    display: inline-flex;
+    align-items: center;
+    padding: 2px 8px;
+    border-radius: 999px;
+    background-color: rgba(255, 255, 255, 0.08);
+    color: rgba(255, 255, 255, 0.82);
+    font-size: 0.72rem;
+    font-weight: 700;
   }
 </style>

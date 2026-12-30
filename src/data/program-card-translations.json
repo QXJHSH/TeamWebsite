@@ -44,7 +44,13 @@
       "en": "Junior High Tech Workshop: Interactive Sound-Light Build"
     },
     "20241213_光復國小教師研習": {
-      "en": "Teacher Workshop — Guangfu Elementary School"
+      "en": "Cliff-Avoiding Robot Car at Guangfu Elementary"
+    },
+    "20251227_新北市FRC共同培訓—視覺辨識研習": {
+      "en": "New Taipei FRC Joint Training: Vision Recognition Workshop"
+    },
+    "20261114_FTC競賽新北共同培訓-底盤及鏡頭控制": {
+      "en": "New Taipei FTC Joint Training: Drivetrain & Camera Control"
     },
     "20250402_錦和國小 生成式 AI × 教學創新": {
       "en": "Jinhe Elementary: Generative AI × Teaching Innovation"
@@ -199,6 +205,9 @@
     },
     "20261114_教育科技展 STEAM 手作活動": {
       "en": "EdTech Taiwan STEAM Hands-On Booth"
+    },
+    "20261116_新北市AIFRC科技人才鏈結儀式": {
+      "en": "AIxFRC Tech Talent Center Launch Ceremony"
     }
   }
 }

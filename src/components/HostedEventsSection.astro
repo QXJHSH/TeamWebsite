@@ -1,0 +1,237 @@
+---
+import { Image, getImage } from 'astro:assets';
+import SectionHeader from './SectionHeader.astro';
+import { resolveContentImage } from '../lib/content';
+
+interface HostedEvent {
+  id: string;
+  date: string;
+  titleZh: string;
+  titleEn: string;
+  dir: string;
+  count: number;
+}
+
+const HOSTED_EVENTS: HostedEvent[] = [
+  {
+    id: '20260509_marc_spring',
+    date: '2026/05/09',
+    titleZh: '2026 春季 MARC LOM 錦和區賽',
+    titleEn: 'Spring 2026 MARC LOM Jinhe Regional',
+    dir: '01_Impact/04_教育推廣/主辦賽事/20260509_2026春季MARC_LOM錦和區賽/照片',
+    count: 8,
+  },
+  {
+    id: '20261121_marc_fall',
+    date: '2026/11/21',
+    titleZh: '2026 秋季 MARC LOM 錦和區賽',
+    titleEn: 'Fall 2026 MARC LOM Jinhe Regional',
+    dir: '01_Impact/04_教育推廣/主辦賽事/20261121_2026秋季MARC_LOM錦和區賽/照片',
+    count: 8,
+  },
+  {
+    id: '20261227_ftc_scrimmage',
+    date: '2026/12/27',
+    titleZh: 'FTC 模擬賽',
+    titleEn: 'FTC Scrimmage',
+    dir: '01_Impact/04_教育推廣/主辦賽事/20261227_FTC模擬賽/照片',
+    count: 8,
+  },
+];
+
+const cards = await Promise.all(
+  HOSTED_EVENTS.map(async (ev) => {
+    const album: Array<{ full: string; thumb: string }> = [];
+    for (let i = 1; i <= ev.count; i++) {
+      const fn = `${String(i).padStart(2, '0')}.jpg`;
+      const mod = resolveContentImage(`${ev.dir}/${fn}`);
+      if (!mod) continue;
+      const [full, thumb] = await Promise.all([
+        getImage({ src: mod, width: 1600, format: 'webp', quality: 84 }),
+        getImage({ src: mod, width: 160, format: 'webp', quality: 72 }),
+      ]);
+      album.push({ full: full.src, thumb: thumb.src });
+    }
+    const cover = resolveContentImage(`${ev.dir}/01.jpg`);
+    return { ...ev, cover, album };
+  })
+);
+---
+
+<section id="events-we-hosted" class="section he-section" aria-labelledby="he-heading">
+  <div class="container">
+    <SectionHeader
+      eyebrow="EVENTS WE HOSTED"
+      title={{ zh: '主辦賽事', en: 'Events We Hosted' }}
+      headingId="he-heading"
+    />
+
+    <div class="he-grid">
+      {cards.map((ev) => (
+        <article class="he-card">
+          <button
+            type="button"
+            class="he-trigger"
+            data-b2-open-album
+            data-title-zh={ev.titleZh}
+            data-title-en={ev.titleEn}
+            data-album={JSON.stringify(ev.album)}
+            aria-label={`開啟相簿：${ev.titleZh}（${ev.album.length} 張） / Open album: ${ev.titleEn}`}
+          >
+            <div class="he-media">
+              {ev.cover && (
+                <Image
+                  src={ev.cover}
+                  alt={ev.titleEn}
+                  widths={[480, 760, 1080]}
+                  sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
+                  quality={82}
+                  format="webp"
+                  loading="lazy"
+                  class="he-img"
+                />
+              )}
+              <span class="he-hosted-badge">
+                <span class="i18n-zh">主辦</span>
+                <span class="i18n-en">Hosted</span>
+              </span>
+              {ev.album.length > 1 && (
+                <span class="he-count-badge" aria-hidden="true">📷 {ev.album.length}</span>
+              )}
+            </div>
+            <div class="he-body">
+              <span class="he-date">{ev.date}</span>
+              <h3 class="he-title">
+                <span class="i18n-zh">{ev.titleZh}</span>
+                <span class="i18n-en">{ev.titleEn}</span>
+              </h3>
+            </div>
+          </button>
+        </article>
+      ))}
+    </div>
+  </div>
+</section>
+
+<style>
+  .he-section {
+    padding-top: 32px;
+    padding-bottom: 56px;
+  }
+
+  .he-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 20px;
+  }
+
+  .he-card {
+    border-radius: 12px;
+    overflow: hidden;
+    background-color: var(--color-card);
+    border: 1px solid var(--color-card-border);
+    transition: border-color 180ms cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  .he-card:hover {
+    border-color: rgba(242, 153, 68, 0.55);
+  }
+
+  .he-trigger {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: inherit;
+    text-align: left;
+    cursor: pointer;
+  }
+
+  .he-trigger:focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: -2px;
+  }
+
+  .he-media {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 3 / 2;
+    overflow: hidden;
+    background-color: #0E0C0B;
+  }
+
+  .he-img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+    transition: transform 280ms cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  .he-trigger:hover .he-img {
+    transform: scale(1.03);
+  }
+
+  .he-hosted-badge {
+    position: absolute;
+    top: 10px;
+    left: 10px;
+    padding: 4px 10px;
+    border-radius: 999px;
+    background-color: var(--color-accent);
+    color: var(--color-on-accent);
+    font-family: var(--font-display);
+    font-size: 0.72rem;
+    font-weight: 800;
+  }
+
+  .he-count-badge {
+    position: absolute;
+    right: 10px;
+    bottom: 10px;
+    padding: 4px 10px;
+    border-radius: 999px;
+    background-color: rgba(14, 12, 11, 0.85);
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    color: #FFFFFF;
+    font-family: var(--font-display);
+    font-size: 0.76rem;
+    font-weight: 700;
+  }
+
+  .he-body {
+    padding: 16px 18px 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .he-date {
+    font-family: var(--font-display);
+    font-size: 0.8rem;
+    font-weight: 700;
+    color: var(--color-accent);
+  }
+
+  .he-title {
+    margin: 0;
+    font-size: 1rem;
+    font-weight: 700;
+    line-height: 1.45;
+    color: var(--color-text);
+  }
+
+  @media (max-width: 1024px) {
+    .he-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (max-width: 640px) {
+    .he-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

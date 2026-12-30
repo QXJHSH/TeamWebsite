@@ -25,8 +25,8 @@ export interface GlobalConnectEntry {
 export const GLOBAL_CONNECT_HERO_PHOTO = '01_Impact/05_交流參訪/照片/hero.jpg';
 
 export const GLOBAL_CONNECT_INTRO = {
-  zh: '從錦和高中出發，我們進行海外交流、接待外賓、線上交流與國內交流，累積 30 場與各校及機器人隊伍的互動。',
-  en: 'From Jinhe High School, we visit teams abroad, host international visitors, connect through video calls, and exchange with schools across Taiwan—30 exchanges in total.',
+  zh: '從錦和高中出發，我們進行海外交流、接待外賓、線上交流與國內交流，累積 31 場與各校及機器人隊伍的互動。',
+  en: 'From Jinhe High School, we visit teams abroad, host international visitors, connect through video calls, and exchange with schools across Taiwan—31 exchanges in total.',
 };
 
 export const GLOBAL_CONNECT_FILTERS: Array<{
@@ -218,6 +218,21 @@ export const GLOBAL_CONNECT_ENTRIES: GlobalConnectEntry[] = [
       "01_Impact/05_交流參訪/照片/20260906_tas/05.jpg",
       "01_Impact/05_交流參訪/照片/20260906_tas/06.jpg",
       "01_Impact/05_交流參訪/照片/20260906_tas/07.jpg"
+    ]
+  },
+  {
+    "id": "20261029_matrix_teaching",
+    "date": "2026/10/29",
+    "category": "welcoming",
+    "titleZh": "向來訪的海外學校分享 MATRIX 機器人教學經驗",
+    "titleEn": "Shared our MATRIX robotics teaching experience with visiting schools from abroad.",
+    "photo": "01_Impact/05_交流參訪/照片/20261029_matrix_teaching/01.jpg",
+    "album": [
+      "01_Impact/05_交流參訪/照片/20261029_matrix_teaching/01.jpg",
+      "01_Impact/05_交流參訪/照片/20261029_matrix_teaching/02.jpg",
+      "01_Impact/05_交流參訪/照片/20261029_matrix_teaching/03.jpg",
+      "01_Impact/05_交流參訪/照片/20261029_matrix_teaching/04.jpg",
+      "01_Impact/05_交流參訪/照片/20261029_matrix_teaching/05.jpg"
     ]
   },
   {
